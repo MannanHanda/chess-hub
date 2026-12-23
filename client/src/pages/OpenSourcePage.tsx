@@ -1,0 +1,17 @@
+export function OpenSourcePage() {
+  return (
+    <main className="page">
+      <h1>Open source</h1>
+      <p>Chess Hub is built on other people's free work.</p>
+      <ul>
+        <li>
+          <strong>Stockfish 19</strong>, the chess engine, in the Stockfish.js build by Nathan Rugg. We use it unmodified under the{" "}
+          <a href="/engine/Copying.txt">GPL-3.0 licence</a>. Its source is at{" "}
+          <a href="https://github.com/nmrugg/stockfish.js">github.com/nmrugg/stockfish.js</a>.
+        </li>
+        <li><strong>chess.js</strong> (BSD-2-Clause) knows the rules, and <strong>react-chessboard</strong> (MIT) draws the board.</li>
+        <li><strong>React</strong>, <strong>Vite</strong>, <strong>Express</strong> and <strong>better-sqlite3</strong> (all MIT).</li>
+      </ul>
+    </main>
+  );
+}

@@ -25,3 +25,15 @@ The router gives each game its own address. React Query handles caching, polling
 
 **8. The filter lives in the page address.** (Phase 1)
 It survives a refresh and can be shared, and games and stats read the same filter.
+
+**9. `?move=24` counts each side's move separately.** (Phase 2)
+"Move 24" in chess means both sides' 24th, so it can't say whose turn it is. Counting single moves (plies) points at exactly one position.
+
+**10. The board keeps its own position, and the address follows.** (Phase 2)
+We first drove the board from the address. Fast arrow keys got lost, because the router treats address changes as low priority.
+
+**11. Stockfish is copied into `client/public/engine/` when the app starts or builds.** (Phase 2)
+It stays a separate, unmodified file with its GPL licence beside it, and isn't stored in git. It only downloads when someone turns the engine on.
+
+**12. The engine starts a new search only after the old one says `bestmove`.** (Phase 2)
+Otherwise the last lines of an old search could be shown against a new position.

@@ -1,0 +1,38 @@
+import { Chess } from "chess.js";
+
+export interface Replay {
+  /** The position after each move. The first entry is the start, so it is one longer than the moves. */
+  fens: string[];
+  /** The squares each move went from and to. */
+  squares: { from: string; to: string }[];
+  /** True if a move wasn't legal, as happens in variants. Everything before it is still here. */
+  cutShort: boolean;
+  /** How the final position is a draw by itself, if it is. */
+  draw: "repetition" | "insufficient" | "fifty_move" | null;
+}
+
+/** Plays through a game's moves from the start. Never throws. */
+export function replay(moves: readonly string[], initialFen: string | null): Replay {
+  const result: Replay = { fens: [], squares: [], cutShort: false, draw: null };
+  let chess: Chess;
+  try {
+    chess = initialFen ? new Chess(initialFen) : new Chess();
+  } catch {
+    return { ...result, cutShort: moves.length > 0 };
+  }
+  result.fens.push(chess.fen());
+  for (const san of moves) {
+    try {
+      const { from, to } = chess.move(san);
+      result.fens.push(chess.fen());
+      result.squares.push({ from, to });
+    } catch {
+      result.cutShort = true;
+      break;
+    }
+  }
+  if (chess.isThreefoldRepetition()) result.draw = "repetition";
+  else if (chess.isInsufficientMaterial()) result.draw = "insufficient";
+  else if (chess.isDrawByFiftyMoves()) result.draw = "fifty_move";
+  return result;
+}

@@ -140,13 +140,15 @@ Written 23 December 2026. Facts about outside services were checked that day aga
 
 **Goal:** click any game and play through it. This board is reused everywhere later.
 
-- [ ] 2.1 Build a `GameBoard` component. It takes a game, a start move and an orientation, and shows the player's own colour at the bottom.
-- [ ] 2.2 Add a clickable move list, next and back buttons, and arrow keys.
-- [ ] 2.3 Show both clocks as they were at each move.
-- [ ] 2.4 Add a time strip under the board: one bar per move, taller for longer thinks. Clicking a bar jumps there.
-- [ ] 2.5 Add an optional "Check with engine" switch. Run Stockfish in the browser using the `lite-single` build, in a Web Worker so the page stays smooth.
-- [ ] 2.6 Give each game its own address, such as `/games/123?move=24`.
-- [ ] 2.7 Make it work on a phone screen.
+**Status, 23 December 2026:** finished. All 13,238 standard games with moves replay with no illegal move. `?move=24` means the position after 24 single moves (12 each).
+
+- [x] 2.1 Build a `GameBoard` component. It takes a game, a start move and an orientation, and shows the player's own colour at the bottom.
+- [x] 2.2 Add a clickable move list, next and back buttons, and arrow keys.
+- [x] 2.3 Show both clocks as they were at each move.
+- [x] 2.4 Add a time strip under the board: one bar per move, taller for longer thinks. Clicking a bar jumps there.
+- [x] 2.5 Add an optional "Check with engine" switch. Run Stockfish in the browser using the `lite-single` build, in a Web Worker so the page stays smooth.
+- [x] 2.6 Give each game its own address, such as `/games/123?move=24`.
+- [x] 2.7 Make it work on a phone screen.
 
 **Licence note:** Stockfish.js is GPL-3.0. Keep it as a separate, unmodified file, include its licence and link to its source on an "Open source" page. The simplest safe choice is to make this whole repo open source under GPL-3.0. Decide before Phase 7.
 

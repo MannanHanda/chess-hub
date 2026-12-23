@@ -63,7 +63,7 @@ function GameRow({ game }: { game: GameSummary }) {
         <span className="result" data-result={game.result ?? "unknown"}>{game.result ? resultWords[game.result] : "No result"}</span>{" "}
         {game.result && <span className="quiet">{endingNames[game.ending]}</span>}
       </td>
-      <td>{game.oppName}</td>
+      <td><Link to={`/games/${game.id}`}>{game.oppName}</Link></td>
       <td><span className="piece-colour" data-colour={game.myColour} /> {game.myColour === "white" ? "White" : "Black"}</td>
       <td className="number">{game.myRating ?? "?"} <span className="quiet">v {game.oppRating ?? "?"}</span></td>
       <td>{game.variant === "standard" ? (game.openingName ?? "–") : `Variant: ${game.variant}`}</td>

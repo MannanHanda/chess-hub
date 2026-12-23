@@ -63,3 +63,11 @@ What is already in place, and what to change when it stops being enough.
 | One huge account blocks others | Work is saved in small steps | Put a job back in the queue after N steps so accounts take turns |
 | More than one server | Nothing important is kept in memory | Move from SQLite to Postgres. Only the repositories and `db/` hold SQL, though they would need to become `async` |
 | A third chess site | The `GameSource` interface | Write one file and list it in `sources/index.ts` |
+
+## The board
+
+`GameBoard` is the only board in the app. It is given a game and a position, and asks its parent to change the position. `shared/src/replay.ts` works out every position once, when the game opens, so stepping is just picking from a list. It is a separate import (`@chess-hub/shared/replay`) so pages without a board don't download the chess rules.
+
+The engine runs in a **Web Worker**, a second thread. The page's own thread is the one that draws and answers clicks. Stockfish would keep it busy for seconds at a time, and the page would freeze.
+
+To check every saved game replays legally: `npx tsx server/src/testing/replay-all.ts` (about a minute for 13,000 games).

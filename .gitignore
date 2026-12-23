@@ -5,3 +5,4 @@ data/
 fixtures/private/
 *.log
 .DS_Store
+client/public/engine/
