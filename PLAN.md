@@ -198,7 +198,7 @@ Written 23 December 2026. Facts about outside services were checked that day aga
 
 **Goal:** both sites in one place. Uses Reference D.
 
-**Status, 23 December 2026:** built. 13,312 games of a public 24,129-game Lichess account imported with no duplicates, surviving a deliberate crash. The middle 11,000 or so were skipped because the computer was short of memory (the import's own server used about 290 MB). Still to do: Mannan needs to try "Log in with Lichess" once with a real account. So far it has only been tested against an invented Lichess.
+**Status, 23 December 2026:** built. 13,312 games of a public 24,129-game Lichess account imported with no duplicates, surviving a deliberate crash. The middle 11,000 or so were skipped because the computer was short of memory (the import's own server used about 290 MB). Mannan then logged in with a real Lichess account: it is marked as proven and its 162 games are in the app.
 
 - [x] 4.1 Write `server/src/sources/lichess.ts` with the same shape as the Chess.com one, so the rest of the app doesn't care where a game came from.
 - [x] 4.2 Read games as a stream (one game per line) with `clocks=true&opening=true&pgnInJson=true`. Save as they arrive.
