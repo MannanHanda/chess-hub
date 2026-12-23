@@ -64,3 +64,6 @@ We only need to know whose account it is. A token we don't keep can't be stolen.
 
 **21. UltraBullet and classical are their own time controls.** (Phase 4)
 Lichess rates them separately. Folding UltraBullet into bullet would mix two ratings in one line.
+
+**22. Naming an opening stops replaying below 22 pieces.** (Phase 4)
+Naming made imports slower: replaying takes most of the time. No named position has fewer than 22 pieces, and pieces never come back, so stopping there can't change the answer. It was about 40% faster on a real month of 488 games, with every name the same.

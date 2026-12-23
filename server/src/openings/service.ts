@@ -1,7 +1,7 @@
 import { replay } from "@chess-hub/shared/replay";
 import type { Db } from "../db/connect.ts";
 import type { ImportedGame } from "../sources/types.ts";
-import { nameOpening, openingLookup, OPENINGS_VERSION, type OpeningName } from "./names.ts";
+import { fewestPieces, nameOpening, openingLookup, OPENINGS_VERSION, type OpeningName } from "./names.ts";
 
 type Nameable = Pick<ImportedGame, "variant" | "initialFen"> & { sans: string[] };
 
@@ -10,7 +10,7 @@ const breathe = () => new Promise((next) => setImmediate(next));
 /** Only normal games from the normal start have an opening. */
 function nameOf(game: Nameable) {
   if (game.variant !== "standard" || game.initialFen) return null;
-  return nameOpening(replay(game.sans, null).fens, openingLookup());
+  return nameOpening(replay(game.sans, null, fewestPieces()).fens, openingLookup());
 }
 
 /** Gives freshly imported games our own opening names, so both sites use the same ones. */

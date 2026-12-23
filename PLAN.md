@@ -106,7 +106,7 @@ Written 23 December 2026. Facts about outside services were checked that day aga
 
 **Goal:** type a username and see every game. Uses References A, D and E.
 
-**Status, 23 December 2026:** finished. 13,292 games imported in about 40 seconds, equal to the sum of the 43 monthly archives. A forced full re-import added 0. December matches Reference E.
+**Status, 23 December 2026:** finished. 13,292 games imported in about 40 seconds (Phase 3's opening names now add a minute or two), equal to the sum of the 43 monthly archives. A forced full re-import added 0. December matches Reference E.
 
 - [x] 1.1 Write `server/src/sources/chesscom.ts`. It has one queue so only one request runs at a time, sets the `User-Agent`, stores each response's `ETag`, and handles 404, 410 and 429.
 - [x] 1.2 Add the tables `linked_accounts`, `games`, `game_moves` and `sync_state` from Reference A.

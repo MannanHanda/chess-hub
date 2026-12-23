@@ -63,6 +63,7 @@ What is already in place, and what to change when it stops being enough.
 | Many imports at once | A database queue with one lane per site. Claiming a job is a single statement | Run `runner.start()` in its own process. Keep **one** per site: the sites allow one request at a time, so more workers would not help |
 | One huge account blocks others | Work is saved in small steps | Put a job back in the queue after N steps so accounts take turns |
 | More than one server | Nothing important is kept in memory | Move from SQLite to Postgres. Only the repositories and `db/` hold SQL, though they would need to become `async` |
+| Imports use a whole processor core | Replaying pauses between games so pages still load | Do the replaying in a worker thread, or run the importer as its own process |
 | A player with over 50,000 games | Stats are cached, and only worked out when asked for | Save each game's time totals as columns at import, so stats stop reading every move |
 | A third chess site | The `GameSource` interface | Write one file and list it in `sources/index.ts` |
 
