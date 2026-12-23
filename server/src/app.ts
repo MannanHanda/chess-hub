@@ -1,10 +1,28 @@
 import express from "express";
-import type { Health } from "@chess-hub/shared";
+import type { Health, Source } from "@chess-hub/shared";
+import { createAccountRepository } from "./accounts/repository.ts";
+import { accountRoutes } from "./accounts/routes.ts";
 import type { Db } from "./db/connect.ts";
 import { databaseVersion } from "./db/migrate.ts";
+import { createGameRepository } from "./games/repository.ts";
+import { gameRoutes } from "./games/routes.ts";
+import { handleErrors } from "./http/errors.ts";
+import type { GameSource } from "./sources/types.ts";
+import { createJobQueue } from "./sync/jobs.ts";
+import { createSyncRunner } from "./sync/runner.ts";
 
-/** Builds the server without starting it, so tests can use it directly. */
-export function createApp(db: Db) {
+interface Outside { db: Db; sources: Record<Source, GameSource> }
+
+/**
+ * Connects the parts and builds the server without starting it. Everything from the
+ * outside world is passed in, so tests can hand over pretend chess sites.
+ */
+export function createApp({ db, sources }: Outside) {
+  const accounts = createAccountRepository(db);
+  const games = createGameRepository(db);
+  const jobs = createJobQueue(db);
+  const runner = createSyncRunner({ db, accounts, games, jobs, sources });
+
   const app = express();
   app.disable("x-powered-by");
   app.use(express.json());
@@ -13,10 +31,13 @@ export function createApp(db: Db) {
     const health: Health = { status: "ok", databaseVersion: databaseVersion(db) };
     response.json(health);
   });
+  app.use("/api/accounts", accountRoutes({ db, accounts, jobs, runner, sources }));
+  app.use("/api/games", gameRoutes({ db, games }));
 
   app.use("/api", (_request, response) => {
     response.status(404).json({ error: "No such address" });
   });
+  app.use(handleErrors);
 
-  return app;
+  return { app, runner };
 }

@@ -1,30 +1,31 @@
-import { useServerStatus, type ServerStatus } from "./useServerStatus.ts";
-
-const statusText: Record<ServerStatus, string> = {
-  checking: "Looking for the server",
-  connected: "Server connected",
-  disconnected: "Can't reach the server. Start it with npm run dev, and this page will reconnect.",
-};
+import { Link, NavLink, Route, Routes } from "react-router";
+import { GamesPage } from "./pages/GamesPage.tsx";
+import { HomePage } from "./pages/HomePage.tsx";
+import { useServerStatus } from "./useServerStatus.ts";
 
 export function App() {
   const status = useServerStatus();
-
   return (
-    <main className="home">
-      <div className="home-words">
-        <h1>Chess Hub</h1>
-        <p className="home-pitch">
-          Your whole chess life in one place, online and over the board.
+    <>
+      <header className="site-header">
+        <Link to="/" className="wordmark">Chess Hub</Link>
+        <nav aria-label="Main">
+          <NavLink to="/games">Games</NavLink>
+        </nav>
+      </header>
+      {status === "disconnected" && (
+        <p className="status page-status" data-status={status} role="status">
+          Can't reach the server. Start it with npm run dev, and this page will reconnect.
         </p>
-        <p className="status" data-status={status} role="status">
-          {statusText[status]}
-        </p>
-      </div>
-      <div className="empty-board" role="img" aria-label="An empty chessboard">
-        {Array.from({ length: 64 }, (_, square) => (
-          <span key={square} data-dark={(Math.floor(square / 8) + square) % 2 === 1} />
-        ))}
-      </div>
-    </main>
+      )}
+      <Routes>
+        <Route index element={<HomePage />} />
+        <Route path="games" element={<GamesPage />} />
+        <Route path="*" element={<main className="page"><h1>There's nothing at this address</h1><p><Link to="/">Go to the start</Link></p></main>} />
+      </Routes>
+      <footer className="site-footer">
+        <p>Not affiliated with Chess.com or Lichess.</p>
+      </footer>
+    </>
   );
 }

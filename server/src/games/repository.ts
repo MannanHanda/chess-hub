@@ -1,0 +1,91 @@
+import {
+  nextDay, startOfDay,
+  type GameDetail, type GameFilter, type GameMove, type GamePage, type GameSummary,
+} from "@chess-hub/shared";
+import type { Db } from "../db/connect.ts";
+import type { User } from "../http/user.ts";
+import type { AccountRow } from "../accounts/repository.ts";
+import type { ImportedGame } from "../sources/types.ts";
+
+type SummaryRow = Omit<GameSummary, "rated"> & { rated: number };
+
+const summaryColumns = `
+  g.id, g.source, g.url, g.played_at AS playedAt, g.time_class AS timeClass, g.base_seconds AS baseSeconds,
+  g.increment_seconds AS incrementSeconds, g.rated, g.variant, g.my_colour AS myColour, a.username AS myName,
+  g.my_rating AS myRating, g.opp_name AS oppName, g.opp_rating AS oppRating, g.result, g.ending,
+  g.opening_name AS openingName, g.eco, g.ply_count AS plyCount`;
+
+/** Turns a filter into SQL. The only place that does, so every page agrees. */
+export function filterSql(user: User, filter: GameFilter) {
+  const where = ["g.user_id = @userId"];
+  const values: Record<string, unknown> = { userId: user.id };
+  const add = (sql: string, name: string, value: unknown) => {
+    where.push(sql);
+    values[name] = value;
+  };
+  if (filter.source) add("g.source = @source", "source", filter.source);
+  if (filter.timeClass) add("g.time_class = @timeClass", "timeClass", filter.timeClass);
+  if (filter.colour) add("g.my_colour = @colour", "colour", filter.colour);
+  if (filter.opening) add("g.opening_name = @opening", "opening", filter.opening);
+  if (filter.from) add("g.played_at >= @from", "from", startOfDay(filter.from, user.timezone));
+  if (filter.to) add("g.played_at < @to", "to", startOfDay(nextDay(filter.to), user.timezone));
+  if (filter.rated) where.push("g.rated = 1");
+  return { where: where.join(" AND "), values };
+}
+
+export function createGameRepository(db: Db) {
+  const insertGame = db.prepare(`
+    INSERT INTO games (user_id, account_id, source, source_game_id, url, started_at, played_at, time_class,
+      base_seconds, increment_seconds, rated, variant, initial_fen, my_colour, my_rating, opp_name, opp_rating,
+      result, ending, opening_name, eco, ply_count, pgn)
+    VALUES (@userId, @accountId, @source, @sourceGameId, @url, @startedAt, @playedAt, @timeClass,
+      @baseSeconds, @incrementSeconds, @rated, @variant, @initialFen, @myColour, @myRating, @oppName, @oppRating,
+      @result, @ending, @openingName, @eco, @plyCount, @pgn)
+    ON CONFLICT (account_id, source_game_id) DO NOTHING`);
+  const insertMove = db.prepare("INSERT INTO game_moves (game_id, ply, san, clock_ms, spent_ms) VALUES (?, ?, ?, ?, ?)");
+  const findOne = db.prepare(`
+    SELECT ${summaryColumns}, g.initial_fen AS initialFen
+    FROM games g JOIN linked_accounts a ON a.id = g.account_id WHERE g.id = ? AND g.user_id = ?`);
+  const findMoves = db.prepare("SELECT ply, san, clock_ms AS clockMs, spent_ms AS spentMs FROM game_moves WHERE game_id = ? ORDER BY ply");
+
+  return {
+    /** Saves games that aren't there yet and says how many were new. Call inside a transaction. */
+    saveNew(account: AccountRow, games: ImportedGame[]): number {
+      let added = 0;
+      for (const { moves, ...game } of games) {
+        const saved = insertGame.run({
+          ...game, userId: account.userId, accountId: account.id, source: account.source,
+          rated: game.rated ? 1 : 0, plyCount: moves.length,
+        });
+        if (saved.changes === 0) continue;
+        added++;
+        for (const move of moves) insertMove.run(saved.lastInsertRowid, move.ply, move.san, move.clockMs, move.spentMs);
+      }
+      return added;
+    },
+
+    /**
+     * One page, newest first. The cursor marks the last game seen, so page 200 costs the
+     * same as page 1 and a game arriving mid-scroll can't cause repeats.
+     */
+    page(user: User, filter: GameFilter, cursor: string | undefined, size = 50): GamePage {
+      const { where, values } = filterSql(user, filter);
+      const [playedAt, id] = (cursor ?? "").split("_").map(Number);
+      const after = cursor ? "AND (g.played_at, g.id) < (@cursorAt, @cursorId)" : "";
+      const rows = db.prepare(`
+        SELECT ${summaryColumns} FROM games g JOIN linked_accounts a ON a.id = g.account_id
+        WHERE ${where} ${after} ORDER BY g.played_at DESC, g.id DESC LIMIT @limit`,
+      ).all({ ...values, limit: size + 1, ...(cursor && { cursorAt: playedAt, cursorId: id }) }) as SummaryRow[];
+      const { total } = db.prepare(`SELECT COUNT(*) AS total FROM games g WHERE ${where}`).get(values) as { total: number };
+      const games = rows.slice(0, size).map((row) => ({ ...row, rated: row.rated === 1 }));
+      const last = games.at(-1);
+      return { games, total, nextCursor: rows.length > size && last ? `${last.playedAt}_${last.id}` : null };
+    },
+
+    find(user: User, id: number): GameDetail | undefined {
+      const row = findOne.get(id, user.id) as (SummaryRow & { initialFen: string | null }) | undefined;
+      return row && { ...row, rated: row.rated === 1, moves: findMoves.all(id) as GameMove[] };
+    },
+  };
+}
+export type GameRepository = ReturnType<typeof createGameRepository>;

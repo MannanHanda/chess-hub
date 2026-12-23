@@ -106,15 +106,17 @@ Written 23 December 2026. Facts about outside services were checked that day aga
 
 **Goal:** type a username and see every game. Uses References A, D and E.
 
-- [ ] 1.1 Write `server/sources/chesscom.ts`. It has one queue so only one request runs at a time, sets the `User-Agent`, stores each response's `ETag`, and handles 404, 410 and 429.
-- [ ] 1.2 Add the tables `linked_accounts`, `games`, `game_moves` and `sync_state` from Reference A.
-- [ ] 1.3 Fetch `/player/{username}` first. If it doesn't exist, show "We can't find that Chess.com player".
-- [ ] 1.4 Fetch the archive list, then the newest month. Save it and show it straight away, before older months load.
-- [ ] 1.5 Load older months in the background, newest to oldest, with visible progress ("14 of 43 months").
-- [ ] 1.6 Turn each game's PGN (the standard text format for a game) into rows, including the clock time after every move.
-- [ ] 1.7 Make import repeatable. Importing twice must not create duplicates.
-- [ ] 1.8 Build the game list: opponent, colour, result, ratings, opening, time control, date. Filter by bullet, blitz, rapid and daily.
-- [ ] 1.9 Save one finished set of real games as a private fixture for tests (Reference E).
+**Status, 23 December 2026:** finished. 13,292 games imported in about 40 seconds, equal to the sum of the 43 monthly archives. A forced full re-import added 0. December matches Reference E.
+
+- [x] 1.1 Write `server/src/sources/chesscom.ts`. It has one queue so only one request runs at a time, sets the `User-Agent`, stores each response's `ETag`, and handles 404, 410 and 429.
+- [x] 1.2 Add the tables `linked_accounts`, `games`, `game_moves` and `sync_state` from Reference A.
+- [x] 1.3 Fetch `/player/{username}` first. If it doesn't exist, show "We can't find that Chess.com player".
+- [x] 1.4 Fetch the archive list, then the newest month. Save it and show it straight away, before older months load.
+- [x] 1.5 Load older months in the background, newest to oldest, with visible progress ("14 of 43 months").
+- [x] 1.6 Turn each game's PGN (the standard text format for a game) into rows, including the clock time after every move.
+- [x] 1.7 Make import repeatable. Importing twice must not create duplicates.
+- [x] 1.8 Build the game list: opponent, colour, result, ratings, opening, time control, date. Filter by bullet, blitz, rapid and daily.
+- [x] 1.9 Save one finished set of real games as a private fixture for tests (Reference E).
 
 **Watch out for**
 
@@ -406,8 +408,9 @@ Every private table has a `user_id` from the start, even when there is only one 
 | --- | --- |
 | `users` | id, email (empty until Phase 7), display_name, timezone, created_at |
 | `linked_accounts` | id, user_id, source, username, verified_at, last_synced_at |
-| `sync_state` | account_id, archive_url, etag, status, fetched_at |
-| `games` | id, account_id, source, source_game_id, played_at, time_class, base_seconds, increment_seconds, rated, my_colour, my_rating, opp_name, opp_rating, result, ending, opening_name, eco, ply_count, pgn |
+| `sync_state` | account_id, resource (an archive address, or one direction of a Lichess read), etag, cursor, complete, game_count, fetched_at |
+| `sync_jobs` | id, account_id, source, full, status, done, total, unit, added, error, created_at, updated_at |
+| `games` | id, user_id, account_id, source, source_game_id, url, started_at, played_at (when it ended), variant, initial_fen, time_class, base_seconds, increment_seconds, rated, my_colour, my_rating, opp_name, opp_rating, result, ending, opening_name, eco, ply_count, pgn |
 | `game_moves` | game_id, ply, san, clock_ms, spent_ms |
 | `places` | id, name, kind, lat, lng, address, website, notes, status, source, last_checked |
 | `place_sessions` | id, place_id, weekday, start_time, end_time, cost, level, term_time_only |
@@ -439,7 +442,7 @@ Vague definitions are how stats go wrong. Use these.
 | Opening name | Step back from the end of the game until a position matches the openings data. That position's name is the answer |
 
 - Rated standard chess is the default for ratings. Daily games are excluded from time stats.
-- Chess.com win and loss codes: `win` is a win. `repetition`, `agreed`, `stalemate`, `insufficient`, `timevsinsufficient` and `50move` are draws. `timeout`, `resigned`, `checkmated` and `abandoned` are losses. Log any unknown code and don't guess.
+- Chess.com win and loss codes: `win` is a win. `repetition`, `agreed`, `stalemate`, `insufficient`, `timevsinsufficient` and `50move` are draws. `timeout`, `resigned`, `checkmated` and `abandoned` are losses. Log any unknown code and don't guess. `aborted` (found on 21 of 13,292 real games) means an arena ended mid-game: store it with no result and leave it out of stats.
 
 ## Reference C: how the visual chat works
 

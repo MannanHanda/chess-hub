@@ -39,7 +39,7 @@ Check current versions before installing. Don't add a dependency without saying 
 
 **Numbers**
 - The AI never calculates or invents a statistic. Code computes it, and the AI chooses what to show.
-- Every stats function is pure, lives in `shared/stats/`, and has a test.
+- Every stats function is pure, lives in `shared/src/stats/`, and has a test.
 - Chess.com, Lichess and over-the-board ratings are different scales. Never average, add or plot them as one line.
 - Show the number of games beside every percentage. Under 20 games, label it "small sample".
 
@@ -58,6 +58,7 @@ Check current versions before installing. Don't add a dependency without saying 
 
 Create these in Phase 0 and keep this list correct:
 
+- `docs/ARCHITECTURE.md` says how the parts fit and `docs/DECISIONS.md` says why. Keep both up to date.
 - `npm run dev`: start client and server together
 - `npm test`: run all tests
 - `npm run check`: type-check, lint and test. Must pass before any step is ticked
