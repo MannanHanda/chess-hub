@@ -12,6 +12,7 @@ flowchart LR
     Routes --> Queue[(sync_jobs)]
     Runner --> Queue
     Runner --> Sources[GameSource adapters]
+    Routes --> Login[Lichess login] --> Polite
     Runner --> Repos
     Sources --> Polite[Polite client]
   end
@@ -84,3 +85,27 @@ To check every saved game replays legally: `npx tsx server/src/testing/replay-al
 In Phase 5 the AI will choose which of these results to show. It never does the sums.
 
 To rebuild the opening names after Lichess updates its list, follow the note at the top of `server/src/openings/build.ts`, then raise `OPENINGS_VERSION`.
+
+## Two sites, one interface
+
+`GameSource` in `server/src/sources/types.ts` asks two things of a site: `findPlayer` and `sync`. The runner, database, stats and pages only ever see `ImportedGame`. The differences are hidden inside each file:
+
+| | Chess.com | Lichess |
+| --- | --- | --- |
+| Comes as | One JSON file per month | A stream, one game per line |
+| Knows what's new by | ETag and finished months | The time the last game began |
+| Rating given | After the game | Before it, plus the change. We add them |
+| Clock given | In the PGN text | A list, in hundredths of a second |
+| Draw type | Named | Mostly just "draw", so we look at the final position |
+
+To add a third site, write one file with those two functions, add its name to `sourceSchema` in `shared/src/games.ts`, and list it in `server/src/sources/index.ts`. TypeScript then points at every place that still needs its name.
+
+## Logging in with Lichess
+
+The steps are written out at the top of `server/src/auth/lichess.ts`. Unfinished attempts are kept in the database, not in memory, so it still works with more than one server.
+
+## Known limits
+
+- Lichess finds games by when they **began**. A daily game that began over three days before the last sync and ended after it is missed until the account is removed and added again.
+- The queue for each site assumes one server process talks to that site.
+- Every page is open to whoever can reach the server. That is fine while it only listens on this computer. Phase 7 must add sign-in before it goes online.

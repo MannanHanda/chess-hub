@@ -3,12 +3,12 @@ import { readConfig } from "./config.ts";
 import { openDatabase } from "./db/connect.ts";
 import { migrate } from "./db/migrate.ts";
 import { renameOldGames } from "./openings/service.ts";
-import { createSources } from "./sources/index.ts";
+import { createSites } from "./sources/index.ts";
 
 const config = readConfig();
 const db = openDatabase();
 migrate(db);
-const { app, runner } = createApp({ db, sources: createSources(config) });
+const { app, runner } = createApp({ db, ...createSites(config), appOrigin: config.appOrigin });
 
 // 127.0.0.1 means only this computer can reach the server during development.
 app.listen(config.port, "127.0.0.1", (error) => {

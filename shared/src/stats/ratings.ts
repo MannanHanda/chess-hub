@@ -72,5 +72,9 @@ export function ratingProgress(history: readonly StatGame[], chosen: ReadonlySet
       points: [...byDay.values()].map((day) => point(day.at(-1)!)),
     });
   }
-  return result.sort((a, b) => b.games - a.games);
+  // Most played time control first, with the sites next to each other inside it.
+  const total = (timeClass: TimeClass) =>
+    result.filter((row) => row.timeClass === timeClass).reduce((sum, row) => sum + row.games, 0);
+  return result.sort((a, b) =>
+    total(b.timeClass) - total(a.timeClass) || a.timeClass.localeCompare(b.timeClass) || a.source.localeCompare(b.source) || b.games - a.games);
 }

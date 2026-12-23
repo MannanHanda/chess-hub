@@ -9,7 +9,10 @@ npm install
 npm run dev
 ```
 
-Then open http://localhost:5173. Press Ctrl+C to stop.
+Then copy `.env.example` to `.env`, fill in `CONTACT_EMAIL`, and restart. Chess.com and Lichess ask apps to say who runs them.
+
+Open http://localhost:5173 and link an account. Press Ctrl+C to stop.
 
 - `npm run check` runs the type checks, lint and tests.
+- `docs/ARCHITECTURE.md` says how it fits together, and `docs/DECISIONS.md` says why.
 - `PLAN.md` is the build plan. `CLAUDE.md` holds the rules Claude Code follows.

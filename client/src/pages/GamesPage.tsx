@@ -3,7 +3,7 @@ import { Link } from "react-router";
 import { useAccounts, useGames } from "../api.ts";
 import { AccountList } from "../components/AccountList.tsx";
 import { FilterBar } from "../components/FilterBar.tsx";
-import { endingNames, formatDate, plural, timeClassNames, timeControl } from "../format.ts";
+import { endingNames, formatDate, plural, sourceNames, timeClassNames, timeControl } from "../format.ts";
 import { useGameFilter } from "../useGameFilter.ts";
 
 export function GamesPage() {
@@ -30,7 +30,7 @@ export function GamesPage() {
           <div className="table-scroll" data-stale={isPlaceholderData}>
             <table className="games">
               <thead>
-                <tr><th>Result</th><th>Opponent</th><th>You played</th><th className="number">Ratings</th><th>Opening</th><th>Time</th><th>Date</th></tr>
+                <tr><th>Site</th><th>Result</th><th>Opponent</th><th>You played</th><th className="number">Ratings</th><th>Opening</th><th>Time</th><th>Date</th></tr>
               </thead>
               <tbody>{games.map((game) => <GameRow key={game.id} game={game} />)}</tbody>
             </table>
@@ -51,6 +51,7 @@ const resultWords = { win: "Won", draw: "Drew", loss: "Lost" };
 function GameRow({ game }: { game: GameSummary }) {
   return (
     <tr>
+      <td><span className="site" data-source={game.source}>{sourceNames[game.source]}</span></td>
       <td>
         <span className="result" data-result={game.result ?? "unknown"}>{game.result ? resultWords[game.result] : "No result"}</span>{" "}
         {game.result && <span className="quiet">{endingNames[game.ending]}</span>}

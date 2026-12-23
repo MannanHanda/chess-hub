@@ -25,6 +25,7 @@ function AccountRow({ account }: { account: Account }) {
       <p>
         <span className="site" data-source={account.source}>{sourceNames[account.source]}</span>{" "}
         <strong>{account.username}</strong>{" "}
+        {account.verified && <span className="quiet">Proven yours</span>}{" "}
         <Link to={`/games?source=${account.source}`}>{plural(account.gameCount, "game")}</Link>
         {account.variantCount > 0 && <span className="quiet"> ({plural(account.variantCount, "variant game")} left out of stats)</span>}
       </p>

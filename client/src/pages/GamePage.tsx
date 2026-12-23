@@ -28,6 +28,7 @@ export default function GamePage() {
     <main className="page">
       <h1>{game.myName} v {game.oppName}</h1>
       <p>
+        <span className="site" data-source={game.source}>{sourceNames[game.source]}</span>{" "}
         <span className="result" data-result={game.result ?? "unknown"}>{outcome}</span>. {game.openingName && `${game.openingName}. `}
         {timeClassNames[game.timeClass]} {timeControl(game)}, {game.rated ? "rated" : "unrated"}, {formatDate(game.playedAt)}.{" "}
         {game.url && <a href={game.url} target="_blank" rel="noreferrer">See it on {sourceNames[game.source]}</a>}

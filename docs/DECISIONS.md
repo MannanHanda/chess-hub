@@ -52,3 +52,15 @@ A finding needs 20 games on each side and a gap at least twice its standard erro
 
 **17. Wins are blue and losses pink, not green and red.** (Phase 3)
 Our green and pink look nearly the same to someone with red-green colour blindness. This pair passes a colour-blindness check in both themes.
+
+**18. Lichess is read in pages of 300, saved 50 at a time.** (Phase 4)
+One endless stream would hold Lichess's single request slot for 16 minutes on a 24,000-game account, and nobody else could even link an account. Pages let others in between. Saving as games arrive keeps memory flat.
+
+**19. A Lichess import remembers two places: "older" and "newer".** (Phase 4)
+"older" works back in time and can stop and resume. "newer" starts from the moment of the first import, so games played during a long import aren't missed.
+
+**20. The Lichess login token is used once, then cancelled.** (Phase 4)
+We only need to know whose account it is. A token we don't keep can't be stolen. The cost is importing at 25 games a second instead of 60.
+
+**21. UltraBullet and classical are their own time controls.** (Phase 4)
+Lichess rates them separately. Folding UltraBullet into bullet would mix two ratings in one line.

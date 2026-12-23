@@ -1,20 +1,24 @@
 import type { Source } from "@chess-hub/shared";
 import type { Config } from "../config.ts";
 import { createChesscomSource } from "./chesscom.ts";
-import { createPoliteClient } from "./polite-client.ts";
-import { SourceError, type GameSource } from "./types.ts";
+import { createLichessSource } from "./lichess.ts";
+import { createPoliteClient, type PoliteClient } from "./polite-client.ts";
+import type { GameSource } from "./types.ts";
 
-/** The real chess sites. To add one: write its GameSource, then list it here. */
-export function createSources(config: Config): Record<Source, GameSource> {
-  return {
-    chesscom: createChesscomSource(createPoliteClient({ siteName: "Chess.com", contactEmail: config.contactEmail })),
-    lichess: notReady,
-  };
+export interface Sites {
+  sources: Record<Source, GameSource>;
+  /** Shared with "Log in with Lichess", so everything we ask Lichess goes through one queue. */
+  lichessClient: PoliteClient;
 }
 
-const notReady: GameSource = {
-  id: "lichess",
-  name: "Lichess",
-  async findPlayer() { throw new SourceError("not_configured", "Lichess arrives in Phase 4"); },
-  sync() { throw new SourceError("not_configured", "Lichess arrives in Phase 4"); },
-};
+/** The real chess sites. To add one: write its GameSource, then list it here. */
+export function createSites({ contactEmail }: Config): Sites {
+  const lichessClient = createPoliteClient({ siteName: "Lichess", contactEmail });
+  return {
+    lichessClient,
+    sources: {
+      chesscom: createChesscomSource(createPoliteClient({ siteName: "Chess.com", contactEmail })),
+      lichess: createLichessSource(lichessClient),
+    },
+  };
+}

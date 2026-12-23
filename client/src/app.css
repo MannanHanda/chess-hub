@@ -177,3 +177,5 @@ table.narrow { max-width: 44rem; }
 .bars i { height: 0.875rem; background: var(--chart-main); border-radius: 0 4px 4px 0; }
 .stats .bars .quiet { margin: 0; }
 summary { cursor: pointer; }
+.login { flex-basis: 100%; margin: 0; }
+.home .login { margin-bottom: var(--space-3); }

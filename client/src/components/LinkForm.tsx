@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useLinkAccount } from "../api.ts";
 import { sourceNames } from "../format.ts";
 
-const sites: Source[] = ["chesscom"];
+const sites: Source[] = ["chesscom", "lichess"];
 
 export function LinkForm() {
   const [source, setSource] = useState<Source>("chesscom");
@@ -34,6 +34,11 @@ export function LinkForm() {
         />
       </label>
       <button type="submit" disabled={link.isPending}>{link.isPending ? "Looking" : "Get my games"}</button>
+      {source === "lichess" && (
+        <p className="quiet login">
+          Or <a href="/api/auth/lichess">log in with Lichess</a> to prove the account is yours. It shares only your username.
+        </p>
+      )}
       {link.error && <p className="problem" role="alert">{link.error.message}</p>}
     </form>
   );
