@@ -17,8 +17,10 @@
   --board-light: light-dark(#dcd9ee, #c3c0e0);
   --board-dark: light-dark(#5b5fa6, #5b5fa6);
 
-  --time-mine: light-dark(#4448a0, #9da2f0);
-  --time-theirs: light-dark(#c98aa3, #8a5570);
+  /* Charts. Checked for colour blindness against both page colours. */
+  --chart-main: light-dark(#4448a0, #7a80ea);
+  --chart-against: light-dark(#c0467a, #d9608f);
+  --chart-neutral: light-dark(#b9b9c9, #6d7093);
 
   --font: "Schibsted Grotesk Variable", system-ui, sans-serif;
   --text-s: 0.875rem;

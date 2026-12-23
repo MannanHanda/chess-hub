@@ -37,3 +37,18 @@ It stays a separate, unmodified file with its GPL licence beside it, and isn't s
 
 **12. The engine starts a new search only after the old one says `bestmove`.** (Phase 2)
 Otherwise the last lines of an old search could be shown against a new position.
+
+**13. Openings are named by us, from positions, when a game is saved.** (Phase 3)
+Both sites get the same names, and different move orders reach the same name. `opening_version` records which rules named a game. Raise `OPENINGS_VERSION` and the server renames old games in the background.
+
+**14. Stats load the whole history, then a filter picks games.** (Phase 3)
+"The rating before this game" and "the game before this one" need games outside the filter. The filter itself is the same SQL the game list uses, so the two can't disagree.
+
+**15. Stats are cached by a version number, never cleared.** (Phase 3)
+Each account has a `data_version` that goes up when its games change, and it is part of the cache key. On 13,292 games the first answer takes about 1.8 seconds and a repeat about 7 milliseconds.
+
+**16. Findings are rules with a bar to clear.** (Phase 3)
+A finding needs 20 games on each side and a gap at least twice its standard error (the usual wobble from luck). Openings need three times and times of day two and a half, because the best of many groups looks good by luck alone.
+
+**17. Wins are blue and losses pink, not green and red.** (Phase 3)
+Our green and pink look nearly the same to someone with red-green colour blindness. This pair passes a colour-blindness check in both themes.

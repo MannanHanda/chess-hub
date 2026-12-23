@@ -1,6 +1,6 @@
 import {
   accountListSchema, gameDetailSchema, gamePageSchema,
-  type GameFilter, type LinkAccount,
+  type GameFilter, type LinkAccount, type StatsReport,
 } from "@chess-hub/shared";
 import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
@@ -46,13 +46,16 @@ export function useAccounts() {
       state.data?.some(({ job }) => job?.status === "queued" || job?.status === "running") ? 1000 : false,
   });
 
-  // When more games have arrived, everything drawn from them is out of date.
-  const version = accounts.data?.map((account) => `${account.id}:${account.gameCount}`).join();
+  // New games make the list out of date straight away. Stats take real work, so they wait
+  // for the import to finish instead of being worked out again every second.
+  const arrived = accounts.data?.map((account) => `${account.id}:${account.gameCount}`).join();
+  const finished = accounts.data?.map((account) => `${account.id}:${account.lastSyncedAt}`).join();
   useEffect(() => {
-    if (version === undefined) return;
-    void queries.invalidateQueries({ queryKey: ["games"] });
-    void queries.invalidateQueries({ queryKey: ["stats"] });
-  }, [queries, version]);
+    if (arrived !== undefined) void queries.invalidateQueries({ queryKey: ["games"] });
+  }, [queries, arrived]);
+  useEffect(() => {
+    if (finished !== undefined) void queries.invalidateQueries({ queryKey: ["stats"] });
+  }, [queries, finished]);
   return accounts;
 }
 
@@ -73,6 +76,15 @@ export function useGames(filter: GameFilter) {
     queryFn: ({ pageParam }) => read(`/games?${filterQuery({ ...filter, cursor: pageParam })}`, gamePageSchema),
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (page) => page.nextCursor ?? undefined,
+    placeholderData: keepPreviousData,
+  });
+}
+
+export function useStats(filter: GameFilter) {
+  return useQuery({
+    queryKey: ["stats", filter],
+    // Not checked with zod: it is large, comes from our own server, and shares its type.
+    queryFn: async () => (await call(`/stats?${filterQuery(filter)}`)) as StatsReport,
     placeholderData: keepPreviousData,
   });
 }

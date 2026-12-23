@@ -22,3 +22,13 @@ export function startOfDay(day: string, timeZone: string): number {
 export function nextDay(day: string): string {
   return new Date(Date.parse(`${day}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
 }
+
+/** A reader for the local hour (0 to 23) and month ("2026-12") of a moment. Make it once and reuse it. */
+export function localClock(timeZone: string) {
+  const format = new Intl.DateTimeFormat("en-GB", { timeZone, hourCycle: "h23", year: "numeric", month: "2-digit", hour: "2-digit" });
+  return (at: number) => {
+    const parts = format.formatToParts(at);
+    const get = (type: string) => parts.find((part) => part.type === type)!.value;
+    return { hour: Number(get("hour")), month: `${get("year")}-${get("month")}` };
+  };
+}

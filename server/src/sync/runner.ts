@@ -2,6 +2,7 @@ import type { Source } from "@chess-hub/shared";
 import type { AccountRepository } from "../accounts/repository.ts";
 import type { Db } from "../db/connect.ts";
 import type { GameRepository } from "../games/repository.ts";
+import { nameImported } from "../openings/service.ts";
 import { SourceError, type GameSource, type SyncStep } from "../sources/types.ts";
 import type { Job, JobQueue } from "./jobs.ts";
 
@@ -41,7 +42,8 @@ export function createSyncRunner({ db, accounts, games, jobs, sources }: Parts) 
         checkpoint: (resource) => accounts.checkpoint(account.id, resource),
       });
       for await (const step of steps) {
-        if (!saveStep(job, step)) return;
+        const fresh = await nameImported(games.onlyNew(account, step.games));
+        if (!saveStep(job, { ...step, games: fresh })) return;
         // Let waiting web requests in between steps, so the site stays responsive.
         await new Promise((next) => setImmediate(next));
       }

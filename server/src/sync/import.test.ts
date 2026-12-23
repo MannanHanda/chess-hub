@@ -77,7 +77,7 @@ test("a finished game has the right result, opening and time per move", async ()
   const [game] = (await games()).games;
   expect(game).toMatchObject({
     result: "loss", ending: "time", myColour: "black", oppName: "Opponent1",
-    openingName: "Caro Kann Defense Advance Variation", baseSeconds: 180, incrementSeconds: 2,
+    openingName: "Caro-Kann Defense", baseSeconds: 180, incrementSeconds: 2,
   });
   const { body } = await server.call(`/api/games/${game!.id}`);
   expect(body.moves.map((move: { spentMs: number }) => move.spentMs)).toEqual([2100, 4000, 1500, 4500]);
@@ -114,4 +114,21 @@ test("an import cut off by a restart carries on", async () => {
   server.runner.start();
   await server.runner.idle();
   expect((await accounts())[0]).toMatchObject({ gameCount: 1, job: { status: "done" } });
+});
+
+test("stats and the game list pick the same games for the same filter", async () => {
+  await importAll({
+    "2026/12": [
+      fakeGame({ id: "a", endTime: DEC, rating: 1500 }),
+      fakeGame({ id: "b", endTime: DEC + 86400, rating: 1510, colour: "black", mine: "timeout", theirs: "win" }),
+      fakeGame({ id: "c", endTime: DEC + 86400, timeClass: "bullet", timeControl: "60" }),
+      fakeGame({ id: "v", endTime: DEC, rules: "chess960" }),
+    ],
+  });
+  for (const query of ["", "timeClass=blitz", "colour=black", "opening=Caro-Kann%20Defense", "from=2026-12-11&to=2026-12-11", "source=lichess", "rated=true"]) {
+    const stats = (await server.call(`/api/stats?${query}`)).body;
+    const list = (await server.call(`/api/games?${query}`)).body;
+    expect(stats.overall.games + stats.skipped, query).toBe(list.total);
+  }
+  expect((await server.call("/api/stats?from=yesterday")).status).toBe(400);
 });

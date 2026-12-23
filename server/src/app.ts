@@ -8,6 +8,8 @@ import { createGameRepository } from "./games/repository.ts";
 import { gameRoutes } from "./games/routes.ts";
 import { handleErrors } from "./http/errors.ts";
 import type { GameSource } from "./sources/types.ts";
+import { createStatsRepository } from "./stats/repository.ts";
+import { statsRoutes } from "./stats/routes.ts";
 import { createJobQueue } from "./sync/jobs.ts";
 import { createSyncRunner } from "./sync/runner.ts";
 
@@ -33,6 +35,8 @@ export function createApp({ db, sources }: Outside) {
   });
   app.use("/api/accounts", accountRoutes({ db, accounts, jobs, runner, sources }));
   app.use("/api/games", gameRoutes({ db, games }));
+
+  app.use("/api/stats", statsRoutes({ db, stats: createStatsRepository(db) }));
 
   app.use("/api", (_request, response) => {
     response.status(404).json({ error: "No such address" });

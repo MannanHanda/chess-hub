@@ -1,14 +1,13 @@
-import type { GameSummary, TimeClass } from "@chess-hub/shared";
+import type { GameSummary } from "@chess-hub/shared";
 import { Link } from "react-router";
 import { useAccounts, useGames } from "../api.ts";
 import { AccountList } from "../components/AccountList.tsx";
+import { FilterBar } from "../components/FilterBar.tsx";
 import { endingNames, formatDate, plural, timeClassNames, timeControl } from "../format.ts";
 import { useGameFilter } from "../useGameFilter.ts";
 
-const tabs: TimeClass[] = ["bullet", "blitz", "rapid", "daily"];
-
 export function GamesPage() {
-  const { filter, change } = useGameFilter();
+  const { filter } = useGameFilter();
   const accounts = useAccounts();
   const { data, error, isPending, isPlaceholderData, hasNextPage, fetchNextPage, isFetchingNextPage } = useGames(filter);
   const games = data?.pages.flatMap((page) => page.games) ?? [];
@@ -19,14 +18,7 @@ export function GamesPage() {
       <h1>Games</h1>
       <AccountList accounts={accounts.data ?? []} />
 
-      <div className="tabs" role="group" aria-label="Time control">
-        <button aria-pressed={!filter.timeClass} onClick={() => change({ timeClass: undefined })}>All</button>
-        {tabs.map((tab) => (
-          <button key={tab} aria-pressed={filter.timeClass === tab} onClick={() => change({ timeClass: tab })}>
-            {timeClassNames[tab]}
-          </button>
-        ))}
-      </div>
+      <FilterBar />
 
       {error && <p className="problem" role="alert">{error.message}</p>}
       {!isPending && !error && games.length === 0 && (

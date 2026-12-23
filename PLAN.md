@@ -166,20 +166,22 @@ Written 23 December 2026. Facts about outside services were checked that day aga
 
 **Goal:** the clear, detailed stats that Chess.com's charts didn't give Mannan. Uses Reference B. Follow its definitions exactly.
 
-- [ ] 3.1 **Progression.** A headline in words first: "+284 in bullet between your first and last rated game this month." Then the line chart. Pick any two dates and see the exact change. Show the best month and the peak.
-- [ ] 3.2 **Opening names.** Name every game by replaying it against the Lichess `chess-openings` data. Use this for both sites so names match.
-- [ ] 3.3 **Openings table.** Per opening and colour: games, win, draw and loss, score, and rating points gained or lost. Clicking a row lists its games.
-- [ ] 3.4 **How you lose.** Split by checkmate, resignation and time.
-- [ ] 3.5 **Where your time goes.** Share of thinking time per block of ten moves, average time per move number, and win rate by time left at move 20.
-- [ ] 3.6 **Habits.** Score by hour of day, and score in the game straight after a loss compared with after a win.
-- [ ] 3.7 **Three things to know.** Plain rules, not AI, pick the three strongest findings and write a sentence for each, with the sample size.
-- [ ] 3.8 One filter bar for the whole page: site, time control, colour, date range, rated only.
+**Status, 23 December 2026:** built. Every Reference E number is reproduced by a test. Only Mannan can tick the last "Done when" line.
+
+- [x] 3.1 **Progression.** A headline in words first: "+284 in bullet between your first and last rated game this month." Then the line chart. Pick any two dates and see the exact change. Show the best month and the peak.
+- [x] 3.2 **Opening names.** Name every game by replaying it against the Lichess `chess-openings` data. Use this for both sites so names match.
+- [x] 3.3 **Openings table.** Per opening and colour: games, win, draw and loss, score, and rating points gained or lost. Clicking a row lists its games.
+- [x] 3.4 **How you lose.** Split by checkmate, resignation and time.
+- [x] 3.5 **Where your time goes.** Share of thinking time per block of ten moves, average time per move number, and win rate by time left at move 20.
+- [x] 3.6 **Habits.** Score by hour of day, and score in the game straight after a loss compared with after a win.
+- [x] 3.7 **Three things to know.** Plain rules, not AI, pick the three strongest findings and write a sentence for each, with the sample size.
+- [x] 3.8 One filter bar for the whole page: site, time control, colour, date range, rated only.
 
 **Watch out for**
 
 - A low score after losses is a pattern, not proof of tilt. Write "you score lower after a loss", not "you tilt".
 - Convert times to the player's own time zone before grouping by hour.
-- Chess.com can adjust ratings outside a game, so gains by opening may not add up exactly to the overall change. Show the difference as "other".
+- Chess.com can adjust ratings outside a game. Reference B defines a game's change as its rating minus the previous rated game's, so an adjustment lands in the next game and gains by opening always add up to the overall change. There is never an "other" to show, so the page explains this in a note instead.
 
 **Done when**
 

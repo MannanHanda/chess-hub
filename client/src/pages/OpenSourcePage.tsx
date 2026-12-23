@@ -10,6 +10,7 @@ export function OpenSourcePage() {
           <a href="https://github.com/nmrugg/stockfish.js">github.com/nmrugg/stockfish.js</a>.
         </li>
         <li><strong>chess.js</strong> (BSD-2-Clause) knows the rules, and <strong>react-chessboard</strong> (MIT) draws the board.</li>
+        <li>Opening names come from the public-domain <a href="https://github.com/lichess-org/chess-openings">Lichess openings list</a>, and <strong>Recharts</strong> (MIT) draws the charts.</li>
         <li><strong>React</strong>, <strong>Vite</strong>, <strong>Express</strong> and <strong>better-sqlite3</strong> (all MIT).</li>
       </ul>
     </main>

@@ -5,6 +5,7 @@ import {
 import type { Db } from "../db/connect.ts";
 import type { User } from "../http/user.ts";
 import type { AccountRow } from "../accounts/repository.ts";
+import { OPENINGS_VERSION } from "../openings/names.ts";
 import type { ImportedGame } from "../sources/types.ts";
 
 type SummaryRow = Omit<GameSummary, "rated"> & { rated: number };
@@ -26,7 +27,10 @@ export function filterSql(user: User, filter: GameFilter) {
   if (filter.source) add("g.source = @source", "source", filter.source);
   if (filter.timeClass) add("g.time_class = @timeClass", "timeClass", filter.timeClass);
   if (filter.colour) add("g.my_colour = @colour", "colour", filter.colour);
-  if (filter.opening) add("g.opening_name = @opening", "opening", filter.opening);
+  // "Caro-Kann Defense" also finds "Caro-Kann Defense: Advance Variation".
+  if (filter.opening) {
+    add("(g.opening_name = @opening OR substr(g.opening_name, 1, length(@opening) + 1) = @opening || ':')", "opening", filter.opening);
+  }
   if (filter.from) add("g.played_at >= @from", "from", startOfDay(filter.from, user.timezone));
   if (filter.to) add("g.played_at < @to", "to", startOfDay(nextDay(filter.to), user.timezone));
   if (filter.rated) where.push("g.rated = 1");
@@ -37,10 +41,10 @@ export function createGameRepository(db: Db) {
   const insertGame = db.prepare(`
     INSERT INTO games (user_id, account_id, source, source_game_id, url, started_at, played_at, time_class,
       base_seconds, increment_seconds, rated, variant, initial_fen, my_colour, my_rating, opp_name, opp_rating,
-      result, ending, opening_name, eco, ply_count, pgn)
+      result, ending, opening_name, eco, opening_version, ply_count, pgn)
     VALUES (@userId, @accountId, @source, @sourceGameId, @url, @startedAt, @playedAt, @timeClass,
       @baseSeconds, @incrementSeconds, @rated, @variant, @initialFen, @myColour, @myRating, @oppName, @oppRating,
-      @result, @ending, @openingName, @eco, @plyCount, @pgn)
+      @result, @ending, @openingName, @eco, @openingVersion, @plyCount, @pgn)
     ON CONFLICT (account_id, source_game_id) DO NOTHING`);
   const insertMove = db.prepare("INSERT INTO game_moves (game_id, ply, san, clock_ms, spent_ms) VALUES (?, ?, ?, ?, ?)");
   const findOne = db.prepare(`
@@ -48,14 +52,20 @@ export function createGameRepository(db: Db) {
     FROM games g JOIN linked_accounts a ON a.id = g.account_id WHERE g.id = ? AND g.user_id = ?`);
   const findMoves = db.prepare("SELECT ply, san, clock_ms AS clockMs, spent_ms AS spentMs FROM game_moves WHERE game_id = ? ORDER BY ply");
 
+  const known = db.prepare("SELECT 1 FROM games WHERE account_id = ? AND source_game_id = ?");
+
   return {
+    /** Leaves out games we already have, so no work is wasted on them. */
+    onlyNew: (account: AccountRow, games: ImportedGame[]) =>
+      games.filter((game) => !known.get(account.id, game.sourceGameId)),
+
     /** Saves games that aren't there yet and says how many were new. Call inside a transaction. */
     saveNew(account: AccountRow, games: ImportedGame[]): number {
       let added = 0;
       for (const { moves, ...game } of games) {
         const saved = insertGame.run({
           ...game, userId: account.userId, accountId: account.id, source: account.source,
-          rated: game.rated ? 1 : 0, plyCount: moves.length,
+          rated: game.rated ? 1 : 0, plyCount: moves.length, openingVersion: OPENINGS_VERSION,
         });
         if (saved.changes === 0) continue;
         added++;

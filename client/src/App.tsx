@@ -5,8 +5,9 @@ import { HomePage } from "./pages/HomePage.tsx";
 import { OpenSourcePage } from "./pages/OpenSourcePage.tsx";
 import { useServerStatus } from "./useServerStatus.ts";
 
-// Loaded only when first opened, so the first page doesn't wait for the board code.
+// Loaded only when first opened, so the first page doesn't wait for the board and chart code.
 const GamePage = lazy(() => import("./pages/GamePage.tsx"));
+const StatsPage = lazy(() => import("./pages/StatsPage.tsx"));
 
 export function App() {
   const status = useServerStatus();
@@ -16,6 +17,7 @@ export function App() {
         <Link to="/" className="wordmark">Chess Hub</Link>
         <nav aria-label="Main">
           <NavLink to="/games">Games</NavLink>
+          <NavLink to="/stats">Stats</NavLink>
         </nav>
       </header>
       {status === "disconnected" && (
@@ -28,6 +30,7 @@ export function App() {
         <Route index element={<HomePage />} />
         <Route path="games" element={<GamesPage />} />
         <Route path="games/:id" element={<GamePage />} />
+        <Route path="stats" element={<StatsPage />} />
         <Route path="open-source" element={<OpenSourcePage />} />
         <Route path="*" element={<main className="page"><h1>There's nothing at this address</h1><p><Link to="/">Go to the start</Link></p></main>} />
       </Routes>
