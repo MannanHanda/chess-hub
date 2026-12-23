@@ -1,0 +1,67 @@
+/*
+  The look: ink and lilac. Deep indigo surfaces, one violet for "you can act on this",
+  and the pink of a scoresheet's carbon copy for losses and problems.
+  The board colours are our own. Don't replace them with Chess.com's or Lichess's.
+*/
+:root {
+  color-scheme: light dark;
+
+  /* Surfaces, from the back of the screen to the front */
+  --page: light-dark(#f6f5fc, #13142a);
+  --panel: light-dark(#ffffff, #1b1c38);
+  --raised: light-dark(#f1effa, #25264a);
+  --hover: light-dark(#eceaf8, #2a2b53);
+  --line: light-dark(#e3e0f2, #2b2c52);
+  --line-strong: light-dark(#c9c5e4, #42437a);
+
+  /* Text */
+  --ink: light-dark(#1c1b3f, #efeefb);
+  --ink-soft: light-dark(#5f5e86, #a9a9d0);
+
+  /* Meaning */
+  --accent: light-dark(#5a54c9, #a5a2fa);
+  --on-accent: light-dark(#ffffff, #15152c);
+  --accent-wash: light-dark(#5a54c914, #a5a2fa1f);
+  --good: light-dark(#1c7354, #7fdcb6);
+  --bad: light-dark(#b3245a, #ff8fb3);
+
+  /* Charts. Checked for colour blindness against the panel colour in both themes. */
+  --chart-main: light-dark(#5a54c9, #8583ee);
+  --chart-against: light-dark(#c0467a, #d9608f);
+  --chart-neutral: light-dark(#c4c2d8, #63648f);
+
+  --board-light: light-dark(#dedaf2, #cbc7e8);
+  --board-dark: light-dark(#7a74c4, #6a66b4);
+  --board-mark: #ff8fb39e;
+
+  --font: "Schibsted Grotesk Variable", system-ui, sans-serif;
+  --text-xs: 0.75rem;
+  --text-s: 0.8125rem;
+  --text-m: 0.9375rem;
+  --text-l: 1.125rem;
+  --text-xl: 1.5rem;
+  --text-2xl: clamp(1.625rem, 1.2rem + 1.6vw, 2.125rem);
+  --text-hero: clamp(2.25rem, 1.4rem + 3.6vw, 4rem);
+
+  /* Every gap is one of these */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+
+  --round-s: 6px;
+  --round-m: 9px;
+  --round-l: 14px;
+  --shadow: light-dark(0 1px 2px #1c1b3f0d, 0 1px 2px #0003);
+  --shadow-float: light-dark(0 10px 30px #1c1b3f1f, 0 12px 32px #0007);
+
+  --quick: 130ms cubic-bezier(0.2, 0, 0, 1);
+  --smooth: 260ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* The theme button sets data-theme. Without it, the computer's own setting decides. */
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }

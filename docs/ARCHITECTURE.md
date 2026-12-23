@@ -69,11 +69,17 @@ What is already in place, and what to change when it stops being enough.
 
 ## The board
 
-`GameBoard` is the only board in the app. It is given a game and a position, and asks its parent to change the position. `shared/src/replay.ts` works out every position once, when the game opens, so stepping is just picking from a list. It is a separate import (`@chess-hub/shared/replay`) so pages without a board don't download the chess rules.
+`BoardView` draws a position, and every board in the app goes through it. `GameBoard` adds the clocks, moves, time strip and engine around it. It is given a game and a position, and asks its parent to change the position. `shared/src/replay.ts` works out every position once, when the game opens, so stepping is just picking from a list. It is a separate import (`@chess-hub/shared/replay`) so pages without a board don't download the chess rules.
 
 The engine runs in a **Web Worker**, a second thread. The page's own thread is the one that draws and answers clicks. Stockfish would keep it busy for seconds at a time, and the page would freeze.
 
 To check every saved game replays legally: `npx tsx server/src/testing/replay-all.ts` (about a minute for 13,000 games).
+
+## The look
+
+`client/src/styles/` has one file per area. `theme.css` holds every colour, gap, text size and speed as a named variable, for light and dark together. The other files only use those names, so a new colour scheme is a change to one file. `base.css` has the shared pieces (buttons, panels, switches, empty and loading states), and `shell.css` has the menu, which sits at the side on a computer and at the bottom on a phone.
+
+All charts are in `components/Charts.tsx`. The rating chart accepts exactly one rating, so two sites can't end up on one chart by accident.
 
 ## The stats
 

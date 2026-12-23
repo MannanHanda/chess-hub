@@ -1,13 +1,16 @@
 import { useEffect, useState } from "react";
-import { Link, useParams, useSearchParams } from "react-router";
+import { Link, useLocation, useParams, useSearchParams } from "react-router";
 import { useGame } from "../api.ts";
+import { Bones, Empty } from "../components/Bits.tsx";
 import { GameBoard } from "../components/GameBoard.tsx";
-import { endingNames, formatDate, sourceNames, timeClassNames, timeControl } from "../format.ts";
+import { Icon } from "../components/Icon.tsx";
+import { formatDate, outcome, sourceNames, timeClassNames, timeControl } from "../format.ts";
 
 export default function GamePage() {
   const { id = "" } = useParams();
   const { data: game, error } = useGame(id);
   const [params, setParams] = useSearchParams();
+  const { state } = useLocation(); // where "Back" goes, kept while the address changes
   const [position, setPosition] = useState(() => Number.parseInt(params.get("move") ?? "0", 10) || 0);
 
   // The address follows the board after a pause. Driving the board from the address
@@ -16,23 +19,28 @@ export default function GamePage() {
   useEffect(() => {
     if (String(position) === shown) return;
     // "replace" keeps the back button useful: it leaves the game instead of undoing a move.
-    const timer = setTimeout(() => setParams({ move: String(position) }, { replace: true }), 250);
+    const timer = setTimeout(() => setParams({ move: String(position) }, { replace: true, state }), 250);
     return () => clearTimeout(timer);
-  }, [position, shown, setParams]);
+  }, [position, shown, setParams, state]);
 
-  if (error) return <main className="page"><h1>{error.message}</h1><p><Link to="/games">All games</Link></p></main>;
-  if (!game) return <main className="page"><p className="quiet">Loading</p></main>;
+  const from = (state as { from?: string } | null)?.from ?? "/games";
 
-  const outcome = !game.result ? "No result" : `${{ win: "Won", draw: "Drew", loss: "Lost" }[game.result]} by ${endingNames[game.ending]}`;
+  if (error) return <main className="page"><Empty title={error.message} action={<Link className="btn" to="/games">All games</Link>} /></main>;
+  if (!game) return <main className="page"><Bones heights={[60, 480]} label="Loading the game" /></main>;
+
   return (
     <main className="page">
-      <h1>{game.myName} v {game.oppName}</h1>
-      <p>
-        <span className="site" data-source={game.source}>{sourceNames[game.source]}</span>{" "}
-        <span className="result" data-result={game.result ?? "unknown"}>{outcome}</span>. {game.openingName && `${game.openingName}. `}
-        {timeClassNames[game.timeClass]} {timeControl(game)}, {game.rated ? "rated" : "unrated"}, {formatDate(game.playedAt)}.{" "}
-        {game.url && <a href={game.url} target="_blank" rel="noreferrer">See it on {sourceNames[game.source]}</a>}
-      </p>
+      <title>{`${game.myName} v ${game.oppName} | Chess Hub`}</title>
+      <header className="game-head">
+        <Link to={from} className="back-link"><Icon name="back" /> Back</Link>
+        <h1>{game.myName} v {game.oppName}</h1>
+        <p>
+          <span className="outcome" data-result={game.result ?? "none"}>{outcome(game)}</span>
+          {game.openingName && <span>{game.openingName}</span>}
+          <span className="quiet">{timeClassNames[game.timeClass]} {timeControl(game)}, {game.rated ? "rated" : "unrated"}, {formatDate(game.playedAt)}</span>
+          {game.url && <a href={game.url} target="_blank" rel="noreferrer">See it on {sourceNames[game.source]} <Icon name="out" /></a>}
+        </p>
+      </header>
       <GameBoard key={game.id} game={game} position={position} onPosition={setPosition} />
     </main>
   );

@@ -1,0 +1,53 @@
+.game-head { display: grid; gap: var(--space-2); }
+.game-head h1 { overflow-wrap: anywhere; }
+.game-head p { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-4); }
+.game-head p a { display: inline-flex; align-items: center; gap: var(--space-1); font-size: var(--text-s); }
+.game-head p .icon { width: 0.875rem; height: 0.875rem; }
+.back-link { justify-self: start; display: inline-flex; align-items: center; gap: var(--space-1); color: var(--ink-soft); font-size: var(--text-s); font-weight: 580; transition: color var(--quick); }
+.back-link:hover { color: var(--ink); }
+.back-link .icon { width: 1rem; height: 1rem; }
+
+/* The board is as big as it can be while its controls still fit on the screen. */
+.game-board { display: grid; grid-template-columns: minmax(18rem, min(40rem, 100dvh - 19rem)) minmax(16rem, 1fr); gap: var(--space-5); align-items: start; }
+.board-column { display: grid; gap: var(--space-2); min-width: 0; }
+.player { display: flex; align-items: center; gap: var(--space-2); min-height: 2rem; }
+.clock { margin-left: auto; padding: 0.1rem var(--space-3); border-radius: var(--round-s); background: var(--raised); color: var(--ink-soft); font-size: 1.0625rem; font-weight: 640; transition: background var(--quick), color var(--quick); }
+.player[data-turn="true"] .clock { background: var(--accent); color: var(--on-accent); }
+.board-buttons { display: flex; align-items: center; justify-content: center; gap: var(--space-2); margin-top: var(--space-1); }
+.board-buttons .btn { width: 2.75rem; min-height: 2.5rem; }
+.board-buttons .btn:last-child { margin-left: var(--space-3); }
+.move-count { min-width: 5rem; text-align: center; color: var(--ink-soft); font-size: var(--text-s); }
+
+.moves-column { display: grid; gap: var(--space-3); padding: var(--space-4); }
+.move-list { max-height: min(28rem, 55dvh); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.move-list li { display: grid; grid-template-columns: 2.25rem 1fr 1fr; align-items: center; gap: 2px; }
+.move-list li > .quiet { font-variant-numeric: tabular-nums; }
+.move-list button { min-height: 2rem; padding: 0 var(--space-2); border: 0; border-radius: var(--round-s); background: none; text-align: left; font-weight: 540; transition: background var(--quick); }
+.move-list button:hover { background: var(--hover); }
+.move-list button[aria-current] { background: var(--accent); color: var(--on-accent); font-weight: 640; }
+.engine { display: grid; gap: var(--space-2); align-content: start; min-height: 7rem; padding-top: var(--space-4); border-top: 1px solid var(--line); }
+.engine-line { display: flex; align-items: baseline; gap: var(--space-3); }
+.engine-line strong { font-size: var(--text-xl); letter-spacing: -0.02em; }
+
+.time-strip { margin-top: var(--space-3); }
+.time-bars { display: flex; align-items: stretch; height: 3.5rem; border-bottom: 1px solid var(--line-strong); }
+.time-bars button { flex: 1; min-width: 0; display: flex; align-items: flex-end; padding: 0 0.5px; border: 0; border-radius: 2px 2px 0 0; background: none; transition: background var(--quick); }
+.time-bars button:hover, .time-bars button[data-current="true"] { background: var(--hover); }
+.time-bars span { flex: 1; min-height: 2px; border-radius: 2px 2px 0 0; background: var(--chart-neutral); }
+.time-bars [data-mine="true"] span { background: var(--chart-main); }
+.time-bars [data-current="true"] span { background: var(--ink); }
+.time-strip figcaption { margin-top: var(--space-2); }
+.key { display: inline-block; width: 0.625rem; height: 0.625rem; margin-right: 0.15rem; border-radius: 3px; background: var(--chart-neutral); }
+.key[data-mine="true"] { background: var(--chart-main); }
+.key[data-mine="false"] { margin-left: var(--space-3); }
+
+.credits { display: grid; gap: var(--space-4); }
+.credits a { color: var(--accent); text-decoration: underline; text-underline-offset: 0.2em; }
+
+@media (max-width: 900px) {
+  .game-board { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+  .board-column { width: 100%; max-width: 34rem; margin: 0 auto; }
+  .board-buttons .btn { flex: 1; width: auto; min-height: 2.75rem; }
+  .move-count { min-width: 4rem; }
+  .move-list { max-height: 15rem; }
+}

@@ -1,8 +1,9 @@
 import type { Colour, GameDetail } from "@chess-hub/shared";
 import { replay } from "@chess-hub/shared/replay";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Chessboard } from "react-chessboard";
+import { BoardView } from "./BoardView.tsx";
 import { EnginePanel } from "./EnginePanel.tsx";
+import { Icon, type IconName } from "./Icon.tsx";
 import { TimeStrip } from "./TimeStrip.tsx";
 
 type BoardGame = Pick<GameDetail, "moves" | "initialFen" | "myColour" | "myName" | "myRating" | "oppName" | "oppRating" | "baseSeconds">;
@@ -16,11 +17,7 @@ interface Props {
   orientation?: Colour;
 }
 
-const dark = { backgroundColor: "var(--board-dark)" };
-const light = { backgroundColor: "var(--board-light)" };
-const lastMove = { boxShadow: "inset 0 0 0 4px var(--carbon)" };
-
-/** A game you can play through. Every board in the app is this one. */
+/** A game you can play through, with its clocks, moves and engine. */
 export function GameBoard({ game, position, onPosition, orientation = game.myColour }: Props) {
   const played = useMemo(() => replay(game.moves.map((move) => move.san), game.initialFen), [game]);
   const last = Math.max(0, played.fens.length - 1);
@@ -50,45 +47,36 @@ export function GameBoard({ game, position, onPosition, orientation = game.myCol
 
   const fen = played.fens[at];
   const move = played.squares[at - 1];
-  if (!fen) return <p>This game starts from a position we can't show.</p>;
+  if (!fen) return <p className="notice">This game starts from a position we can't show.</p>;
 
   return (
     <div className="game-board">
       <div className="board-column">
         <Player game={game} colour={top} at={at} />
-        <div className="board-square">
-        <Chessboard
-          options={{
-            position: fen,
-            boardOrientation: bottom,
-            allowDragging: false,
-            allowDrawingArrows: false,
-            animationDurationInMs: 120,
-            darkSquareStyle: dark,
-            lightSquareStyle: light,
-            darkSquareNotationStyle: { color: "var(--board-light)" },
-            lightSquareNotationStyle: { color: "var(--board-dark)" },
-            squareStyles: move ? { [move.from]: lastMove, [move.to]: lastMove } : {},
-          }}
-        />
-        </div>
+        <BoardView fen={fen} orientation={bottom} lastMove={move} labels />
         <Player game={game} colour={bottom} at={at} />
-        <TimeStrip moves={game.moves.slice(0, last)} myColour={game.myColour} at={at} onPosition={onPosition} />
         <div className="board-buttons">
-          <button onClick={() => onPosition(0)} disabled={at === 0}>Start</button>
-          <button onClick={() => onPosition(at - 1)} disabled={at === 0}>Back</button>
-          <button onClick={() => onPosition(at + 1)} disabled={at === last}>Next</button>
-          <button onClick={() => onPosition(last)} disabled={at === last}>End</button>
-          <button onClick={() => setFlipped(!flipped)}>Flip</button>
+          <Control name="start" label="Start of the game" onClick={() => onPosition(0)} disabled={at === 0} />
+          <Control name="back" label="Previous move" onClick={() => onPosition(at - 1)} disabled={at === 0} />
+          <span className="move-count num">{at} / {last}</span>
+          <Control name="next" label="Next move" onClick={() => onPosition(at + 1)} disabled={at === last} />
+          <Control name="end" label="End of the game" onClick={() => onPosition(last)} disabled={at === last} />
+          <Control name="flip" label="Flip the board" onClick={() => setFlipped(!flipped)} />
         </div>
+        <TimeStrip moves={game.moves.slice(0, last)} myColour={game.myColour} at={at} onPosition={onPosition} />
       </div>
-      <div className="moves-column">
+      <div className="moves-column panel">
+        <h2>Moves</h2>
         <MoveList game={game} count={last} at={at} onPosition={onPosition} />
-        {played.cutShort && <p className="quiet">This board only knows standard chess, so it stops where the variant's rules differ.</p>}
+        {played.cutShort && <p className="notice">This board only knows standard chess, so it stops where the variant's rules differ.</p>}
         <EnginePanel fen={fen} />
       </div>
     </div>
   );
+}
+
+function Control({ name, label, ...rest }: { name: IconName; label: string; onClick(): void; disabled?: boolean }) {
+  return <button type="button" className="btn icon-only" aria-label={label} title={label} {...rest}><Icon name={name} /></button>;
 }
 
 function clockText(ms: number): string {
@@ -107,11 +95,11 @@ function Player({ game, colour, at }: { game: BoardGame; colour: Colour; at: num
   const turn = game.moves.slice(0, at).findLast((move) => (move.ply % 2 === 1) === (colour === "white"));
   const clock = turn ? turn.clockMs : game.baseSeconds === null ? null : game.baseSeconds * 1000;
   return (
-    <div className="player">
+    <div className="player" data-turn={(at % 2 === 0) === (colour === "white")}>
       <span className="piece-colour" data-colour={colour} />
       <strong>{mine ? game.myName : game.oppName}</strong>
       <span className="quiet">{mine ? game.myRating : game.oppRating}</span>
-      {clock !== null && <span className="clock">{clockText(clock)}</span>}
+      {clock !== null && <span className="clock num">{clockText(clock)}</span>}
     </div>
   );
 }

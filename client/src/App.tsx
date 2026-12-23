@@ -1,5 +1,9 @@
-import { Link, NavLink, Route, Routes } from "react-router";
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect, type ReactNode } from "react";
+import { Link, NavLink, Route, Routes, useLocation } from "react-router";
+import { Bones, Empty, TileBoard } from "./components/Bits.tsx";
+import { Icon } from "./components/Icon.tsx";
+import { SyncStatus } from "./components/SyncStatus.tsx";
+import { ThemeButton } from "./components/ThemeButton.tsx";
 import { GamesPage } from "./pages/GamesPage.tsx";
 import { HomePage } from "./pages/HomePage.tsx";
 import { OpenSourcePage } from "./pages/OpenSourcePage.tsx";
@@ -9,35 +13,49 @@ import { useServerStatus } from "./useServerStatus.ts";
 const GamePage = lazy(() => import("./pages/GamePage.tsx"));
 const StatsPage = lazy(() => import("./pages/StatsPage.tsx"));
 
+const titled = (title: string, page: ReactNode) => <><title>{title}</title>{page}</>;
+const Wordmark = () => <Link to="/" className="wordmark"><TileBoard size={2} /> Chess Hub</Link>;
+const FinePrint = () => <p className="fine-print">Not affiliated with Chess.com or Lichess. <Link to="/open-source">Open source</Link></p>;
+
 export function App() {
   const status = useServerStatus();
+  const { pathname } = useLocation();
+  useEffect(() => { window.scrollTo({ top: 0, behavior: "instant" }); }, [pathname]);
+
   return (
-    <>
-      <header className="site-header">
-        <Link to="/" className="wordmark">Chess Hub</Link>
-        <nav aria-label="Main">
-          <NavLink to="/games">Games</NavLink>
-          <NavLink to="/stats">Stats</NavLink>
+    <div className="shell">
+      <div className="sidebar">
+        <Wordmark />
+        <nav className="main-nav" aria-label="Main">
+          <NavLink to="/" end><Icon name="home" /> Home</NavLink>
+          <NavLink to="/games"><Icon name="games" /> Games</NavLink>
+          <NavLink to="/stats"><Icon name="stats" /> Stats</NavLink>
         </nav>
-      </header>
-      {status === "disconnected" && (
-        <p className="status page-status" data-status={status} role="status">
-          Can't reach the server. Start it with npm run dev, and this page will reconnect.
-        </p>
-      )}
-      <Suspense fallback={<main className="page"><p className="quiet">Loading</p></main>}>
-      <Routes>
-        <Route index element={<HomePage />} />
-        <Route path="games" element={<GamesPage />} />
-        <Route path="games/:id" element={<GamePage />} />
-        <Route path="stats" element={<StatsPage />} />
-        <Route path="open-source" element={<OpenSourcePage />} />
-        <Route path="*" element={<main className="page"><h1>There's nothing at this address</h1><p><Link to="/">Go to the start</Link></p></main>} />
-      </Routes>
-      </Suspense>
-      <footer className="site-footer">
-        <p>Not affiliated with Chess.com or Lichess. <Link to="/open-source">Open source</Link></p>
-      </footer>
-    </>
+        <div className="sidebar-foot">
+          <SyncStatus />
+          <div className="foot-row"><span>Theme</span><ThemeButton /></div>
+          <FinePrint />
+        </div>
+      </div>
+      <div>
+        <div className="mobile-bar"><Wordmark /><ThemeButton /></div>
+        {status === "disconnected" && (
+          <div className="page" style={{ paddingBottom: 0 }}>
+            <p className="notice bad" role="status">Can't reach the server. Start it with npm run dev, and this page will reconnect.</p>
+          </div>
+        )}
+        <Suspense fallback={<main className="page"><Bones heights={[40, 120, 320]} /></main>}>
+          <Routes>
+            <Route index element={titled("Chess Hub", <HomePage />)} />
+            <Route path="games" element={titled("Games | Chess Hub", <GamesPage />)} />
+            <Route path="games/:id" element={<GamePage />} />
+            <Route path="stats" element={titled("Stats | Chess Hub", <StatsPage />)} />
+            <Route path="open-source" element={titled("Open source | Chess Hub", <OpenSourcePage />)} />
+            <Route path="*" element={titled("Not found | Chess Hub", <main className="page"><Empty title="There's nothing at this address" action={<Link className="btn" to="/">Go home</Link>} /></main>)} />
+          </Routes>
+        </Suspense>
+        <footer className="mobile-foot"><FinePrint /></footer>
+      </div>
+    </div>
   );
 }

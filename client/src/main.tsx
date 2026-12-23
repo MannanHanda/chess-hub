@@ -3,8 +3,13 @@ import { createRoot } from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter } from "react-router";
 import "@fontsource-variable/schibsted-grotesk";
-import "./theme.css";
-import "./app.css";
+import "./styles/theme.css";
+import "./styles/base.css";
+import "./styles/shell.css";
+import "./styles/home.css";
+import "./styles/games.css";
+import "./styles/board.css";
+import "./styles/stats.css";
 import { App } from "./App.tsx";
 import { ApiError } from "./api.ts";
 

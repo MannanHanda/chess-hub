@@ -67,3 +67,12 @@ Lichess rates them separately. Folding UltraBullet into bullet would mix two rat
 
 **22. Naming an opening stops replaying below 22 pieces.** (Phase 4)
 Naming made imports slower: replaying takes most of the time. No named position has fewer than 22 pieces, and pieces never come back, so stopping there can't change the answer. It was about 40% faster on a real month of 488 games, with every name the same.
+
+**23. The design is named variables and plain CSS, with no component library.** (Polish, before Phase 5)
+A library would bring its own look and a lot of code to override. Our list of colours, gaps and sizes is one short file. The cost is building our own buttons and switches, which are small.
+
+**24. Score by hour is drawn from 50%, not from 0%.** (Polish, before Phase 5)
+Most hours sit between 45% and 60%, so bars from zero all looked the same. 50% is an even score, so bars now go up for good hours and down for bad ones. The axis is labelled, so the gaps aren't exaggerated without saying so.
+
+**25. A finding carries its two numbers as well as its sentence.** (Polish, before Phase 5)
+The page draws them side by side. Reading numbers back out of a sentence would break the first time the wording changed.

@@ -217,6 +217,8 @@ Written 23 December 2026. Facts about outside services were checked that day aga
 
 ---
 
+**Design pass before Phase 5, 23 December 2026:** every page from phases 0 to 4 was redesigned. No features were removed and nothing from Phase 5 was started.
+
 ## Phase 5: The visual chat
 
 **Goal:** the main draw. Ask in plain English and get something to look at and click. Uses Reference C.

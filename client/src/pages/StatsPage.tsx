@@ -1,41 +1,52 @@
-import type { RatingProgress, StatsReport } from "@chess-hub/shared";
+import type { RatingProgress, StatsReport, Tally } from "@chess-hub/shared";
 import { SMALL_SAMPLE } from "@chess-hub/shared";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Link } from "react-router";
-import { Bar, BarChart, CartesianGrid, Cell, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { filterQuery, useAccounts, useStats } from "../api.ts";
+import { Bones, Empty, Segments } from "../components/Bits.tsx";
+import { HourChart, MoveTimeChart, RatingChart } from "../components/Charts.tsx";
 import { FilterBar } from "../components/FilterBar.tsx";
+import { FindingCard } from "../components/FindingCard.tsx";
+import { RatingTile, ratingKey } from "../components/RatingTile.tsx";
 import { percent, ResultBar, Score } from "../components/Score.tsx";
-import { endingNames, formatDate, formatNumber, plural, sourceNames, timeClassNames } from "../format.ts";
+import { isBusy } from "../components/SyncStatus.tsx";
+import { endingNames, formatDate, formatNumber, plural, signed, sourceNames, timeClassNames } from "../format.ts";
 import { useGameFilter } from "../useGameFilter.ts";
 
-const axis = { stroke: "var(--ink-soft)", fontSize: 12, tickLine: false } as const;
-const tooltip = {
-  contentStyle: { background: "var(--raised)", border: "1px solid var(--line)", borderRadius: 3, color: "var(--ink)" },
-  itemStyle: { color: "var(--ink)" }, isAnimationActive: false,
-} as const;
-const signed = (value: number) => (value > 0 ? `+${formatNumber(value)}` : value < 0 ? `−${formatNumber(-value)}` : "0");
 const monthName = (month: string) =>
   new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric", timeZone: "UTC" }).format(Date.parse(`${month}-15T00:00:00Z`));
+const smallSample = (games: number) => (games < SMALL_SAMPLE ? ", small sample" : "");
+
+/** The sections you can jump to, leaving out any that have nothing to show. */
+const jumps = (stats: StatsReport) => [
+  ["rating", "Rating", stats.ratings.length], ["openings", "Openings", stats.openings.families.rows.length],
+  ["losses", "Losses", stats.losses.losses], ["time", "Time", stats.time.use.length], ["habits", "Habits", stats.overall.games],
+].filter(([, , size]) => size) as [id: string, name: string, size: number][];
 
 export default function StatsPage() {
   const { filter } = useGameFilter();
   const { data: stats, error, isPlaceholderData } = useStats(filter);
   const accounts = useAccounts();
-  const importing = accounts.data?.some(({ job }) => job?.status === "running" || job?.status === "queued");
 
   return (
-    <main className="page stats">
-      <h1>Your stats</h1>
+    <main className="page">
+      <header className="page-head">
+        <div><h1>Your stats</h1><p>Change a filter and everything follows it.</p></div>
+        {stats && stats.overall.games > 0 && (
+          <nav className="jump" aria-label="On this page">
+            {jumps(stats).map(([id, name]) => <button key={id} type="button" className="btn small bare" onClick={() => document.getElementById(id)?.scrollIntoView()}>{name}</button>)}
+          </nav>
+        )}
+      </header>
       <FilterBar />
-      {importing && <p className="status" role="status">Games are still arriving. These stats will update when the import finishes.</p>}
-      {error && <p className="problem" role="alert">{error.message}</p>}
-      {!stats && !error && <p className="quiet">Working it out</p>}
-      {stats && stats.overall.games === 0 && (
-        <p>{accounts.data?.length ? "No games match these filters." : <>No games yet. <Link to="/">Link an account</Link> to see your stats.</>}</p>
-      )}
+      {accounts.data?.some(isBusy) && <p className="notice" role="status">Games are still arriving. These stats will update when the import finishes.</p>}
+      {error && <p className="notice bad" role="alert">{error.message}</p>}
+      {!stats && !error && <Bones heights={[180, 220, 420]} label="Working out your stats" />}
+      {stats && stats.overall.games === 0 && (accounts.data?.length
+        ? <Empty title="No games match">Try a wider set of dates, or clear the filters above.</Empty>
+        : <Empty title="No games yet" action={<Link className="btn primary" to="/">Link an account</Link>}>Link Chess.com or Lichess and your stats build themselves.</Empty>)}
       {stats && stats.overall.games > 0 && (
-        <div data-stale={isPlaceholderData}>
+        <div className="stats" data-stale={isPlaceholderData}>
           <Summary stats={stats} />
           <Findings stats={stats} />
           <Ratings ratings={stats.ratings} />
@@ -49,132 +60,123 @@ export default function StatsPage() {
   );
 }
 
+function Section({ id, title, note, children, side }: { id?: string; title: string; note?: ReactNode; side?: ReactNode; children: ReactNode }) {
+  return (
+    <section className="stat-section" id={id}>
+      <div className="section-head"><div><h2>{title}</h2>{note && <p className="quiet">{note}</p>}</div>{side}</div>
+      {children}
+    </section>
+  );
+}
+
 function Summary({ stats: { overall, skipped } }: { stats: StatsReport }) {
   return (
-    <section>
-      <p className="lead">
-        You score <Score value={overall.score} games={overall.games} />
-      </p>
-      <ResultBar {...overall} />
-      <p className="quiet">
-        {formatNumber(overall.wins)} won, {formatNumber(overall.draws)} drawn, {formatNumber(overall.losses)} lost. A win scores 1 and a draw scores half.
-        {skipped > 0 && ` ${plural(skipped, "game")} left out: variants, or games with no result.`}
-      </p>
+    <section className="panel summary" aria-label="Overall score">
+      <div>
+        <p className="big-number">{percent(overall.score ?? 0)}</p>
+        <p>score over {plural(overall.games, "game")}{smallSample(overall.games)}</p>
+      </div>
+      <div className="summary-split">
+        <dl>
+          <div data-part="win"><dt>Won</dt><dd>{formatNumber(overall.wins)}</dd></div>
+          <div data-part="draw"><dt>Drew</dt><dd>{formatNumber(overall.draws)}</dd></div>
+          <div data-part="loss"><dt>Lost</dt><dd>{formatNumber(overall.losses)}</dd></div>
+        </dl>
+        <ResultBar {...overall} />
+        <p className="quiet">A win scores 1 and a draw scores half.{skipped > 0 && ` ${plural(skipped, "game")} left out: variants, or games with no result.`}</p>
+      </div>
     </section>
   );
 }
 
 function Findings({ stats: { findings } }: { stats: StatsReport }) {
   return (
-    <section>
-      <h2>Three things to know</h2>
-      {findings.length === 0 && <p>Nothing stands out from ordinary luck in these games.</p>}
-      <ul className="findings">{findings.map((finding) => <li key={finding.text}>{finding.text}</li>)}</ul>
-      {findings.length > 0 && <p className="quiet">These are patterns, not reasons. Each gap is bigger than luck usually makes.</p>}
-    </section>
+    <Section title="What stands out" note={findings.length > 0
+      ? "These are patterns, not reasons. Each gap is bigger than luck usually makes."
+      : "Nothing stands out from ordinary luck in these games."}>
+      {findings.length > 0 && <div className="cards">{findings.map((finding) => <div className="panel" key={finding.text}><FindingCard finding={finding} /></div>)}</div>}
+    </Section>
   );
 }
 
 function Ratings({ ratings }: { ratings: RatingProgress[] }) {
-  if (ratings.length === 0) return null;
-  const sites = new Set(ratings.map((rating) => rating.source));
+  const [picked, setPicked] = useState<string | null>(null);
+  const rating = ratings.find((row) => ratingKey(row) === picked) ?? ratings[0];
+  if (!rating) return null;
+  const name = timeClassNames[rating.timeClass];
+  const manySites = new Set(ratings.map((row) => row.source)).size > 1;
   return (
-    <section>
-      <h2>Progress</h2>
-      {sites.size > 1 && (
-        <p>Chess.com and Lichess use different scales, so a rating on one can't be compared with the other. Each has its own chart.</p>
+    <Section id="rating" title="Rating" note={`Rated games only.${manySites ? " Chess.com and Lichess use different scales, so their ratings can't be compared and never share a chart." : ""}`}>
+      {ratings.length > 1 && (
+        <div className="tiles" role="group" aria-label="Choose a rating">
+          {ratings.map((row) => (
+            <button key={ratingKey(row)} type="button" className="panel rating-tile" aria-pressed={row === rating} onClick={() => setPicked(ratingKey(row))}>
+              <RatingTile rating={row} />
+            </button>
+          ))}
+        </div>
       )}
-      <div className="rating-grid">
-        {ratings.map((rating) => <RatingChart key={`${rating.accountId}${rating.timeClass}`} rating={rating} showSite={sites.size > 1} />)}
-      </div>
-      <p className="quiet">Rated games only. Pick two dates in the filter to see the exact change between them.</p>
-    </section>
+      <article className="panel">
+        <div className="panel-head">
+          <h3>{name} on {sourceNames[rating.source]}</h3>
+          <span className="quiet">{plural(rating.games, "rated game")}</span>
+        </div>
+        <dl className="facts">
+          <div><dt>First to last game</dt><dd>{rating.first.rating} to {rating.last.rating} <span className={rating.change < 0 ? "down" : "up"}>{signed(rating.change)}</span></dd></div>
+          {rating.periodChange.from === "before" && <div><dt>From before these dates</dt><dd>{signed(rating.periodChange.value)}</dd></div>}
+          <div><dt>Peak</dt><dd>{rating.peak.rating} <span className="quiet">{formatDate(rating.peak.at)}</span></dd></div>
+          {rating.bestMonth && rating.bestMonth.change > 0 && <div><dt>Best month</dt><dd>{signed(rating.bestMonth.change)} <span className="quiet">{monthName(rating.bestMonth.month)}</span></dd></div>}
+        </dl>
+        {rating.points.length > 1 && <RatingChart rating={rating} />}
+      </article>
+    </Section>
   );
 }
 
-function RatingChart({ rating, showSite }: { rating: RatingProgress; showSite: boolean }) {
-  const name = timeClassNames[rating.timeClass];
-  return (
-    <article>
-      <h3>
-        {showSite && <span className="site">{sourceNames[rating.source]}</span>}{" "}
-        {signed(rating.change)} in {name.toLowerCase()} between your first and last rated game
-      </h3>
-      <p className="quiet">
-        {rating.first.rating} to {rating.last.rating} over {plural(rating.games, "game")}.{" "}
-        {rating.periodChange.from === "before" && `${signed(rating.periodChange.value)} counting from your rating before these dates. `}
-        Peak {rating.peak.rating} on {formatDate(rating.peak.at)}.
-        {rating.bestMonth && rating.bestMonth.change > 0 && ` Best month: ${monthName(rating.bestMonth.month)}, ${signed(rating.bestMonth.change)}.`}
-      </p>
-      {rating.points.length > 1 && (
-        <ResponsiveContainer width="100%" height={200}>
-          <LineChart data={rating.points} margin={{ top: 8, right: 8, bottom: 0, left: -12 }} accessibilityLayer>
-            <CartesianGrid vertical={false} stroke="var(--line)" />
-            <XAxis {...axis} dataKey="at" type="number" scale="time" domain={["dataMin", "dataMax"]} tickFormatter={shortDate} minTickGap={48} />
-            <YAxis {...axis} axisLine={false} domain={["auto", "auto"]} allowDecimals={false} />
-            <Tooltip {...tooltip} labelFormatter={(at) => formatDate(Number(at))} formatter={(value) => [String(value), `${sourceNames[rating.source]} ${name.toLowerCase()}`]} />
-            <Line dataKey="rating" stroke="var(--chart-main)" strokeWidth={2} dot={false} activeDot={{ r: 5 }} isAnimationActive={false} />
-          </LineChart>
-        </ResponsiveContainer>
-      )}
-    </article>
-  );
-}
-const shortDate = (at: number) => new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "2-digit" }).format(at);
+const WinsDrawsLosses = ({ row }: { row: Tally }) => (
+  <span className="wdl"><ResultBar {...row} /><span className="quiet">{formatNumber(row.wins)} won, {formatNumber(row.draws)} drew, {formatNumber(row.losses)} lost</span></span>
+);
 
 function Openings({ stats }: { stats: StatsReport }) {
   const { filter } = useGameFilter();
   const [detail, setDetail] = useState<"families" | "lines">("families");
-  const [shown, setShown] = useState(12);
+  const [shown, setShown] = useState(10);
   const { rows, total } = stats.openings[detail];
   const sites = (["chesscom", "lichess"] as const).filter((site) => stats.ratings.some((rating) => rating.source === site));
   if (rows.length === 0) return null;
   return (
-    <section>
-      <h2>Openings</h2>
-      <div className="tabs" role="group" aria-label="Detail">
-        <button aria-pressed={detail === "families"} onClick={() => setDetail("families")}>Openings</button>
-        <button aria-pressed={detail === "lines"} onClick={() => setDetail("lines")}>Exact lines</button>
-      </div>
-      <div className="table-scroll">
-        <table>
+    <Section id="openings" title="Openings" note="Click an opening to see its games."
+      side={<Segments<"families" | "lines"> label="Detail" value={detail} options={[["families", "Openings"], ["lines", "Exact lines"]]} onChange={setDetail} />}>
+      <div className="panel flush">
+        <table className="openings">
           <thead>
-            <tr>
-              <th>Opening</th><th>You played</th><th>Score</th><th className="number">Won</th><th className="number">Drew</th><th className="number">Lost</th><th className="bar-cell" />
-              {sites.map((site) => <th key={site} className="number">{sites.length > 1 ? `${sourceNames[site]} rating` : "Rating"}</th>)}
-            </tr>
+            <tr><th>Opening</th><th>Score</th><th>Results</th>{sites.map((site) => <th key={site} className="number">{sites.length > 1 ? `${sourceNames[site]} rating` : "Rating"}</th>)}</tr>
           </thead>
           <tbody>
             {rows.slice(0, shown).map((row) => (
               <tr key={row.colour + row.name}>
-                <td><Link to={`/games?${filterQuery({ ...filter, opening: row.name, colour: row.colour })}`}>{row.name}</Link></td>
-                <td>{row.colour === "white" ? "White" : "Black"}</td>
+                <td>
+                  <Link className="opening-link" to={`/games?${filterQuery({ ...filter, opening: row.name, colour: row.colour })}`}>
+                    <span className="piece-colour" data-colour={row.colour} /> <span>{row.name} <span className="quiet">as {row.colour === "white" ? "White" : "Black"}</span></span>
+                  </Link>
+                </td>
                 <td><Score value={row.score} games={row.games} /></td>
-                <td className="number">{row.wins}</td><td className="number">{row.draws}</td><td className="number">{row.losses}</td>
-                <td className="bar-cell"><ResultBar {...row} /></td>
-                {sites.map((site) => <td key={site} className="number">{row.ratingChange[site] === undefined ? "–" : signed(row.ratingChange[site])}</td>)}
+                <td><WinsDrawsLosses row={row} /></td>
+                {sites.map((site) => {
+                  const change = row.ratingChange[site];
+                  return <td key={site} className="number" data-label={sites.length > 1 ? sourceNames[site] : "Rating"}>{change === undefined ? <span className="quiet">–</span> : <span className={change < 0 ? "down" : change > 0 ? "up" : ""}>{signed(change)}</span>}</td>;
+                })}
               </tr>
             ))}
           </tbody>
         </table>
+        {shown < rows.length && <button type="button" className="btn bare show-more" onClick={() => setShown(shown + 20)}>Show more</button>}
       </div>
-      {shown < rows.length && <button onClick={() => setShown(shown + 20)}>Show more</button>}
       <p className="quiet">
         {total > rows.length && `The ${rows.length} most played of ${formatNumber(total)}. `}
-        Click an opening to list its games. Rating is the points gained or lost in rated games; any change a site makes between games counts towards the next one.
+        Rating is the points gained or lost in rated games. Any change a site makes between games counts towards the next one.
       </p>
-    </section>
-  );
-}
-
-function Losses({ stats: { losses } }: { stats: StatsReport }) {
-  if (losses.losses === 0) return null;
-  return (
-    <section>
-      <h2>How you lose</h2>
-      <Bars rows={losses.endings.map((row) => ({ label: endingNames[row.ending], share: row.share, note: plural(row.games, "game") }))} />
-      <p className="quiet">Shares of {formatNumber(losses.losses)} {losses.losses === 1 ? "loss" : "losses"}{losses.losses < SMALL_SAMPLE && ", small sample"}.</p>
-    </section>
+    </Section>
   );
 }
 
@@ -186,91 +188,81 @@ function Bars({ rows, digits = 0 }: { rows: { label: string; share: number; note
       {rows.map((row) => (
         <div key={row.label}>
           <dt>{row.label}</dt>
-          <dd><i style={{ width: `${longest === 0 ? 0 : (row.share / longest) * 60}%` }} /> <strong className="figure">{percent(row.share, digits)}</strong> {row.note && <span className="quiet">{row.note}</span>}</dd>
+          <dd><span className="track"><i style={{ width: `${longest === 0 ? 0 : (row.share / longest) * 100}%` }} /></span><strong>{percent(row.share, digits)}</strong>{row.note && <span className="quiet">{row.note}</span>}</dd>
         </div>
       ))}
     </dl>
   );
 }
 
-function Time({ stats: { time } }: { stats: StatsReport }) {
-  if (time.use.length === 0) return null;
+function Losses({ stats: { losses } }: { stats: StatsReport }) {
+  if (losses.losses === 0) return null;
   return (
-    <section>
-      <h2>Where your time goes</h2>
-      <div className="rating-grid">
-        {time.use.map((use) => (
-          <article key={use.timeClass}>
-            <h3>{timeClassNames[use.timeClass]}</h3>
-            <p className="quiet">Share of your thinking time, by your own moves. {plural(use.games, "game")}{use.games < SMALL_SAMPLE && ", small sample"}.</p>
-            <Bars digits={1} rows={use.blocks.map(({ block, share }) => ({ label: `Moves ${block}`, share }))} />
-            <p className="quiet">Average seconds on each move</p>
-            <ResponsiveContainer width="100%" height={150}>
-              <LineChart data={use.byMove.filter((move) => move.games >= SMALL_SAMPLE || use.games < SMALL_SAMPLE)} margin={{ top: 8, right: 8, bottom: 0, left: -20 }} accessibilityLayer>
-                <CartesianGrid vertical={false} stroke="var(--line)" />
-                <XAxis {...axis} dataKey="move" minTickGap={24} />
-                <YAxis {...axis} axisLine={false} />
-                <Tooltip {...tooltip} labelFormatter={(move) => `Move ${move}`} formatter={(value, _name, item) => [`${Number(value).toFixed(1)} seconds (${plural(item.payload.games, "game")})`, "Average"]} />
-                <Line dataKey="seconds" stroke="var(--chart-main)" strokeWidth={2} dot={false} activeDot={{ r: 5 }} isAnimationActive={false} />
-              </LineChart>
-            </ResponsiveContainer>
-          </article>
-        ))}
+    <Section id="losses" title="How you lose" note={`Shares of ${plural(losses.losses, "loss")}${smallSample(losses.losses)}.`}>
+      <div className="panel">
+        <Bars rows={losses.endings.map((row) => ({ label: endingNames[row.ending], share: row.share, note: plural(row.games, "game") }))} />
       </div>
-      <h3>Your results by time left after move 20</h3>
-      <div className="table-scroll">
-        <table className="narrow">
-          <thead><tr><th>Time left</th><th>Score</th><th className="bar-cell" /></tr></thead>
-          <tbody>
-            {time.byClock.map((band) => (
-              <tr key={band.band}><td>{band.band}</td><td><Score value={band.score} games={band.games} /></td><td className="bar-cell"><ResultBar {...band} /></td></tr>
-            ))}
-          </tbody>
-        </table>
+    </Section>
+  );
+}
+
+function Time({ stats: { time } }: { stats: StatsReport }) {
+  const [picked, setPicked] = useState<string | null>(null);
+  const use = time.use.find((row) => row.timeClass === picked) ?? time.use[0];
+  if (!use) return null;
+  return (
+    <Section id="time" title="Where your time goes" note="Daily games have no running clock, so they aren't here."
+      side={time.use.length > 1 && <Segments label="Time control" value={use.timeClass} options={time.use.map((row) => [row.timeClass, timeClassNames[row.timeClass]] as const)} onChange={setPicked} />}>
+      <div className="pair">
+        <article className="panel">
+          <h3>Seconds on each move</h3>
+          <p className="quiet">Your average over {plural(use.games, `${timeClassNames[use.timeClass].toLowerCase()} game`)}{smallSample(use.games)}</p>
+          <MoveTimeChart use={use} />
+        </article>
+        <article className="panel">
+          <h3>Share of your thinking time</h3>
+          <p className="quiet">By your own moves, over the same {plural(use.games, "game")}</p>
+          <Bars digits={1} rows={use.blocks.map(({ block, share }) => ({ label: `Moves ${block}`, share }))} />
+        </article>
       </div>
-      <p className="quiet">Daily games have no running clock, so they aren't here.</p>
-    </section>
+      <article className="panel">
+        <h3>Your results by time left after move 20</h3>
+        <p className="quiet">All time controls in your filter together</p>
+        <div className="bands">
+          {time.byClock.map((band) => (
+            <div key={band.band}>
+              <span className="quiet">{band.band} left</span>
+              <p className="band-score"><Score value={band.score} games={band.games} /></p>
+              {band.games > 0 && <WinsDrawsLosses row={band} />}
+            </div>
+          ))}
+        </div>
+      </article>
+    </Section>
   );
 }
 
 function Habits({ stats: { habits: { byHour, after } } }: { stats: StatsReport }) {
-  const hours = byHour.map((row) => ({ ...row, percent: row.score === null ? null : row.score * 100 }));
   return (
-    <section>
-      <h2>Habits</h2>
-      <h3>Score by hour of the day</h3>
-      <ResponsiveContainer width="100%" height={220}>
-        <BarChart data={hours} margin={{ top: 8, right: 8, bottom: 0, left: -12 }} accessibilityLayer>
-          <CartesianGrid vertical={false} stroke="var(--line)" />
-          <XAxis {...axis} dataKey="hour" tickFormatter={(hour) => `${hour}:00`} minTickGap={16} />
-          <YAxis {...axis} axisLine={false} domain={[0, 100]} ticks={[0, 25, 50, 75, 100]} tickFormatter={(value) => `${value}%`} />
-          <Tooltip
-            {...tooltip} cursor={{ fill: "var(--line)", opacity: 0.4 }} labelFormatter={(hour) => `${hour}:00 to ${hour}:59`}
-            formatter={(value, _name, item) => [`${Math.round(Number(value))}% of ${plural(item.payload.games, "game")}${item.payload.games < SMALL_SAMPLE ? ", small sample" : ""}`, "Score"]}
-          />
-          <ReferenceLine y={50} stroke="var(--ink-soft)" />
-          <Bar dataKey="percent" radius={[4, 4, 0, 0]} maxBarSize={28} isAnimationActive={false}>
-            {hours.map((row) => <Cell key={row.hour} fill="var(--chart-main)" fillOpacity={row.games < SMALL_SAMPLE ? 0.35 : 1} />)}
-          </Bar>
-        </BarChart>
-      </ResponsiveContainer>
-      <p className="quiet">Your own time zone. Pale bars have under {SMALL_SAMPLE} games.</p>
-      <details>
-        <summary>Show the numbers</summary>
-        <table className="narrow">
-          <thead><tr><th>Hour</th><th>Score</th></tr></thead>
-          <tbody>{byHour.filter((row) => row.games > 0).map((row) => <tr key={row.hour}><td>{row.hour}:00</td><td><Score value={row.score} games={row.games} /></td></tr>)}</tbody>
-        </table>
-      </details>
-
-      <h3>The very next game</h3>
-      <table className="narrow">
-        <tbody>
-          <tr><td>Straight after a loss</td><td><Score value={after.afterLoss.score} games={after.afterLoss.games} /></td><td className="bar-cell"><ResultBar {...after.afterLoss} /></td></tr>
-          <tr><td>Straight after a win</td><td><Score value={after.afterWin.score} games={after.afterWin.games} /></td><td className="bar-cell"><ResultBar {...after.afterWin} /></td></tr>
-        </tbody>
-      </table>
-      <p className="quiet">Counts games in the same time control that start within ten minutes of the last one ending.</p>
-    </section>
+    <Section id="habits" title="Habits">
+      <article className="panel">
+        <h3>Score by hour of the day</h3>
+        <p className="quiet">Above the line you score better than even, below it worse. Your own time zone. Pale bars have under {SMALL_SAMPLE} games.</p>
+        <HourChart rows={byHour} />
+        <details>
+          <summary>Show the numbers</summary>
+          <ul className="hours">{byHour.filter((row) => row.games > 0).map((row) => <li key={row.hour}><span className="quiet">{row.hour}:00</span> <Score value={row.score} games={row.games} /></li>)}</ul>
+        </details>
+      </article>
+      <article className="panel">
+        <h3>The very next game</h3>
+        <p className="quiet">Same time control, started within ten minutes of the last one ending</p>
+        <div className="bands two">
+          {([["Straight after a loss", after.afterLoss], ["Straight after a win", after.afterWin]] as const).map(([name, row]) => (
+            <div key={name}><span className="quiet">{name}</span><p className="band-score"><Score value={row.score} games={row.games} /></p>{row.games > 0 && <WinsDrawsLosses row={row} />}</div>
+          ))}
+        </div>
+      </article>
+    </Section>
   );
 }

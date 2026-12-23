@@ -3,9 +3,22 @@ import type { ClockBand } from "./time.ts";
 import type { OpeningRow } from "./openings.ts";
 import { groupBy, score, SMALL_SAMPLE, tally, type StatGame, type Tally } from "./types.ts";
 
+export interface ComparedGroup {
+  label: string;
+  /** From 0 to 1: a score, or a share of the games. */
+  share: number;
+  games: number;
+  /** What is being counted, if not simply games. */
+  of?: "loss" | "win";
+}
+
 export interface Finding {
   kind: "opening" | "after-result" | "clock" | "flagging" | "colour" | "time-of-day";
+  title: string;
+  /** The whole finding as a sentence. */
   text: string;
+  /** The two groups behind it, the interesting one first. */
+  compare: [ComparedGroup, ComparedGroup];
   /** How unlikely this is to be luck: the gap divided by its usual random wobble. */
   strength: number;
 }
@@ -56,7 +69,8 @@ export function findings({ games, openings, after, clock }: Inputs): Finding[] {
     const rest = without(tally(games.filter((game) => game.colour === row.colour)), row);
     if (rest.games < SMALL_SAMPLE) continue;
     offer({
-      kind: "opening", strength: gapStrength(row, rest),
+      kind: "opening", strength: gapStrength(row, rest), title: `${row.name} as ${colour}`,
+      compare: [{ label: "Score in this opening", share: row.score, games: row.games }, { label: `Other games as ${colour}`, share: score(rest)!, games: rest.games }],
       text: `As ${colour} you score ${percent(row.score)} in the ${row.name} (${count(row.games)}), and ${percent(score(rest)!)} in your other games as ${colour} (${count(rest.games)}).`,
     }, 3);
   }
@@ -64,7 +78,8 @@ export function findings({ games, openings, after, clock }: Inputs): Finding[] {
   const { afterLoss, afterWin } = after;
   if (afterLoss.score !== null && afterWin.score !== null) {
     offer({
-      kind: "after-result", strength: gapStrength(afterLoss, afterWin),
+      kind: "after-result", strength: gapStrength(afterLoss, afterWin), title: "Straight after a loss",
+      compare: [{ label: "Score after a loss", share: afterLoss.score, games: afterLoss.games }, { label: "Score after a win", share: afterWin.score, games: afterWin.games }],
       text: `You score ${afterLoss.score < afterWin.score ? "lower" : "higher"} straight after a loss: ${percent(afterLoss.score)} (${count(afterLoss.games)}), against ${percent(afterWin.score)} straight after a win (${count(afterWin.games)}).`,
     }, 2);
   }
@@ -76,7 +91,8 @@ export function findings({ games, openings, after, clock }: Inputs): Finding[] {
     }), { games: 0, wins: 0, draws: 0, losses: 0 });
     if (rest.games > 0) {
       offer({
-        kind: "clock", strength: gapStrength(low, rest),
+        kind: "clock", strength: gapStrength(low, rest), title: "Short of time after move 20",
+        compare: [{ label: "Score with under 10% left", share: low.score, games: low.games }, { label: "Score with more", share: score(rest)!, games: rest.games }],
         text: `With under 10% of your time left after move 20 you score ${percent(low.score)} (${count(low.games)}). With more time than that you score ${percent(score(rest)!)} (${count(rest.games)}).`,
       }, 2);
     }
@@ -91,7 +107,8 @@ export function findings({ games, openings, after, clock }: Inputs): Finding[] {
     const theirs = won.filter((game) => game.ending === "time").length / won.length;
     const wobble = Math.sqrt((mine * (1 - mine)) / lost.length + (theirs * (1 - theirs)) / won.length);
     offer({
-      kind: "flagging", strength: wobble === 0 ? 0 : Math.abs(mine - theirs) / wobble,
+      kind: "flagging", strength: wobble === 0 ? 0 : Math.abs(mine - theirs) / wobble, title: "Losing on time",
+      compare: [{ label: "Of your losses", share: mine, games: lost.length, of: "loss" }, { label: "Of your opponents' losses", share: theirs, games: won.length, of: "win" }],
       text: `${percent(mine)} of your losses are on time (${count(lost.length)}). Your opponents lose on time in ${percent(theirs)} of your wins (${count(won.length)}).`,
     }, 2);
   }
@@ -101,7 +118,8 @@ export function findings({ games, openings, after, clock }: Inputs): Finding[] {
   const black = tally(colours.get("black") ?? []);
   if (white.games > 0 && black.games > 0) {
     offer({
-      kind: "colour", strength: gapStrength(white, black),
+      kind: "colour", strength: gapStrength(white, black), title: "White or Black",
+      compare: [{ label: "Score as White", share: score(white)!, games: white.games }, { label: "Score as Black", share: score(black)!, games: black.games }],
       text: `You score ${percent(score(white)!)} as White (${count(white.games)}) and ${percent(score(black)!)} as Black (${count(black.games)}).`,
     }, 2);
   }
@@ -111,7 +129,8 @@ export function findings({ games, openings, after, clock }: Inputs): Finding[] {
     const rest = without(all, during);
     if (during.games === 0 || rest.games === 0) continue;
     offer({
-      kind: "time-of-day", strength: gapStrength(during, rest),
+      kind: "time-of-day", strength: gapStrength(during, rest), title: `Playing ${part.name}`,
+      compare: [{ label: "Score then", share: score(during)!, games: during.games }, { label: "Rest of the day", share: score(rest)!, games: rest.games }],
       text: `You score ${percent(score(during)!)} ${part.name} (${count(during.games)}), and ${percent(score(rest)!)} the rest of the day (${count(rest.games)}).`,
     }, 2.5);
   }

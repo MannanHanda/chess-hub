@@ -8,7 +8,7 @@ export function Score({ value, games }: { value: number | null; games: number })
   if (value === null) return <span className="quiet">No games</span>;
   return (
     <>
-      <strong className="figure">{percent(value)}</strong>{" "}
+      <strong>{percent(value)}</strong>{" "}
       <span className="quiet">of {plural(games, "game")}{games < SMALL_SAMPLE && ", small sample"}</span>
     </>
   );

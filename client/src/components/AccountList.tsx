@@ -2,60 +2,51 @@ import type { Account } from "@chess-hub/shared";
 import { useState } from "react";
 import { Link } from "react-router";
 import { useSyncAccount, useUnlinkAccount } from "../api.ts";
-import { formatDateTime, formatNumber, plural, sourceNames } from "../format.ts";
+import { formatAgo, plural, sourceNames } from "../format.ts";
+import { Icon } from "./Icon.tsx";
+import { ImportProgress, isBusy } from "./SyncStatus.tsx";
 
 export function AccountList({ accounts }: { accounts: Account[] }) {
-  if (accounts.length === 0) return null;
-  return (
-    <ul className="accounts">
-      {accounts.map((account) => <AccountRow key={account.id} account={account} />)}
-    </ul>
-  );
+  return <ul className="accounts">{accounts.map((account) => <AccountRow key={account.id} account={account} />)}</ul>;
 }
 
 function AccountRow({ account }: { account: Account }) {
   const sync = useSyncAccount();
   const unlink = useUnlinkAccount();
   const [removing, setRemoving] = useState(false);
-  const { job } = account;
-  const busy = job?.status === "queued" || job?.status === "running";
+  const busy = isBusy(account);
+  const problem = sync.error ?? unlink.error;
 
   return (
     <li>
-      <p>
-        <span className="site" data-source={account.source}>{sourceNames[account.source]}</span>{" "}
-        <strong>{account.username}</strong>{" "}
-        {account.verified && <span className="quiet">Proven yours</span>}{" "}
-        <Link to={`/games?source=${account.source}`}>{plural(account.gameCount, "game")}</Link>
-        {account.variantCount > 0 && <span className="quiet"> ({plural(account.variantCount, "variant game")} left out of stats)</span>}
-      </p>
-      {busy && job && (
-        <div className="progress">
-          <progress value={job.total === null ? undefined : job.done} max={job.total ?? undefined} aria-label="Import progress" />
-          <span role="status">
-            {job.total === null ? "Starting" : `${formatNumber(job.done)} of ${formatNumber(job.total)} ${job.unit}`}
-          </span>
+      <div className="account">
+        <div>
+          <h3>{account.username} <span className="site">{sourceNames[account.source]}</span>{account.verified && <span className="proven" title="You logged in, so we know it is yours"><Icon name="check" /> Yours</span>}</h3>
+          <p className="quiet">
+            <Link to={`/games?source=${account.source}`}>{plural(account.gameCount, "game")}</Link>
+            {account.variantCount > 0 && `, ${plural(account.variantCount, "variant")} left out of stats`}
+            {!busy && account.lastSyncedAt && `. Last updated ${formatAgo(account.lastSyncedAt)}.`}
+          </p>
+        </div>
+        {!busy && !removing && (
+          <div className="account-actions">
+            <button type="button" className="btn small" onClick={() => sync.mutate(account.id)}>Check for new games</button>
+            <button type="button" className="btn small bare" onClick={() => setRemoving(true)}>Remove</button>
+          </div>
+        )}
+      </div>
+      <ImportProgress account={account} />
+      {removing && (
+        <div className="notice bad">
+          <span>Remove this account and its {plural(account.gameCount, "game")} from Chess Hub?</span>
+          <div className="account-actions">
+            <button type="button" className="btn small" onClick={() => unlink.mutate(account.id)} disabled={unlink.isPending}>Remove</button>
+            <button type="button" className="btn small bare" onClick={() => setRemoving(false)}>Keep</button>
+          </div>
         </div>
       )}
-      {job?.status === "failed" && <p className="problem" role="alert">{job.error} What we have so far is saved.</p>}
-      {!busy && (
-        <p className="quiet">
-          {account.lastSyncedAt && <>Last updated {formatDateTime(account.lastSyncedAt)}. {account.source === "chesscom" && "Chess.com can take up to a day to list new games."} </>}
-          {removing ? (
-            <>
-              Remove this account and its {plural(account.gameCount, "game")} from Chess Hub?{" "}
-              <button className="text" onClick={() => unlink.mutate(account.id)}>Remove</button>{" "}
-              <button className="text" onClick={() => setRemoving(false)}>Keep</button>
-            </>
-          ) : (
-            <>
-              <button className="text" onClick={() => sync.mutate(account.id)}>Check for new games</button>{" "}
-              <button className="text" onClick={() => setRemoving(true)}>Remove</button>
-            </>
-          )}
-        </p>
-      )}
-      {(sync.error ?? unlink.error) && <p className="problem" role="alert">{(sync.error ?? unlink.error)?.message}</p>}
+      {account.job?.status === "failed" && <p className="notice bad" role="alert">{account.job.error} What we have so far is saved.</p>}
+      {problem && <p className="notice bad" role="alert">{problem.message}</p>}
     </li>
   );
 }
