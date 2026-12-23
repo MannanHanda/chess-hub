@@ -198,12 +198,14 @@ Written 23 December 2026. Facts about outside services were checked that day aga
 
 **Goal:** both sites in one place. Uses Reference D.
 
-- [ ] 4.1 Write `server/sources/lichess.ts` with the same shape as the Chess.com one, so the rest of the app doesn't care where a game came from.
-- [ ] 4.2 Read games as a stream (one game per line) with `clocks=true&opening=true&pgnInJson=true`. Save as they arrive.
-- [ ] 4.3 On later syncs, ask only for new games using `since`.
-- [ ] 4.4 Allow a username alone. Add optional "Log in with Lichess" (OAuth with PKCE), which proves the account is theirs.
-- [ ] 4.5 Add a site badge on every game and a site filter on the stats page.
-- [ ] 4.6 Show ratings side by side as separate lines, with a note that the scales differ.
+**Status, 23 December 2026:** built. 13,312 games of a public 24,129-game Lichess account imported with no duplicates, surviving a deliberate crash. The middle 11,000 or so were skipped because the computer was short of memory (the import's own server used about 290 MB). Still to do: Mannan needs to try "Log in with Lichess" once with a real account. So far it has only been tested against an invented Lichess.
+
+- [x] 4.1 Write `server/src/sources/lichess.ts` with the same shape as the Chess.com one, so the rest of the app doesn't care where a game came from.
+- [x] 4.2 Read games as a stream (one game per line) with `clocks=true&opening=true&pgnInJson=true`. Save as they arrive.
+- [x] 4.3 On later syncs, ask only for new games using `since`.
+- [x] 4.4 Allow a username alone. Add optional "Log in with Lichess" (OAuth with PKCE), which proves the account is theirs.
+- [x] 4.5 Add a site badge on every game and a site filter on the stats page.
+- [x] 4.6 Show ratings side by side as separate lines, with a note that the scales differ.
 
 **Done when**
 
