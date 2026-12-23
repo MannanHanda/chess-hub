@@ -1,7 +1,7 @@
 import type { Source, TimeClass } from "@chess-hub/shared";
 import { useState } from "react";
 import { useAccounts } from "../api.ts";
-import { formatDate, sourceNames, timeClassNames } from "../format.ts";
+import { endingNames, formatDate, resultWords, sourceNames, timeClassNames } from "../format.ts";
 import { useGameFilter } from "../useGameFilter.ts";
 import { Segments } from "./Bits.tsx";
 import { Icon } from "./Icon.tsx";
@@ -35,11 +35,18 @@ export function FilterBar() {
   const classes: TimeClass[] = onLichess ? ["ultrabullet", "bullet", "blitz", "rapid", "classical", "daily"] : ["bullet", "blitz", "rapid", "daily"];
   const sites = new Set(accounts.map((account) => account.source));
 
+  // These have no control of their own. They arrive by clicking a chart, and can be taken off here.
+  const possible: [key: "result" | "ending" | "hour", name: string | undefined][] = [
+    ["result", filter.result && resultWords[filter.result]], ["ending", filter.ending && `By ${endingNames[filter.ending]}`],
+    ["hour", filter.hour && `${filter.hour}:00 to ${filter.hour}:59`],
+  ];
+  const extras = possible.filter(([, name]) => name);
+
   const active = [
     filter.timeClass && timeClassNames[filter.timeClass], filter.source && sourceNames[filter.source],
     filter.colour && (filter.colour === "white" ? "As White" : "As Black"),
     (filter.from ?? filter.to) && (preset ? periodNames[preset] : [filter.from, filter.to].map((day) => (day ? formatDate(Date.parse(`${day}T12:00`)) : "")).join(" to ").trim()),
-    filter.rated && "Rated only", filter.opening,
+    filter.rated && "Rated only", filter.opening, ...extras.map(([, name]) => name),
   ].filter(Boolean);
 
   return (
@@ -69,10 +76,11 @@ export function FilterBar() {
           </div>
         )}
         {filter.opening && <button type="button" className="btn small chip" title="Show all openings" onClick={() => change({ opening: undefined })}>{filter.opening} <Icon name="close" /></button>}
+        {extras.map(([key, name]) => <button key={key} type="button" className="btn small chip" title="Take this filter off" onClick={() => change({ [key]: undefined })}>{name} <Icon name="close" /></button>)}
         {active.length > 0 && (
           <button type="button" className="btn small bare" onClick={() => {
             setPicking(false);
-            change({ source: undefined, timeClass: undefined, colour: undefined, opening: undefined, from: undefined, to: undefined, rated: undefined });
+            change({ source: undefined, timeClass: undefined, colour: undefined, opening: undefined, from: undefined, to: undefined, rated: undefined, result: undefined, ending: undefined, hour: undefined });
           }}>Clear</button>
         )}
       </div>

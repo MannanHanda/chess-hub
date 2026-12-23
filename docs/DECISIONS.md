@@ -76,3 +76,27 @@ Most hours sit between 45% and 60%, so bars from zero all looked the same. 50% i
 
 **25. A finding carries its two numbers as well as its sentence.** (Polish, before Phase 5)
 The page draws them side by side. Reading numbers back out of a sentence would break the first time the wording changed.
+
+**26. The sentence and the pieces come in one tool call.** (Phase 5)
+`show_pieces` takes both, so code can check the sentence before anyone sees it. It also ends the conversation, which saves paying for one more round. The cost is that words can't appear one by one, so the page shows what is being looked up instead.
+
+**27. A sentence with an unknown number gets one chance to be put right.** (Phase 5)
+We tell the AI which number was wrong. If the second try fails too, the words are dropped, the pieces stay, and the rejected text is kept in `ai_usage`. The check proves a number came from a tool. It can't prove the number was used about the right thing, which is why the real chart is always beside it.
+
+**28. The AI picks named periods such as "last_week". Code turns them into dates.** (Phase 5)
+Working out dates is a sum, and the AI doesn't do sums. It also means a kept dashboard for "this month" moves on with the calendar.
+
+**29. Every tool field is required, with "any" as a choice.** (Phase 5)
+Claude's strict mode limits how many fields can be optional. Spelling everything out also stops a filter being forgotten silently.
+
+**30. A dashboard keeps how to make its pieces, not the numbers.** (Phase 5)
+A piece's "recipe" is a tool name and its input. Opening a dashboard runs them again, so it is always up to date and costs no AI. A saved recipe goes through the same checks as one from the AI.
+
+**31. The picked videos are a file, not database rows.** (Phase 5)
+Thirty rows that change by hand belong in version control. Only YouTube searches are stored, in `video_searches`, and they are deleted after 30 days as YouTube asks.
+
+**32. A question is counted before the AI is called.** (Phase 5)
+Counting afterwards would let several sent at once slip past the daily limit. If the call fails before costing anything, the question is given back.
+
+**33. The hour chart is a piece of its own.** (Phase 5)
+Reference C didn't list one, but "What time of day do I play best?" had nothing good to draw. `GameFilter` gained `hour`, `result` and `ending` so that clicking a bar can list exactly those games.

@@ -32,3 +32,8 @@ export function localClock(timeZone: string) {
     return { hour: Number(get("hour")), month: `${get("year")}-${get("month")}` };
   };
 }
+
+/** The calendar day ("2026-12-23") at a moment in a time zone. */
+export function localDay(at: number, timeZone: string): string {
+  return new Date(at + zoneOffset(at, timeZone)).toISOString().slice(0, 10);
+}

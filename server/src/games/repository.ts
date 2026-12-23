@@ -34,8 +34,28 @@ export function filterSql(user: User, filter: GameFilter) {
   if (filter.from) add("g.played_at >= @from", "from", startOfDay(filter.from, user.timezone));
   if (filter.to) add("g.played_at < @to", "to", startOfDay(nextDay(filter.to), user.timezone));
   if (filter.rated) where.push("g.rated = 1");
+  if (filter.result) add("g.result = @result", "result", filter.result);
+  if (filter.ending) add("g.ending = @ending", "ending", filter.ending);
+  if (filter.hour) {
+    // local_hour is our own function (see db/connect.ts): SQLite doesn't know about time zones.
+    add("local_hour(COALESCE(g.started_at, g.played_at), @timezone) = @hour", "hour", Number(filter.hour));
+    values.timezone = user.timezone;
+  }
   return { where: where.join(" AND "), values };
 }
+
+const bothRated = "AND g.opp_rating IS NOT NULL AND g.my_rating IS NOT NULL";
+const sorts = {
+  newest: { only: "", order: "g.played_at DESC" },
+  oldest: { only: "", order: "g.played_at ASC" },
+  shortest: { only: "AND g.ply_count > 0", order: "g.ply_count ASC" },
+  longest: { only: "", order: "g.ply_count DESC" },
+  // The gap between two ratings on one site, so the sites' scales are never compared.
+  weakest_opponent: { only: bothRated, order: "g.opp_rating - g.my_rating ASC" },
+  strongest_opponent: { only: bothRated, order: "g.opp_rating - g.my_rating DESC" },
+} as const;
+export const gameSorts = Object.keys(sorts) as [keyof typeof sorts, ...(keyof typeof sorts)[]];
+export interface GameSearch { opponent?: string; sort: keyof typeof sorts; limit: number }
 
 export function createGameRepository(db: Db) {
   const insertGame = db.prepare(`
@@ -90,6 +110,19 @@ export function createGameRepository(db: Db) {
       const games = rows.slice(0, size).map((row) => ({ ...row, rated: row.rated === 1 }));
       const last = games.at(-1);
       return { games, total, nextCursor: rows.length > size && last ? `${last.playedAt}_${last.id}` : null };
+    },
+
+    /** The top few games in a chosen order, for the chat. */
+    search(user: User, filter: GameFilter, { opponent, sort, limit }: GameSearch): { games: GameSummary[]; total: number } {
+      const base = filterSql(user, filter);
+      const where = opponent ? `${base.where} AND g.opp_name = @opponent COLLATE NOCASE` : base.where;
+      const values = { ...base.values, ...(opponent && { opponent }) };
+      const rows = db.prepare(`
+        SELECT ${summaryColumns} FROM games g JOIN linked_accounts a ON a.id = g.account_id
+        WHERE ${where} ${sorts[sort].only} ORDER BY ${sorts[sort].order}, g.played_at DESC, g.id DESC LIMIT @limit`,
+      ).all({ ...values, limit }) as SummaryRow[];
+      const total = db.prepare(`SELECT COUNT(*) FROM games g WHERE ${where}`).pluck().get(values) as number;
+      return { games: rows.map((row) => ({ ...row, rated: row.rated === 1 })), total };
     },
 
     find(user: User, id: number): GameDetail | undefined {

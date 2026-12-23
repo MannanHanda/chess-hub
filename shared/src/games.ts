@@ -30,6 +30,10 @@ export const gameFilterSchema = z.object({
   from: day.optional(),
   to: day.optional(),
   rated: z.literal("true").optional(),
+  result: resultSchema.optional(),
+  ending: endingSchema.optional(),
+  /** Hour of the day the game started, 0 to 23, in the player's time zone. Text, because it lives in the address. */
+  hour: z.string().regex(/^(1?\d|2[0-3])$/).optional(),
 });
 export type GameFilter = z.infer<typeof gameFilterSchema>;
 

@@ -1,14 +1,15 @@
-import type { RatingProgress, StatsReport, Tally } from "@chess-hub/shared";
+import type { RatingProgress, StatsReport } from "@chess-hub/shared";
 import { SMALL_SAMPLE } from "@chess-hub/shared";
 import { useState, type ReactNode } from "react";
 import { Link } from "react-router";
-import { filterQuery, useAccounts, useStats } from "../api.ts";
+import { useAccounts, useStats } from "../api.ts";
 import { Bones, Empty, Segments } from "../components/Bits.tsx";
 import { HourChart, MoveTimeChart, RatingChart } from "../components/Charts.tsx";
 import { FilterBar } from "../components/FilterBar.tsx";
 import { FindingCard } from "../components/FindingCard.tsx";
 import { RatingTile, ratingKey } from "../components/RatingTile.tsx";
 import { percent, ResultBar, Score } from "../components/Score.tsx";
+import { Bars, OpeningTable, WinsDrawsLosses } from "../components/StatBits.tsx";
 import { isBusy } from "../components/SyncStatus.tsx";
 import { endingNames, formatDate, formatNumber, plural, signed, sourceNames, timeClassNames } from "../format.ts";
 import { useGameFilter } from "../useGameFilter.ts";
@@ -133,10 +134,6 @@ function Ratings({ ratings }: { ratings: RatingProgress[] }) {
   );
 }
 
-const WinsDrawsLosses = ({ row }: { row: Tally }) => (
-  <span className="wdl"><ResultBar {...row} /><span className="quiet">{formatNumber(row.wins)} won, {formatNumber(row.draws)} drew, {formatNumber(row.losses)} lost</span></span>
-);
-
 function Openings({ stats }: { stats: StatsReport }) {
   const { filter } = useGameFilter();
   const [detail, setDetail] = useState<"families" | "lines">("families");
@@ -148,28 +145,7 @@ function Openings({ stats }: { stats: StatsReport }) {
     <Section id="openings" title="Openings" note="Click an opening to see its games."
       side={<Segments<"families" | "lines"> label="Detail" value={detail} options={[["families", "Openings"], ["lines", "Exact lines"]]} onChange={setDetail} />}>
       <div className="panel flush">
-        <table className="openings">
-          <thead>
-            <tr><th>Opening</th><th>Score</th><th>Results</th>{sites.map((site) => <th key={site} className="number">{sites.length > 1 ? `${sourceNames[site]} rating` : "Rating"}</th>)}</tr>
-          </thead>
-          <tbody>
-            {rows.slice(0, shown).map((row) => (
-              <tr key={row.colour + row.name}>
-                <td>
-                  <Link className="opening-link" to={`/games?${filterQuery({ ...filter, opening: row.name, colour: row.colour })}`}>
-                    <span className="piece-colour" data-colour={row.colour} /> <span>{row.name} <span className="quiet">as {row.colour === "white" ? "White" : "Black"}</span></span>
-                  </Link>
-                </td>
-                <td><Score value={row.score} games={row.games} /></td>
-                <td><WinsDrawsLosses row={row} /></td>
-                {sites.map((site) => {
-                  const change = row.ratingChange[site];
-                  return <td key={site} className="number" data-label={sites.length > 1 ? sourceNames[site] : "Rating"}>{change === undefined ? <span className="quiet">–</span> : <span className={change < 0 ? "down" : change > 0 ? "up" : ""}>{signed(change)}</span>}</td>;
-                })}
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <OpeningTable rows={rows.slice(0, shown)} filter={filter} sites={sites} />
         {shown < rows.length && <button type="button" className="btn bare show-more" onClick={() => setShown(shown + 20)}>Show more</button>}
       </div>
       <p className="quiet">
@@ -177,21 +153,6 @@ function Openings({ stats }: { stats: StatsReport }) {
         Rating is the points gained or lost in rated games. Any change a site makes between games counts towards the next one.
       </p>
     </Section>
-  );
-}
-
-/** Plain bars with the number written beside each one. */
-function Bars({ rows, digits = 0 }: { rows: { label: string; share: number; note?: string }[]; digits?: number }) {
-  const longest = Math.max(...rows.map((row) => row.share));
-  return (
-    <dl className="bars">
-      {rows.map((row) => (
-        <div key={row.label}>
-          <dt>{row.label}</dt>
-          <dd><span className="track"><i style={{ width: `${longest === 0 ? 0 : (row.share / longest) * 100}%` }} /></span><strong>{percent(row.share, digits)}</strong>{row.note && <span className="quiet">{row.note}</span>}</dd>
-        </div>
-      ))}
-    </dl>
   );
 }
 

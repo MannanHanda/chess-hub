@@ -1,6 +1,6 @@
 import {
-  accountListSchema, gameDetailSchema, gamePageSchema,
-  type GameFilter, type LinkAccount, type StatsReport,
+  accountListSchema, chatEventSchema, chatInfoSchema, dashboardListSchema, dashboardSchema, gameDetailSchema, gamePageSchema,
+  type ChatEvent, type ChatRequest, type GameFilter, type LinkAccount, type NewDashboard, type StatsReport,
 } from "@chess-hub/shared";
 import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
@@ -96,3 +96,34 @@ export function useGame(id: string) {
     staleTime: Infinity, // a finished game never changes
   });
 }
+
+export const useChatInfo = () => useQuery({ queryKey: ["chat"], queryFn: () => read("/chat", chatInfoSchema) });
+
+/** Asks a question and hands over each part of the answer as it arrives, one JSON object per line. */
+export async function askQuestion(request: ChatRequest, onEvent: (event: ChatEvent) => void): Promise<void> {
+  const response = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(request) })
+    .catch(() => { throw new ApiError(503, "Can't reach the server"); });
+  if (!response.ok || !response.body) {
+    const body = await response.json().catch(() => null);
+    throw new ApiError(response.status, body?.error ?? "Can't reach the server");
+  }
+  const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+  let waiting = ""; // a chunk can end in the middle of a line
+  for (;;) {
+    const { done, value } = await reader.read();
+    const lines = (waiting + (value ?? "")).split("\n");
+    waiting = lines.pop()!;
+    for (const line of lines) if (line) onEvent(chatEventSchema.parse(JSON.parse(line)));
+    if (done) return;
+  }
+}
+
+export const useDashboards = () => useQuery({ queryKey: ["dashboards"], queryFn: () => read("/dashboards", dashboardListSchema) });
+export const useDashboard = (id: string) =>
+  useQuery({ queryKey: ["dashboards", id], queryFn: () => read(`/dashboards/${encodeURIComponent(id)}`, dashboardSchema) });
+function useDashboardChange<Input, Output>(change: (input: Input) => Promise<Output>) {
+  const queries = useQueryClient();
+  return useMutation({ mutationFn: change, onSuccess: () => queries.invalidateQueries({ queryKey: ["dashboards"], exact: true }) });
+}
+export const useSaveDashboard = () => useDashboardChange(async (dashboard: NewDashboard) => (await send("/dashboards", "POST", dashboard)) as { id: number });
+export const useDeleteDashboard = () => useDashboardChange((id: number) => send(`/dashboards/${id}`, "DELETE"));

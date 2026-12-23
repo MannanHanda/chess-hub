@@ -4,3 +4,7 @@ export * from "./accounts.ts";
 export * from "./dates.ts";
 export * from "./stats/clock.ts";
 export * from "./stats/index.ts";
+export * from "./pieces.ts";
+export * from "./openings-match.ts";
+export * from "./suggestions.ts";
+export * from "./periods.ts";

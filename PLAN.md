@@ -223,19 +223,23 @@ Written 23 December 2026. Facts about outside services were checked that day aga
 
 **Goal:** the main draw. Ask in plain English and get something to look at and click. Uses Reference C.
 
+**Status, 23 December 2026:** built, waiting for keys. Everything was checked with tests and a pretend Claude in the browser, but no real question has been asked yet. Still to do: add `ANTHROPIC_API_KEY` and run `npm run chat:test` (5.4, 5.5), add `YOUTUBE_API_KEY` and try one search (5.8), and set the spending cap (5.10).
+
+Two changes from the first plan. The sentence appears only after its numbers are checked, so it arrives whole and not word by word. An `hour_chart` piece was added for time-of-day questions.
+
 Build it backwards: the pieces first, the AI last. That way everything visible works before any AI is involved.
 
-- [ ] 5.1 Build the display pieces with fixed test data on a `/dev/pieces` page: stat tile, results bar, rating chart, opening table, time profile, game list, board and video card.
-- [ ] 5.2 Define the shape of each piece in `shared/` with `zod`.
-- [ ] 5.3 Write the data tools listed in Reference C. Each calls an existing Phase 3 function.
+- [x] 5.1 Build the display pieces with fixed test data on a `/dev/pieces` page: stat tile, results bar, rating chart, opening table, time profile, game list, board and video card.
+- [x] 5.2 Define the shape of each piece in `shared/` with `zod`.
+- [x] 5.3 Write the data tools listed in Reference C. Each calls an existing Phase 3 function.
 - [ ] 5.4 Connect Claude on the server with the SDK's tool runner and strict tool schemas. Start with `claude-haiku-5-5`.
 - [ ] 5.5 Stream the answer: one short sentence first, then pieces as they are ready.
-- [ ] 5.6 Make pieces work together. Clicking a chart bar opens those games. Clicking a game opens the board.
-- [ ] 5.7 Add "Open as dashboard", which pins an answer's pieces to a page the user can keep.
+- [x] 5.6 Make pieces work together. Clicking a chart bar opens those games. Clicking a game opens the board.
+- [x] 5.7 Add "Open as dashboard", which pins an answer's pieces to a page the user can keep.
 - [ ] 5.8 Add videos. Begin with a hand-picked list of 30 good videos by opening. Use YouTube search only when the list has nothing, and save the result.
-- [ ] 5.9 Show four suggested questions built from the user's own data.
+- [x] 5.9 Show four suggested questions built from the user's own data.
 - [ ] 5.10 Add limits: questions per user per day, a maximum answer length and a monthly spending cap in the Claude Console.
-- [ ] 5.11 Write 30 test questions with the correct tool and the correct number for each. Include questions it can't answer.
+- [x] 5.11 Write 30 test questions with the correct tool and the correct number for each. Include questions it can't answer.
 
 **Test questions to include**
 
@@ -422,9 +426,9 @@ Every private table has a `user_id` from the start, even when there is only one 
 | `game_moves` | game_id, ply, san, clock_ms, spent_ms |
 | `places` | id, name, kind, lat, lng, address, website, notes, status, source, last_checked |
 | `place_sessions` | id, place_id, weekday, start_time, end_time, cost, level, term_time_only |
-| `videos` | id, youtube_id, title, channel, opening_name, level, source, fetched_at |
-| `dashboards` | id, user_id, title, pieces_json |
-| `ai_usage` | id, user_id, model, input_tokens, output_tokens, created_at |
+| `video_searches` | query, results, fetched_at (picked videos are a file: `server/src/videos/picked.ts`) |
+| `dashboards` | id, user_id, title, pieces_json (how to make each piece, not its numbers), created_at |
+| `ai_usage` | id, user_id, model, input_tokens, output_tokens, outcome, rejected (a sentence that failed the number check), created_at |
 
 - Unique rule: (`account_id`, `source_game_id`). This prevents duplicates.
 - `source` is `chesscom`, `lichess` or `otb`. `result` is `win`, `draw` or `loss`.
@@ -479,7 +483,7 @@ The AI sends "draw a results bar for result r1". It never sends the figures for 
 | `find_videos` | Videos for an opening or theme |
 | `find_places` | Places to play (from Phase 6) |
 
-**Pieces for `show_pieces`:** `stat_tiles`, `results_bar`, `rating_chart`, `opening_table`, `time_profile`, `game_list`, `board`, `videos`, `map`.
+**Pieces for `show_pieces`:** `stat_tiles`, `results_bar`, `rating_chart`, `opening_table`, `time_profile`, `hour_chart`, `game_list`, `board`, `videos`, `map`.
 
 **Rules for the AI's instructions**
 

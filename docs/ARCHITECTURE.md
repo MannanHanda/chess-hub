@@ -111,7 +111,35 @@ To add a third site, write one file with those two functions, add its name to `s
 
 The steps are written out at the top of `server/src/auth/lichess.ts`. Unfinished attempts are kept in the database, not in memory, so it still works with more than one server.
 
+## The chat
+
+```
+browser            our server                                  Claude
+question  ----->   count it against today's limit
+                   question + tool list            ----->      "run get_openings for Owen's Defence"
+                   run it with the stats service   ----->      reads the numbers and result id "r1"
+                                                   <-----      show_pieces: a sentence, "opening_table from r1"
+                   check every number in the sentence
+                   fill the table in from r1
+pieces    <-----   one JSON object per line
+```
+
+- **The AI never sends a figure to draw.** It names a type and a result. `makePiece` in `server/src/chat/service.ts` puts in the data our own code worked out.
+- **Its words are checked too.** `server/src/chat/number-check.ts` collects every number the tools returned and refuses a sentence with any other.
+- **Same numbers as the Stats page.** The tools in `server/src/chat/tools.ts` and the page both ask `server/src/stats/service.ts`, and share its cache.
+- **Shapes live in one place.** `shared/src/pieces.ts` describes every piece. The server and browser both check against it.
+- **To add a piece:** add its shape there, its component in `PieceView.tsx`, and let a tool return it. TypeScript points at what is missing. `/dev/pieces` shows them all with made-up data.
+- **To add a tool:** add it to `dataTools`. The chat, dashboards and tests pick it up from there. Phase 6's `find_places` goes here.
+- **Outside text is only data.** Usernames and video titles could contain instructions. The tools can only read this one player's games, so the worst a trick could do is a strange sentence.
+- **What leaves the computer:** the question, the results that answer it, and the usernames in any games looked up go to Anthropic. A video topic goes to YouTube. The player's email never does.
+
+`npm run chat:test` asks 30 questions about your own games and marks them. Add `-- --no-ai` to check the right answers for free.
+
 ## Known limits
+
+- The number check can't tell that a true number was used about the wrong thing. The chart beside it can.
+- An opening outside a player's 200 most played exact lines can't be asked about by its exact name.
+- The daily question limit is per user. The monthly spending cap must be set in the Claude Console.
 
 - Lichess finds games by when they **began**. A daily game that began over three days before the last sync and ended after it is missed until the account is removed and added again.
 - The queue for each site assumes one server process talks to that site.

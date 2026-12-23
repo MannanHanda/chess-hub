@@ -12,6 +12,9 @@ import { useServerStatus } from "./useServerStatus.ts";
 // Loaded only when first opened, so the first page doesn't wait for the board and chart code.
 const GamePage = lazy(() => import("./pages/GamePage.tsx"));
 const StatsPage = lazy(() => import("./pages/StatsPage.tsx"));
+const AskPage = lazy(() => import("./pages/AskPage.tsx"));
+const DashboardPage = lazy(() => import("./pages/DashboardPage.tsx"));
+const DevPiecesPage = lazy(() => import("./pages/DevPiecesPage.tsx"));
 
 const titled = (title: string, page: ReactNode) => <><title>{title}</title>{page}</>;
 const Wordmark = () => <Link to="/" className="wordmark"><TileBoard size={2} /> Chess Hub</Link>;
@@ -28,6 +31,7 @@ export function App() {
         <Wordmark />
         <nav className="main-nav" aria-label="Main">
           <NavLink to="/" end><Icon name="home" /> Home</NavLink>
+          <NavLink to="/ask"><Icon name="ask" /> Ask</NavLink>
           <NavLink to="/games"><Icon name="games" /> Games</NavLink>
           <NavLink to="/stats"><Icon name="stats" /> Stats</NavLink>
         </nav>
@@ -50,6 +54,9 @@ export function App() {
             <Route path="games" element={titled("Games | Chess Hub", <GamesPage />)} />
             <Route path="games/:id" element={<GamePage />} />
             <Route path="stats" element={titled("Stats | Chess Hub", <StatsPage />)} />
+            <Route path="ask" element={titled("Ask | Chess Hub", <AskPage />)} />
+            <Route path="dashboards/:id" element={<DashboardPage />} />
+            {import.meta.env.DEV && <Route path="dev/pieces" element={titled("Pieces | Chess Hub", <DevPiecesPage />)} />}
             <Route path="open-source" element={titled("Open source | Chess Hub", <OpenSourcePage />)} />
             <Route path="*" element={titled("Not found | Chess Hub", <main className="page"><Empty title="There's nothing at this address" action={<Link className="btn" to="/">Go home</Link>} /></main>)} />
           </Routes>

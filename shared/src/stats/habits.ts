@@ -38,3 +38,20 @@ export function afterResult(history: readonly StatGame[], chosen: ReadonlySet<nu
   };
   return { afterLoss: summary(after.loss), afterWin: summary(after.win) };
 }
+
+export const partsOfDay = [
+  { part: "midnight to 6am", from: 0, to: 6 }, { part: "morning", from: 6, to: 12 },
+  { part: "afternoon", from: 12, to: 18 }, { part: "evening", from: 18, to: 24 },
+] as const;
+
+/** The same results as resultsByHour, gathered into four parts of the day. */
+export function resultsByPartOfDay(byHour: readonly HourRow[]) {
+  return partsOfDay.map(({ part, from, to }) => {
+    const count = { games: 0, wins: 0, draws: 0, losses: 0 };
+    for (const row of byHour) {
+      if (row.hour < from || row.hour >= to) continue;
+      count.games += row.games; count.wins += row.wins; count.draws += row.draws; count.losses += row.losses;
+    }
+    return { part, ...count, score: score(count) };
+  });
+}

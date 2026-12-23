@@ -56,7 +56,7 @@ export function MoveTimeChart({ use }: { use: TimeUse }) {
 }
 
 /** Bars start from 50%, an even score, so good and bad hours point in different directions. */
-export function HourChart({ rows }: { rows: HourRow[] }) {
+export function HourChart({ rows, onPick }: { rows: HourRow[]; onPick?: (hour: number) => void }) {
   const hours = rows.map((row) => ({ ...row, gap: row.score === null ? null : row.score * 100 - 50 }));
   const reach = Math.min(50, Math.max(10, ...hours.map(({ gap }) => Math.ceil(Math.abs(gap ?? 0) / 10) * 10)));
   return (
@@ -72,7 +72,8 @@ export function HourChart({ rows }: { rows: HourRow[] }) {
               ? tip(percent(row.score), `${row.hour}:00 to ${row.hour}:59, ${plural(row.games, "game")}${row.games < SMALL_SAMPLE ? ", small sample" : ""}`) : null;
           }} />
         <ReferenceLine y={0} stroke="var(--ink-soft)" />
-        <Bar dataKey="gap" radius={[4, 4, 0, 0]} maxBarSize={26} isAnimationActive={false}>
+        <Bar dataKey="gap" radius={[4, 4, 0, 0]} maxBarSize={26} isAnimationActive={false}
+          {...(onPick && { cursor: "pointer", onClick: (_bar: unknown, index: number) => onPick(hours[index]!.hour) })}>
           {hours.map((row) => (
             <Cell key={row.hour} fill={(row.gap ?? 0) < 0 ? "var(--chart-against)" : "var(--chart-main)"} fillOpacity={row.games < SMALL_SAMPLE ? 0.35 : 1} />
           ))}

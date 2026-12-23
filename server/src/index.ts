@@ -1,14 +1,21 @@
+import Anthropic from "@anthropic-ai/sdk";
 import { createApp } from "./app.ts";
 import { readConfig } from "./config.ts";
 import { openDatabase } from "./db/connect.ts";
 import { migrate } from "./db/migrate.ts";
 import { renameOldGames } from "./openings/service.ts";
 import { createSites } from "./sources/index.ts";
+import { createVideoService } from "./videos/service.ts";
 
 const config = readConfig();
 const db = openDatabase();
 migrate(db);
-const { app, runner } = createApp({ db, ...createSites(config), appOrigin: config.appOrigin });
+const videos = createVideoService({ db, apiKey: config.youtubeKey });
+videos.forgetOld();
+const { app, runner } = createApp({
+  db, ...createSites(config), appOrigin: config.appOrigin, videos, chatSettings: config.chat,
+  claude: config.chat.apiKey ? new Anthropic({ apiKey: config.chat.apiKey, timeout: 60_000 }) : null,
+});
 
 // 127.0.0.1 means only this computer can reach the server during development.
 app.listen(config.port, "127.0.0.1", (error) => {
