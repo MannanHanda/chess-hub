@@ -150,7 +150,7 @@ Written 23 December 2026. Facts about outside services were checked that day aga
 - [x] 2.6 Give each game its own address, such as `/games/123?move=24`.
 - [x] 2.7 Make it work on a phone screen.
 
-**Licence note:** Stockfish.js is GPL-3.0. Keep it as a separate, unmodified file, include its licence and link to its source on an "Open source" page. The simplest safe choice is to make this whole repo open source under GPL-3.0. Decide before Phase 7.
+**Licence note:** Stockfish.js is GPL-3.0. Keep it as a separate, unmodified file, include its licence and link to its source on an "Open source" page. **Decided 24 December 2026:** the whole repo is GPL-3.0. The text is in `LICENSE`.
 
 **Done when**
 
@@ -308,7 +308,7 @@ Build it backwards: the pieces first, the AI last. That way everything visible w
 
 - [ ] 7.1 Add sign-in with a well-maintained library (Better Auth, with Google). Don't write password handling by hand. *Built and tested against a pretend Google. Tick it once Mannan has made a Google key and signed in for real. Email links can come later.*
 - [x] 7.2 Check every request only returns the signed-in user's private data. Write tests where user A tries to read user B's data.
-- [ ] 7.3 Host the server somewhere with a permanent disk, because SQLite is a file. Compare two or three hosts' current prices first.
+- [ ] 7.3 Host the server somewhere with a permanent disk, because SQLite is a file. Compare two or three hosts' current prices first. *Before going live, publish the code and link to it from the Open source page. Check the git history for anything private first.*
 - [ ] 7.4 Set up HTTPS, daily database backups and error logging. Restore one backup to prove it works. *Backups and the error log are done, and a real backup was restored with all 13,454 games. Left: HTTPS, and copying backups off the server, both once there is a host.*
 - [x] 7.5 Add rate limits to every route, with a stricter one on chat.
 - [x] 7.6 Write a plain privacy page. Add "Download my data" and "Delete my account", and make both really work.

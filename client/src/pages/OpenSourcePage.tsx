@@ -3,6 +3,7 @@ export function OpenSourcePage() {
     <main className="page">
       <header className="page-head"><div><h1>Open source</h1><p>Chess Hub is built on other people's free work.</p></div></header>
       <ul className="panel credits">
+        <li><strong>Chess Hub</strong> itself is free software under the <a href="/engine/Copying.txt">GPL-3.0 licence</a>: anyone may use, change and share it on the same terms. It comes with no warranty.</li>
         <li>
           <strong>Stockfish 19</strong>, the chess engine, in the Stockfish.js build by Nathan Rugg. We use it unmodified under the{" "}
           <a href="/engine/Copying.txt">GPL-3.0 licence</a>. Its source is at{" "}

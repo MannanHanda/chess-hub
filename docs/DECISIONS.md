@@ -144,3 +144,6 @@ OpenStreetMap's own tiles are for light use, and had no dark version. The base m
 A new player used to wait for the whole import to see anything. Now the first month gives a first look, labelled as partial. Doubling means about ten refreshes for a big history, not one a second.
 
 Decision 38 is replaced: editing places now belongs to the signed-in owner.
+
+**48. The whole repo is GPL-3.0.** (Phase 7)
+The site sends Stockfish, which is GPL-3.0, to every visitor. It runs as a separate file, so our own code might not have to match, but using the same licence means never having to argue it. The cost is that we can't stop anyone running their own copy.

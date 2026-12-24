@@ -23,3 +23,7 @@ Open http://localhost:5173 and link an account. Press Ctrl+C to stop.
 - `npm run chat:test` asks the AI 30 questions about your games and marks the answers. Add `-- --no-ai` to check the questions for free.
 - `docs/ARCHITECTURE.md` says how it fits together, and `docs/DECISIONS.md` says why.
 - `PLAN.md` is the build plan. `CLAUDE.md` holds the rules Claude Code follows.
+
+## Licence
+
+Copyright (C) 2026 Mannan Handa. Chess Hub is free software under the GNU General Public License, version 3. See `LICENSE`. It comes with no warranty.
