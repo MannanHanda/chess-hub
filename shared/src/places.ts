@@ -135,3 +135,11 @@ export function clockText(time: string): string {
 }
 export const sessionTimes = ({ start, end }: PlaceSession) => (end ? `${clockText(start)} to ${clockText(end)}` : `From ${clockText(start)}`);
 export const weekdayNames = ["", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"] as const;
+
+/**
+ * Links that open Google Maps, in its app on a phone. We send the address, not our coordinates,
+ * so Google shows the venue itself. These are plain links: no key, no cost, and Google hears nothing until one is clicked.
+ */
+export const googleMapsUrl = (address: string) => `https://www.google.com/maps/search/?${new URLSearchParams({ api: "1", query: address })}`;
+/** With no starting point given, Google uses wherever the person is. We never ask for that ourselves. */
+export const directionsUrl = (address: string) => `https://www.google.com/maps/dir/?${new URLSearchParams({ api: "1", destination: address })}`;

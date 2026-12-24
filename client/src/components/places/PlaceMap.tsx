@@ -1,4 +1,4 @@
-import type { Place } from "@chess-hub/shared";
+import { googleMapsUrl, type Place } from "@chess-hub/shared";
 import * as maplibre from "maplibre-gl";
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
 import "maplibre-gl/dist/maplibre-gl.css";
@@ -8,7 +8,7 @@ import { mapStyle } from "./mapStyle.ts";
 // MapLibre looks for its worker beside its own file, and Vite moves that file. So we say where it is.
 maplibre.setWorkerUrl(workerUrl);
 
-type Pin = Pick<Place, "id" | "name" | "lat" | "lng" | "status">;
+type Pin = Pick<Place, "id" | "name" | "lat" | "lng" | "status"> & { address?: string };
 interface Props {
   places: Pin[];
   selected?: number | null;
@@ -18,6 +18,16 @@ interface Props {
   label?: string;
 }
 const GLASGOW: [number, number] = [-4.2518, 55.8642]; // MapLibre puts longitude first
+
+/** The small box over a clicked pin. MapLibre places it, so it is plain HTML. Text is set as text, never as HTML. */
+function pinBox({ name, address }: Pin) {
+  const box = document.createElement("div");
+  const title = Object.assign(document.createElement("strong"), { textContent: name });
+  const where = Object.assign(document.createElement("span"), { textContent: address });
+  const link = Object.assign(document.createElement("a"), { className: "link", href: googleMapsUrl(address!), target: "_blank", rel: "noreferrer", textContent: "Open in Google Maps" });
+  box.append(title, where, link);
+  return box;
+}
 
 /** React owns the box, MapLibre owns everything inside it. */
 export default function PlaceMap({ places, selected = null, onSelect, onPick, label = "Map of places to play chess" }: Props) {
@@ -53,18 +63,22 @@ export default function PlaceMap({ places, selected = null, onSelect, onPick, la
   }, []);
 
   // Text, so the pins are only rebuilt when something about them really changed.
-  const shown = JSON.stringify(places.map(({ id, name, lat, lng, status }) => ({ id, name, lat, lng, status })));
+  const shown = JSON.stringify(places.map(({ id, name, lat, lng, status, address }) => ({ id, name, lat, lng, status, address })));
   useEffect(() => {
     const onto = map.current;
     if (!onto) return;
     const list = JSON.parse(shown) as Pin[];
+    const popup = new maplibre.Popup({ offset: 34, maxWidth: "16rem", className: "map-box" });
     const around = new maplibre.LngLatBounds();
     for (const place of list) {
       const button = document.createElement("button");
       button.type = "button";
       button.className = `map-pin${place.status === "draft" ? " draft" : ""}`;
       button.title = place.name;
-      button.addEventListener("click", (event) => { event.stopPropagation(); handlers.current.onSelect?.(place.id); });
+      button.addEventListener("click", (event) => { event.stopPropagation();
+        handlers.current.onSelect?.(place.id);
+        if (place.address) popup.setLngLat([place.lng, place.lat]).setDOMContent(pinBox(place)).addTo(onto);
+      });
       const pin = new maplibre.Marker({ element: button, anchor: "bottom" }).setLngLat([place.lng, place.lat]).addTo(onto);
       button.setAttribute("aria-label", place.name); // after MapLibre has added its own
       pins.current.set(place.id, pin);
@@ -72,7 +86,7 @@ export default function PlaceMap({ places, selected = null, onSelect, onPick, la
     }
     if (list.length > 0) onto.fitBounds(around, { padding: 44, maxZoom: 14.5, animate: false });
     const made = pins.current;
-    return () => { for (const pin of made.values()) pin.remove(); made.clear(); };
+    return () => { popup.remove(); for (const pin of made.values()) pin.remove(); made.clear(); };
   }, [shown]);
 
   useEffect(() => {

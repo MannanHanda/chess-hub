@@ -159,3 +159,6 @@ Azure can tell its own server who it is, so there is no storage key to leak. The
 
 **52. Backups are kept by age, not by number.** (Phase 7)
 Every new version makes a backup too. Keeping the newest seven could have meant only an afternoon's worth. Now they go after a week, which is also what the privacy page promises.
+
+**53. Google Maps is a link, not a map inside the page.** (Phase 6)
+Google's Maps links need no key and cost nothing, and on a phone they open the app people already use for directions. Embedding their map would need a key and would tell Google about every visitor. We send the venue's name and address, not our coordinates, so Google shows the venue with its opening hours. The cost is that a badly written address could find the wrong building, so check the link when confirming a place.

@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { clockText, comingUp, matchesPlace, mayBeOutOfDate, nextVisit, placeClock, placeInputSchema, reopensOn, tonight, type Place, type PlaceSession } from "./places.ts";
+import { clockText, comingUp, directionsUrl, googleMapsUrl, matchesPlace, mayBeOutOfDate, nextVisit, placeClock, placeInputSchema, reopensOn, tonight, type Place, type PlaceSession } from "./places.ts";
 
 const session = (weekday: number, start: string, end: string | null = null): PlaceSession => ({ weekday, start, end, cost: "", level: "", termTimeOnly: false });
 const place = (changes: Partial<Place>): Place => ({
@@ -60,4 +60,12 @@ test("times read naturally, and unsafe details are refused", () => {
   expect(placeInputSchema.safeParse({ ...input, confirmed: true }).success).toBe(true);
   expect(placeInputSchema.safeParse({ ...input, confirmed: true, website: "javascript:alert(1)" }).success).toBe(false);
   expect(placeInputSchema.safeParse({ ...input, confirmed: true, lat: -4.25, lng: 55.86 }).success).toBe(false);
+});
+
+test("Google Maps links carry the whole address, whatever is in it", () => {
+  const address = "Café & Bar, 17-21 Nithsdale Road #2, Glasgow G41 2AL";
+  const search = new URL(googleMapsUrl(address));
+  expect(search.origin + search.pathname).toBe("https://www.google.com/maps/search/");
+  expect(Object.fromEntries(search.searchParams)).toEqual({ api: "1", query: address });
+  expect(Object.fromEntries(new URL(directionsUrl(address)).searchParams)).toEqual({ api: "1", destination: address });
 });

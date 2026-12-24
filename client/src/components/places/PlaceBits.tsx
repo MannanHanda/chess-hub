@@ -1,8 +1,9 @@
-import { clockText, mayBeOutOfDate, nextDay, nextVisit, placeClock, reopensOn, sessionTimes, tonight, type Place, type PlaceClock, type PlaceSession } from "@chess-hub/shared";
+import { clockText, googleMapsUrl, mayBeOutOfDate, nextDay, nextVisit, placeClock, reopensOn, sessionTimes, tonight, type Place, type PlaceClock, type PlaceSession } from "@chess-hub/shared";
 import { useEffect, useState, type FormEvent } from "react";
 import { Link } from "react-router";
 import { useSendReport } from "../../api.ts";
 import { formatDate } from "../../format.ts";
+import { Icon } from "../Icon.tsx";
 
 export const kindNames: Record<Place["kind"], string> = { club: "Club", university: "University", social: "Social", library: "Library", other: "Group" };
 export const styleNames = { casual: "Casual", competitive: "Competitive", both: "Casual and competitive" } as const;
@@ -54,13 +55,14 @@ export function PlaceTags({ place, today }: { place: Place; today: string }) {
 
 export function PlaceCard({ place, now, selected, onSelect }: { place: Place; now: PlaceClock; selected?: boolean; onSelect?(id: number | null): void }) {
   return (
-    <li id={`place-${place.id}`}>
-      <Link to={`/places/${place.id}`} className="place-card" data-selected={selected} onMouseEnter={() => onSelect?.(place.id)} onFocus={() => onSelect?.(place.id)}>
+    <li id={`place-${place.id}`} className="place-card" data-selected={selected} onMouseEnter={() => onSelect?.(place.id)} onFocus={() => onSelect?.(place.id)}>
+      <Link to={`/places/${place.id}`} className="place-open">
         <h3>{place.name}</h3>
         <WhenLine place={place} now={now} />
         <p className="quiet">{place.address}</p>
         <PlaceTags place={place} today={now.day} />
       </Link>
+      <a className="link place-google" href={googleMapsUrl(place.address)} target="_blank" rel="noreferrer" aria-label={`Open ${place.name} in Google Maps`}><Icon name="places" /> Google Maps</a>
     </li>
   );
 }

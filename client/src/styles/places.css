@@ -4,8 +4,11 @@
 .places > .place-map { position: sticky; top: 5rem; height: calc(100dvh - 6.5rem); min-height: 24rem; }
 
 .places-list li { scroll-margin: 5rem 0 var(--space-4); }
-.place-card { display: grid; gap: var(--space-1); padding: var(--space-4); border: 1px solid var(--line); border-radius: var(--round-l); background: var(--panel); box-shadow: var(--shadow); transition: border-color var(--quick), background var(--quick); }
+.place-card { display: grid; align-content: start; border: 1px solid var(--line); border-radius: var(--round-l); background: var(--panel); box-shadow: var(--shadow); transition: border-color var(--quick), background var(--quick); }
 .place-card:hover, .place-card[data-selected="true"] { border-color: var(--accent); background: color-mix(in oklab, var(--panel), var(--hover) 45%); }
+.place-open { display: grid; gap: var(--space-1); padding: var(--space-4) var(--space-4) var(--space-1); border-radius: inherit; }
+.place-google { justify-self: start; display: inline-flex; align-items: center; gap: var(--space-1); min-height: 2.75rem; margin-bottom: var(--space-1); padding: 0 var(--space-4); font-size: var(--text-s); }
+.place-go { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .place-tags { display: flex; flex-wrap: wrap; gap: var(--space-1); margin-top: var(--space-1); }
 .page-head .place-tags { margin-top: var(--space-2); }
 .site[data-tone="warn"] { color: var(--bad); background: color-mix(in oklab, var(--bad) 12%, transparent); }
@@ -15,7 +18,7 @@
 
 /* z-index 0 keeps the map's own layers inside it, under the phone menu. */
 .place-map { position: relative; z-index: 0; height: 22rem; border: 1px solid var(--line); border-radius: var(--round-l); overflow: hidden; background: var(--raised); font: inherit; }
-.place-map-box { height: 100%; font: inherit; }
+.place-map .place-map-box { height: 100%; font: inherit; }
 .place-map-off { position: absolute; inset: 0; display: grid; place-items: center; padding: var(--space-5); text-align: center; color: var(--ink-soft); }
 .place-map[data-picking="true"] .maplibregl-canvas-container { cursor: crosshair; }
 .map-pin { width: 28px; height: 28px; padding: 0; border: 0; background: none; cursor: pointer; }
@@ -24,6 +27,15 @@
 .map-pin.draft::before { background: #8d8bb0; }
 .map-pin:hover::before, .map-pin[data-selected]::before { scale: 1.35; background: #c0467a; }
 .map-pin:focus-visible { outline: 3px solid #c0467a; }
+/* The box over a clicked pin. MapLibre draws it white, so it is given our colours. */
+.place-map .map-box { z-index: 3; font-family: inherit; filter: drop-shadow(0 0 1px var(--line-strong)) drop-shadow(0 4px 12px #0005); }
+.place-map .map-box .maplibregl-popup-content { padding: var(--space-3) var(--space-5) var(--space-1) var(--space-3); border-radius: var(--round-m); background: var(--panel); color: var(--ink); font: inherit; font-size: var(--text-s); }
+.place-map .map-box .maplibregl-popup-content > div { display: grid; gap: var(--space-1); }
+.place-map .map-box span { color: var(--ink-soft); }
+.place-map .map-box a { justify-self: start; display: inline-flex; align-items: center; min-height: 2.25rem; }
+.place-map .map-box .maplibregl-popup-tip { border-top-color: var(--panel); border-bottom-color: var(--panel); }
+.place-map .map-box:is(.maplibregl-popup-anchor-top, .maplibregl-popup-anchor-top-left, .maplibregl-popup-anchor-top-right) .maplibregl-popup-tip { border-top-color: transparent; }
+.place-map .map-box .maplibregl-popup-close-button { min-width: 2rem; min-height: 2rem; color: var(--ink-soft); font-size: 1.125rem; }
 .place-map .maplibregl-ctrl.maplibregl-ctrl-attrib { background: var(--panel); color: var(--ink-soft); font-size: 0.6875rem; }
 .place-map .maplibregl-ctrl.maplibregl-ctrl-attrib a { color: var(--accent); }
 .place-map .maplibregl-ctrl-group { background: var(--panel); box-shadow: 0 0 0 1px var(--line); }

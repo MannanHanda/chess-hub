@@ -1,4 +1,4 @@
-import { mayBeOutOfDate, sessionTimes, weekdayNames } from "@chess-hub/shared";
+import { directionsUrl, googleMapsUrl, mayBeOutOfDate, sessionTimes, weekdayNames } from "@chess-hub/shared";
 import { Link, useParams } from "react-router";
 import { usePlaces } from "../api.ts";
 import { Bones, Empty } from "../components/Bits.tsx";
@@ -54,7 +54,11 @@ export default function PlacePage() {
         </section>
         <section className="panel place-where">
           <h2>Where</h2>
-          <p>{place.address} <a className="link" href={`https://www.openstreetmap.org/?mlat=${place.lat}&mlon=${place.lng}#map=17/${place.lat}/${place.lng}`} target="_blank" rel="noreferrer">Open a bigger map</a></p>
+          <p>{place.address}</p>
+          <p className="place-go">
+            <a className="btn primary" href={directionsUrl(place.address)} target="_blank" rel="noreferrer">Get directions</a>
+            <a className="btn" href={googleMapsUrl(place.address)} target="_blank" rel="noreferrer">Open in Google Maps</a>
+          </p>
           <PlaceMap places={[place]} label={`Map showing ${place.name}`} />
         </section>
       </div>
