@@ -16,5 +16,7 @@ export const ownerReportSchema = z.object({
   questions: z.array(z.object({ question: z.string(), outcome: z.string(), at: z.number() })),
   errors: z.array(z.object({ place: z.string(), message: z.string(), times: count, last: z.number() })),
   lastBackup: z.number().nullable(),
+  /** Has the newest backup also reached Azure? */
+  copiedAway: z.boolean(),
 });
 export type OwnerReport = z.infer<typeof ownerReportSchema>;

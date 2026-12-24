@@ -19,6 +19,7 @@ export default function PrivacyPage() {
         <h2>Who else is involved</h2>
         <ul className="bullets">
           <li><strong>Google</strong> signs you in, so it knows you use Chess Hub.</li>
+          <li><strong>Microsoft Azure</strong> runs the server and stores the backups, so everything above is kept there.</li>
           <li><strong>Chess.com and Lichess</strong> are asked for the games of the usernames you type. They aren't told who you are.</li>
           <li><strong>Anthropic</strong> runs the AI in the chat. It gets your question, the stats that answer it, and any usernames in games it looks up. It doesn't get your name or email from us.</li>
           <li><strong>YouTube</strong> is sent a topic when you ask for a video, and sees you if you play one.</li>

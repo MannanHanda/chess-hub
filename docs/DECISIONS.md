@@ -147,3 +147,15 @@ Decision 38 is replaced: editing places now belongs to the signed-in owner.
 
 **48. The whole repo is GPL-3.0.** (Phase 7)
 The site sends Stockfish, which is GPL-3.0, to every visitor. It runs as a separate file, so our own code might not have to match, but using the same licence means never having to argue it. The cost is that we can't stop anyone running their own copy.
+
+**49. One small Azure server, without Docker.** (Phase 7)
+SQLite needs a real disk, and Azure for Students pays for one. systemd, which comes with Ubuntu, already restarts the app and limits what it can touch. Docker would use memory a 1 GB server doesn't have. The cost is that moving host means running the setup script again.
+
+**50. Our own computer builds, the server only runs.** (Phase 7)
+Building the pages needs more memory than the server has. It also means nothing goes live that hasn't passed the checks. Only committed files are sent, so a stray `.env` can't be.
+
+**51. Backups reach Azure with the server's own identity, not a password.** (Phase 7)
+Azure can tell its own server who it is, so there is no storage key to leak. The address is limited to Azure Storage, because we send it a sign-in token.
+
+**52. Backups are kept by age, not by number.** (Phase 7)
+Every new version makes a backup too. Keeping the newest seven could have meant only an afternoon's worth. Now they go after a week, which is also what the privacy page promises.

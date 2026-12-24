@@ -18,6 +18,9 @@ const envSchema = z.object({
   TRUST_PROXY: z.coerce.number().int().min(0).max(5).default(0),
   /** Where daily backups go. Empty means no automatic backups. */
   BACKUP_FOLDER: z.string().trim().default(""),
+  /** An Azure Storage container for a second copy. Azure only, because we send it a sign-in token. */
+  BACKUP_CONTAINER_URL: z.union([z.literal(""), z.string().trim().regex(/^https:\/\/[a-z0-9]{3,24}\.blob\.core\.windows\.net\/[a-z0-9-]{3,63}$/, "Use the form https://NAME.blob.core.windows.net/backups")]).default(""),
+  NODE_ENV: z.string().default("development"),
   CHAT_MODEL: z.string().default("claude-haiku-5-5"),
   CHAT_QUESTIONS_PER_DAY: z.coerce.number().int().min(0).default(50),
 });
@@ -37,6 +40,7 @@ export function readConfig(env: NodeJS.ProcessEnv = process.env) {
     port: values.PORT, contactEmail: values.CONTACT_EMAIL, appOrigin: values.APP_ORIGIN, youtubeKey: values.YOUTUBE_API_KEY,
     signIn: signInReady ? { googleId: values.GOOGLE_CLIENT_ID, googleSecret: values.GOOGLE_CLIENT_SECRET, secret: values.AUTH_SECRET } : null,
     ownerEmail: values.OWNER_EMAIL || values.CONTACT_EMAIL, trustProxy: values.TRUST_PROXY, backupFolder: values.BACKUP_FOLDER || null,
+    backupContainer: values.BACKUP_CONTAINER_URL || null, sendPages: values.NODE_ENV === "production",
     chat: { apiKey: values.ANTHROPIC_API_KEY, model: values.CHAT_MODEL, dailyLimit: values.CHAT_QUESTIONS_PER_DAY },
   };
 }

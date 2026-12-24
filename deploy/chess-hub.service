@@ -1,0 +1,31 @@
+[Unit]
+Description=Chess Hub
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=chess-hub
+Group=chess-hub
+WorkingDirectory=/opt/chess-hub/current/server
+EnvironmentFile=/etc/chess-hub.env
+ExecStart=/usr/bin/node --max-old-space-size=600 src/index.ts
+# If it crashes or runs out of memory, start it again.
+Restart=always
+RestartSec=3
+TimeoutStopSec=15
+
+# The app may write to its own data folder and nowhere else.
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+CapabilityBoundingSet=
+UMask=0077
+ReadWritePaths=/var/lib/chess-hub
+
+[Install]
+WantedBy=multi-user.target

@@ -15,6 +15,7 @@ import { createGameRepository } from "./games/repository.ts";
 import { gameRoutes } from "./games/routes.ts";
 import { handleErrors } from "./http/errors.ts";
 import { createLimits, safeHeaders, sameSiteOnly } from "./http/guards.ts";
+import { builtPages } from "./http/pages.ts";
 import { identify, requireSignIn } from "./http/user.ts";
 import { meRoutes } from "./me/routes.ts";
 import { createErrorLog } from "./ops/errors.ts";
@@ -42,6 +43,8 @@ interface Outside extends Sites {
   /** How many proxies sit in front of us. Trusting too many lets people fake their address. */
   trustProxy?: number;
   backupFolder?: string | null;
+  /** Where the built pages are. Null during development, when Vite sends them. */
+  pagesFolder?: string | null;
   now?: () => number;
 }
 
@@ -49,7 +52,7 @@ interface Outside extends Sites {
  * Connects the parts and builds the server without starting it. Everything from the
  * outside world is passed in, so tests can hand over pretend chess sites.
  */
-export function createApp({ db, sources, lichessClient, appOrigin, claude, chatSettings, videos, signIn, ownerEmail, trustProxy = 0, backupFolder = null, now = Date.now }: Outside) {
+export function createApp({ db, sources, lichessClient, appOrigin, claude, chatSettings, videos, signIn, ownerEmail, trustProxy = 0, backupFolder = null, pagesFolder = null, now = Date.now }: Outside) {
   const accounts = createAccountRepository(db);
   const games = createGameRepository(db);
   const jobs = createJobQueue(db);
@@ -92,6 +95,7 @@ export function createApp({ db, sources, lichessClient, appOrigin, claude, chatS
   app.use("/api", (_request, response) => {
     response.status(404).json({ error: "No such address" });
   });
+  if (pagesFolder) app.use(builtPages(pagesFolder));
   app.use(handleErrors(logError));
 
   return { app, runner, logError };

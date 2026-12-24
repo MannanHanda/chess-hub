@@ -1,0 +1,6 @@
+# Caddy gets the HTTPS certificate, renews it, and passes requests to the app.
+YOUR_ADDRESS {
+	encode zstd gzip
+	header Strict-Transport-Security "max-age=31536000"
+	reverse_proxy 127.0.0.1:3001
+}

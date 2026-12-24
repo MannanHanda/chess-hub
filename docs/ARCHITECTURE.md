@@ -166,7 +166,9 @@ Everything is in one SQLite file. On a host it must be on a permanent disk, or e
 
 ## Known limits
 
-- Backups sit on the same disk as the database until there is a host to copy them from. They protect against mistakes, not a lost disk.
+- Backups only leave the server once `BACKUP_CONTAINER_URL` is set. Until then they protect against mistakes, not a lost disk.
+- Going back to an older version keeps the newer database. That works while migrations only add things. One that removes something needs a restore as well.
+- Putting a new version live takes the site down for a few seconds.
 - Restoring an old backup brings back anyone who deleted their account since. Delete them again before opening the site.
 - While the Google project is in testing, only the test users listed there can sign in. Publish it in the Google console before inviting anyone.
 
@@ -179,4 +181,4 @@ Everything is in one SQLite file. On a host it must be on a permanent disk, or e
 
 - Lichess finds games by when they **began**. A daily game that began over three days before the last sync and ended after it is missed until the account is removed and added again.
 - The queue for each site assumes one server process talks to that site.
-- The server still only listens on this computer, and doesn't serve the built pages itself. Both change when there is a host.
+- The app only ever listens on its own computer. Online, Caddy sits in front of it, does HTTPS and passes requests on. With `NODE_ENV=production` the app also sends the built pages.

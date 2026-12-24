@@ -63,7 +63,8 @@ Create these in Phase 0 and keep this list correct:
 - `npm test`: run all tests
 - `npm run check`: type-check, lint and test. Must pass before any step is ticked
 - `npm run db:migrate`: apply database migrations
-- `npm run db:backup`: back up the database to `data/backups` and keep the newest seven
+- `npm run db:backup`: back up the database to `data/backups` and delete those over a week old
 - `npm run db:restore -- data/backups/<name>.db.gz`: unpack a backup to `data/restored.db`. Never touches the live file
+- `npm run deploy -- -Server you@address -Key <key file>`: check, build and put the committed code live. `docs/DEPLOY.md` is the full guide
 - `npm run places:drafts`: add the starter places to the map as drafts. Safe to run twice
 - `npm run chat:test`: ask the AI the 30 test questions and mark them (costs money). `-- --no-ai` checks the questions for free

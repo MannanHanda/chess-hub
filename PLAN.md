@@ -308,8 +308,8 @@ Build it backwards: the pieces first, the AI last. That way everything visible w
 
 - [x] 7.1 Add sign-in with a well-maintained library (Better Auth, with Google). Don't write password handling by hand. *Mannan signed in with a real Google key on 24 December 2026 and kept all his games. Email links can come later.*
 - [x] 7.2 Check every request only returns the signed-in user's private data. Write tests where user A tries to read user B's data.
-- [ ] 7.3 Host the server somewhere with a permanent disk, because SQLite is a file. Compare two or three hosts' current prices first. *Before going live, publish the code and link to it from the Open source page. Check the git history for anything private first.*
-- [ ] 7.4 Set up HTTPS, daily database backups and error logging. Restore one backup to prove it works. *Backups and the error log are done, and a real backup was restored with all 13,454 games. Left: HTTPS, and copying backups off the server, both once there is a host.*
+- [ ] 7.3 Host the server somewhere with a permanent disk, because SQLite is a file. Compare two or three hosts' current prices first. *Chosen: a small Azure server on student credit. The scripts are in `deploy/` and the guide is `docs/DEPLOY.md`. Before going live, publish the code and link to it from the Open source page. Check the git history for anything private first.*
+- [ ] 7.4 Set up HTTPS, daily database backups and error logging. Restore one backup to prove it works. *Backups and the error log are done, and a real backup was restored with all 13,454 games. HTTPS and copying backups off the server are written, and wait for the server.*
 - [x] 7.5 Add rate limits to every route, with a stricter one on chat.
 - [x] 7.6 Write a plain privacy page. Add "Download my data" and "Delete my account", and make both really work.
 - [x] 7.7 Add the "Not affiliated with Chess.com" line and the open source page.

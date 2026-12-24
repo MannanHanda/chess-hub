@@ -1,6 +1,7 @@
 import type { Db } from "../db/connect.ts";
-import { backUp, lastBackupAt } from "./backup.ts";
+import { backUp, lastBackupAt, newestBackup } from "./backup.ts";
 import type { ErrorLog } from "./errors.ts";
+import { copyToAzure, lastCopied } from "./offsite.ts";
 
 const DAY = 86_400_000;
 
@@ -16,7 +17,7 @@ export function forgetOldThings(db: Db, now: number) {
 }
 
 /** Looks once an hour, so a server that restarts often still gets its daily backup. */
-export function startHousekeeping({ db, backupFolder, forgetVideos, logError }: { db: Db; backupFolder: string | null; forgetVideos: () => void; logError: ErrorLog }) {
+export function startHousekeeping({ db, backupFolder, backupContainer, forgetVideos, logError }: { db: Db; backupFolder: string | null; backupContainer: string | null; forgetVideos: () => void; logError: ErrorLog }) {
   let busy = false;
   const run = async () => {
     if (busy) return;
@@ -25,6 +26,8 @@ export function startHousekeeping({ db, backupFolder, forgetVideos, logError }: 
       forgetOldThings(db, Date.now());
       forgetVideos();
       if (backupFolder && Date.now() - (lastBackupAt(backupFolder) ?? 0) >= DAY) await backUp(db, backupFolder, Date.now());
+      const newest = backupFolder && newestBackup(backupFolder);
+      if (newest && backupContainer && !newest.endsWith(lastCopied(backupFolder) ?? "nothing yet")) await copyToAzure(newest, backupFolder, backupContainer);
     } catch (error) { logError("Daily tidy and backup", error); } finally { busy = false; }
   };
   void run();

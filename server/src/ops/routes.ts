@@ -2,7 +2,8 @@ import type { OwnerReport } from "@chess-hub/shared";
 import { Router } from "express";
 import type { Db } from "../db/connect.ts";
 import { requireOwner } from "../http/user.ts";
-import { lastBackupAt } from "./backup.ts";
+import { lastBackupAt, newestBackup } from "./backup.ts";
+import { lastCopied } from "./offsite.ts";
 
 /** For the owner only: is anyone using this, and is anything broken? */
 export function ownerRoutes({ db, backupFolder, now }: { db: Db; backupFolder: string | null; now: () => number }) {
@@ -23,6 +24,7 @@ export function ownerRoutes({ db, backupFolder, now }: { db: Db; backupFolder: s
       questions: db.prepare("SELECT question, outcome, created_at AS at FROM ai_usage WHERE question IS NOT NULL ORDER BY id DESC LIMIT 50").all() as OwnerReport["questions"],
       errors: db.prepare("SELECT place, message, COUNT(*) AS times, MAX(created_at) AS last FROM errors GROUP BY place, message ORDER BY last DESC LIMIT 20").all() as OwnerReport["errors"],
       lastBackup: backupFolder ? lastBackupAt(backupFolder) : null,
+      copiedAway: backupFolder !== null && lastCopied(backupFolder) !== null && newestBackup(backupFolder)?.endsWith(lastCopied(backupFolder)!) === true,
     };
     response.json(report);
   });
