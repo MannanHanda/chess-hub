@@ -103,3 +103,12 @@ test("the chat's tool answers for tonight on three different days, from live pla
   expect(closed.ai).toMatchObject({ places_found: 0, next_ones: [{ place: "Sunday Bar" }, { place: "Monday Club", closed_now_opens_again: "2027-01-11" }] });
   expect((await ask("2026-12-24", "sunday")).map).toEqual(["Sunday Bar"]);
 });
+
+test("the chat is told when a night falls on a holiday", async () => {
+  server = await startTestServer();
+  const places = createPlaceRepository(server.db, at("2026-12-21"));
+  places.save(input()); // Mondays
+  const ask = async (day: string) => JSON.stringify((await runDataTool({ places, now: at(day) } as unknown as ToolContext, { id: 1, timezone: "Europe/London" } as never, "find_places", { when: "tonight", beginner_friendly: false, style: "any", boards_provided: false })).forAi);
+  expect(await ask("2026-12-28")).toContain('"holiday_so_may_be_off":"Christmas and New Year"');
+  expect(await ask("2027-01-11")).not.toContain('holiday_so_may_be_off":');
+});

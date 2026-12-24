@@ -274,6 +274,7 @@ Build it backwards: the pieces first, the AI last. That way everything visible w
 - [x] 6.2 Show the map with plain Leaflet and OpenStreetMap tiles, plus a list view beside it. *Changed in Phase 7 to MapLibre and OpenFreeMap. See DECISIONS 46.*
 - [x] 6.3 Place page: what it is, which nights, cost, who it suits, whether beginners are welcome, website, last checked.
 - [x] 6.3b *Asked for on 24 December 2026:* open any place in Google Maps from its card, its pin or its page, with directions.
+- [x] 6.3c *Asked for on 24 December 2026:* on a Scottish holiday, cards say "Maybe on tonight" and ask people to check first.
 - [x] 6.4 Filters: tonight, this week, beginner friendly, casual or competitive, has boards.
 - [x] 6.5 Build a simple private admin page for adding and editing places.
 - [x] 6.6 Add "Suggest a place" and "This is wrong". Suggestions wait for approval.

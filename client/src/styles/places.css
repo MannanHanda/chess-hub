@@ -13,6 +13,7 @@
 .page-head .place-tags { margin-top: var(--space-2); }
 .site[data-tone="warn"] { color: var(--bad); background: color-mix(in oklab, var(--bad) 12%, transparent); }
 .when strong { font-weight: 640; }
+.when-check { display: block; color: var(--bad); font-size: var(--text-s); }
 .when[data-tone="on"] strong { color: var(--good); }
 .when[data-tone="shut"] strong { color: var(--bad); }
 

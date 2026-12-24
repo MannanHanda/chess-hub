@@ -1,5 +1,5 @@
 import {
-  clockText, colourSchema, comingUp, mayBeOutOfDate, nextDay, nextVisit, placeClock, reopensOn, sessionsOn, tonight, weekdayNames, weekdayOf,
+  clockText, colourSchema, comingUp, holidayOn, mayBeOutOfDate, nextDay, nextVisit, placeClock, reopensOn, sessionsOn, tonight, weekdayNames, weekdayOf,
   endingSchema, localDay, matchOpening, openingFamily, periodRange, periodSchema, resultSchema, resultsByPartOfDay,
   SMALL_SAMPLE, sourceSchema, timeClassSchema,
   type GameFilter, type GameSummary, type Place, type PlaceVisit, type OpeningRow, type PieceData, type PieceType, type RatingProgress, type Tally,
@@ -128,7 +128,7 @@ const placeForAi = (place: Place, visits: PlaceVisit[], today: string) => ({
   place: place.name, address: place.address,
   usually_on: visits.map(({ day: date, session }) => ({
     weekday: weekdayNames[weekdayOf(date)], date, starts: clockText(session.start), ...(session.end && { ends: clockText(session.end) }),
-    ...(session.cost && { cost: session.cost }), ...(session.level && { level: session.level }), ...(session.termTimeOnly && { term_time_only: true }),
+    ...(session.cost && { cost: session.cost }), ...(session.level && { level: session.level }), ...(session.termTimeOnly && { term_time_only: true }), ...(holidayOn(date) && { holiday_so_may_be_off: holidayOn(date) }),
   })),
   ...(place.suits && { suits: place.suits }), beginners_welcome: place.beginners ?? "not known", has_boards: place.boards ?? "not known",
   ...(reopensOn(place, today) && { closed_now_opens_again: reopensOn(place, today) }),
@@ -397,7 +397,7 @@ export const dataTools = {
       const about = { today: now.day, asked_for: input.when.replaceAll("_", " "), ...(input.when === "tomorrow" || weekday > 0 ? { date } : {}) };
       if (found.length > 0) {
         return {
-          forAi: { ...about, places_found: found.length, places: found.slice(0, 8).map(({ place, visits }) => placeForAi(place, visits, now.day)), remember: "Say usually on, and tell them to check with the place before travelling." },
+          forAi: { ...about, places_found: found.length, places: found.slice(0, 8).map(({ place, visits }) => placeForAi(place, visits, now.day)), remember: "Say usually on, and tell them to check with the place before travelling. If a night has holiday_so_may_be_off, say it may not be on." },
           pieces: { map: { title: `Places to play: ${input.when.replaceAll("_", " ")}`, data: { places: found.map(({ place }) => place) } } },
         };
       }

@@ -1,4 +1,4 @@
-import { clockText, googleMapsUrl, mayBeOutOfDate, nextDay, nextVisit, placeClock, reopensOn, sessionTimes, tonight, type Place, type PlaceClock, type PlaceSession } from "@chess-hub/shared";
+import { clockText, googleMapsUrl, holidayOn, mayBeOutOfDate, nextDay, nextVisit, placeClock, reopensOn, sessionTimes, tonight, type Place, type PlaceClock, type PlaceSession } from "@chess-hub/shared";
 import { useEffect, useState, type FormEvent } from "react";
 import { Link } from "react-router";
 import { useSendReport } from "../../api.ts";
@@ -29,15 +29,20 @@ export function usePlaceClock(): PlaceClock {
 /** The age range sits beside the time, so no adult turns up at a children's club by mistake. */
 const timesAndLevel = (session: PlaceSession) => sessionTimes(session) + (session.level && `. ${session.level}`);
 
+/** Clubs often stop for holidays without telling anyone. We don't know, so this asks people to check. */
+const HolidayNote = ({ day }: { day: string }) => holidayOn(day) && <span className="when-check">Check it's on before you go. It's a holiday: {holidayOn(day)}.</span>;
+
 /** One line on when to go. It says "usually", because clubs skip weeks without telling us. */
 export function WhenLine({ place, now }: { place: Place; now: PlaceClock }) {
   const evening = tonight(place, now)[0];
-  if (evening) return <p className="when" data-tone="on"><strong>Usually on tonight</strong> {timesAndLevel(evening.session)}</p>;
+  if (evening) return holidayOn(now.day)
+    ? <p className="when"><strong>Maybe on tonight</strong> {timesAndLevel(evening.session)}<HolidayNote day={now.day} /></p>
+    : <p className="when" data-tone="on"><strong>Usually on tonight</strong> {timesAndLevel(evening.session)}</p>;
   const reopens = reopensOn(place, now.day);
   const next = nextVisit(place, now);
-  if (reopens) return <p className="when" data-tone="shut"><strong>Closed now</strong> Opens again {dayText(next?.day ?? reopens, now.day)}{next && `, ${clockText(next.session.start)}`}</p>;
+  if (reopens) return <p className="when" data-tone="shut"><strong>Closed now</strong> Opens again {dayText(next?.day ?? reopens, now.day)}{next && `, ${clockText(next.session.start)}`}{next && <HolidayNote day={next.day} />}</p>;
   if (!next) return <p className="when"><strong>No weekly night listed</strong></p>;
-  return <p className="when"><strong>{dayText(next.day, now.day)}</strong> {timesAndLevel(next.session)}</p>;
+  return <p className="when"><strong>{dayText(next.day, now.day)}</strong> {timesAndLevel(next.session)}<HolidayNote day={next.day} /></p>;
 }
 
 export function PlaceTags({ place, today }: { place: Place; today: string }) {
