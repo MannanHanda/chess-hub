@@ -30,6 +30,10 @@
   --chart-against: light-dark(#c0467a, #d9608f);
   --chart-neutral: light-dark(#c4c2d8, #63648f);
 
+  /* Thousands of small squares side by side need a calmer pink, and a draw that stands apart from it. Also checked. */
+  --wall-loss: light-dark(#cf6f99, #a8507b);
+  --wall-draw: light-dark(#a3b0bf, #b9b9d6);
+
   --board-light: light-dark(#dedaf2, #cbc7e8);
   --board-dark: light-dark(#7a74c4, #6a66b4);
   --board-mark: #ff8fb39e;

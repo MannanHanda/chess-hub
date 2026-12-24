@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { afterResult, buildReport, gapStrength, leftAt20, openingTable, playingStyle, ratingChanges, ratingProgress, resultsByClock, resultsByHour, styleTitle, timeUse, type StatGame } from "./index.ts";
+import { afterResult, bestWins, buildReport, gapStrength, leftAt20, openingTable, playingStyle, ratingChanges, ratingProgress, recap, resultsByClock, wallYears, resultsByHour, styleTitle, timeUse, type StatGame } from "./index.ts";
 
 const HOUR = 3_600_000;
 let nextId = 0;
@@ -8,7 +8,7 @@ function game(changes: Partial<StatGame> = {}): StatGame {
   const playedAt = changes.playedAt ?? id * HOUR;
   return {
     id, accountId: 1, source: "chesscom", timeClass: "blitz", startedAt: playedAt - 300_000, playedAt, localHour: 12,
-    localMonth: "2026-12", rated: true, colour: "white", result: "win", ending: "resignation", rating: 1500, opening: "Italian Game",
+    localMonth: "2026-12", rated: true, colour: "white", result: "win", ending: "resignation", rating: 1500, oppRating: 1500, opening: "Italian Game",
     baseSeconds: 180, spentMs: [], clockAt20Ms: null, ...changes,
   };
 }
@@ -113,4 +113,37 @@ test("playing style is counted, and only named when it is most of the games", ()
   expect(styleTitle(styleOf(mixed))).toBe("All-speeds player");
   expect(styleTitle(styleOf(Array.from({ length: 20 }, () => game({ timeClass: "daily" }))))).toBe("Daily player");
   expect(styleTitle(styleOf([]))).toBe("Just getting started");
+});
+
+test("a recap covers only what is new, and says when a rating is a new best", () => {
+  const old = Array.from({ length: 20 }, () => game({ rating: 1500 }));
+  const since = old.at(-1)!.playedAt;
+  const fresh = [game({ rating: 1510 }), game({ rating: 1505, result: "loss" }), game({ rating: 900, timeClass: "rapid" })];
+  expect(recap([...fresh, ...old], since)).toMatchObject({
+    games: 3, wins: 2, losses: 1, results: [{ result: "win" }, { result: "loss" }, { result: "win" }],
+    // The first rapid games have nothing to be compared with, so they can't be a peak.
+    ratings: [{ timeClass: "blitz", before: 1500, after: 1505, peak: 1510 }, { timeClass: "rapid", before: null, after: 900, peak: null }],
+  });
+  expect(recap(old, since)).toBeNull();
+});
+
+test("best wins keep sites and time controls apart, and ignore unrated and abandoned games", () => {
+  const games = [
+    game({ oppRating: 1700 }), game({ oppRating: 1800 }), game({ oppRating: 2500, result: "loss" }), game({ oppRating: 2600, rated: false }),
+    game({ oppRating: 2700, ending: "abandoned" }), game({ oppRating: 1600, timeClass: "bullet" }), game({ oppRating: 2100, source: "lichess" }), game({ oppRating: null }),
+  ];
+  expect(bestWins(games).map((win) => [win.source, win.timeClass, win.oppRating])).toEqual([["chesscom", "blitz", 1800], ["chesscom", "bullet", 1600], ["lichess", "blitz", 2100]]);
+});
+
+test("the wall is cut into years by the player's own clock", () => {
+  // Half an hour into 2026 in Glasgow, and the same moment is still 2025 in New York.
+  const at = ["2023-06-01T12:00:00Z", "2025-12-31T23:59:00Z", "2026-01-01T00:30:00Z", "2026-05-05T12:00:00Z"].map((time) => Date.parse(time) / 1000);
+  const wall = { ids: [1, 2, 3, 4], results: "wld-", at };
+  expect(wallYears(wall, "Europe/London")).toEqual([
+    { year: 2023, from: 0, to: 1, games: 1, wins: 1, draws: 0, losses: 0 },
+    { year: 2025, from: 1, to: 2, games: 1, wins: 0, draws: 0, losses: 1 },
+    { year: 2026, from: 2, to: 4, games: 2, wins: 0, draws: 1, losses: 0 },
+  ]);
+  expect(wallYears(wall, "America/New_York").map((year) => year.games)).toEqual([1, 2, 1]);
+  expect(wallYears({ ids: [], results: "", at: [] }, "Europe/London")).toEqual([]);
 });

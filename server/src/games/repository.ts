@@ -1,6 +1,6 @@
 import {
   nextDay, startOfDay,
-  type GameDetail, type GameFilter, type GameMove, type GamePage, type GameSummary,
+  type Wall, type GameDetail, type GameFilter, type GameMove, type GamePage, type GameSummary,
 } from "@chess-hub/shared";
 import type { Db } from "../db/connect.ts";
 import type { User } from "../http/user.ts";
@@ -72,6 +72,7 @@ export function createGameRepository(db: Db) {
     FROM games g JOIN linked_accounts a ON a.id = g.account_id WHERE g.id = ? AND g.user_id = ?`);
   const findMoves = db.prepare("SELECT ply, san, clock_ms AS clockMs, spent_ms AS spentMs FROM game_moves WHERE game_id = ? ORDER BY ply");
 
+  const everyGame = db.prepare("SELECT id, result, played_at / 1000 AS at FROM games WHERE user_id = ? ORDER BY played_at, id");
   const known = db.prepare("SELECT 1 FROM games WHERE account_id = ? AND source_game_id = ?");
 
   return {
@@ -123,6 +124,20 @@ export function createGameRepository(db: Db) {
       ).all({ ...values, limit }) as SummaryRow[];
       const total = db.prepare(`SELECT COUNT(*) FROM games g WHERE ${where}`).pluck().get(values) as number;
       return { games: rows.map((row) => ({ ...row, rated: row.rated === 1 })), total };
+    },
+
+    /** A few games by number, in the order asked for. */
+    summaries: (user: User, ids: number[]): GameSummary[] => ids.flatMap((id) => {
+      const row = findOne.get(id, user.id) as (SummaryRow & { initialFen: string | null }) | undefined;
+      if (!row) return [];
+      const { initialFen: _fen, ...summary } = row;
+      return [{ ...summary, rated: row.rated === 1 }];
+    }),
+
+    /** Every game, variants included, as small as we can make it. */
+    wall(user: User): Wall {
+      const rows = everyGame.all(user.id) as { id: number; result: string | null; at: number }[];
+      return { ids: rows.map((row) => row.id), results: rows.map((row) => row.result?.[0] ?? "-").join(""), at: rows.map((row) => row.at) };
     },
 
     find(user: User, id: number): GameDetail | undefined {

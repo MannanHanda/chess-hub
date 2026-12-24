@@ -1,0 +1,46 @@
+import { z } from "zod";
+import { timeClassSchema, type GameSummary } from "./games.ts";
+import type { Recap } from "./stats/recap.ts";
+
+/** Everything the top of Home needs in one answer. */
+export interface Home {
+  /** "new" is since the last visit. "last_day" is the last day of play, for when nothing is new. */
+  recap: (Recap & { kind: "new" | "last_day" }) | null;
+  /** The browser remembers this, and sends it back next time as "since". */
+  newestAt: number | null;
+  /** The highest rated opponent beaten, per site and time control. */
+  wins: GameSummary[];
+}
+export const homeQuerySchema = z.object({ since: z.coerce.number().int().min(0).optional() });
+
+/** Every game, oldest first, as three lists of the same length. Small, because someone may have 50,000. */
+export const wallSchema = z.object({
+  ids: z.array(z.number()),
+  /** One letter a game: w, d or l, or a dash when the site gave no result. */
+  results: z.string(),
+  /** When each ended, in seconds. */
+  at: z.array(z.number()),
+});
+export type Wall = z.infer<typeof wallSchema>;
+
+export const onlineEventSchema = z.object({
+  id: z.string(), name: z.string(), url: z.string(), timeClass: timeClassSchema,
+  baseSeconds: z.number(), incrementSeconds: z.number(), startsAt: z.number(), finishesAt: z.number(), players: z.number(),
+  /** Rated games you still need in this time control before the site lets you in. */
+  gamesNeeded: z.number(),
+});
+export type OnlineEvent = z.infer<typeof onlineEventSchema>;
+
+export const boardEventSchema = z.object({
+  name: z.string(), from: z.iso.date(), to: z.iso.date(), pace: z.string(), url: z.url(), adultsOnly: z.boolean(),
+});
+export type BoardEvent = z.infer<typeof boardEventSchema>;
+
+export const tournamentsSchema = z.object({
+  /** Null when Lichess didn't answer. */
+  online: z.array(onlineEventSchema).nullable(),
+  board: z.array(boardEventSchema),
+  /** The day a person last read the over-the-board calendar. */
+  boardRead: z.iso.date(),
+});
+export type Tournaments = z.infer<typeof tournamentsSchema>;

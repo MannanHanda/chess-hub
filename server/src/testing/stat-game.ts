@@ -10,7 +10,7 @@ export function toStatGames(games: ImportedGame[]): StatGame[] {
     return {
       id: index + 1, accountId: 1, source: "chesscom", timeClass: game.timeClass, startedAt: game.startedAt,
       playedAt: game.playedAt, localHour: hour, localMonth: month, rated: game.rated, colour: game.myColour,
-      result: game.result!, ending: game.ending, rating: game.myRating, opening: game.openingName,
+      result: game.result!, ending: game.ending, rating: game.myRating, oppRating: game.oppRating, opening: game.openingName,
       baseSeconds: game.baseSeconds, spentMs: own.map((move) => move.spentMs), clockAt20Ms: own[19]?.clockMs ?? null,
     };
   });

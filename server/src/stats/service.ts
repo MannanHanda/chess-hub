@@ -8,9 +8,12 @@ export function createStatsService(stats: StatsRepository) {
   // The version is part of the key, so new games simply miss the cache. Nothing to clear.
   const histories = createCache<StatGame[]>(5);
   const reports = createCache<StatsReport>(100);
+  const keyFor = (user: User) => `${user.id}|${user.timezone}|${stats.version(user)}`;
   return {
+    /** Every game the stats can use. Shared, so never change it. */
+    history: (user: User): readonly StatGame[] => histories(keyFor(user), () => stats.history(user)),
     report(user: User, filter: GameFilter): StatsReport {
-      const key = `${user.id}|${user.timezone}|${stats.version(user)}`;
+      const key = keyFor(user);
       return reports(`${key}|${JSON.stringify(filter)}`, () => buildReport({
         history: histories(key, () => stats.history(user)),
         periodStart: filter.from ? startOfDay(filter.from, user.timezone) : null,

@@ -16,6 +16,7 @@ import { gameRoutes } from "./games/routes.ts";
 import { handleErrors } from "./http/errors.ts";
 import { createLimits, safeHeaders, sameSiteOnly } from "./http/guards.ts";
 import { builtPages } from "./http/pages.ts";
+import { homeRoutes } from "./home/routes.ts";
 import { identify, requireSignIn } from "./http/user.ts";
 import { meRoutes } from "./me/routes.ts";
 import { createErrorLog } from "./ops/errors.ts";
@@ -86,6 +87,7 @@ export function createApp({ db, sources, lichessClient, appOrigin, claude, chatS
   app.use("/api/accounts", accountRoutes({ accounts, jobs, runner, sources }));
   app.use("/api/games", gameRoutes({ games }));
   app.use("/api/stats", statsRoutes({ stats }));
+  app.use("/api/home", homeRoutes({ games, stats, lichessClient, now }));
   app.post("/api/chat", limits.chat);
   app.use("/api/chat", chatRoutes({ chat, stats, now }));
   app.use("/api/places", placeRoutes({ places, limits, appOrigin, now }));

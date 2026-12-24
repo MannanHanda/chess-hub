@@ -37,6 +37,12 @@ export function formatAgo(at: number, now = Date.now()): string {
   return ago.format(Math.round(minutes / 1440), "day");
 }
 
+/** "in 12 minutes" or "in 2 hours". */
+export function formatSoon(at: number, now = Date.now()): string {
+  const minutes = Math.max(1, Math.round((at - now) / 60_000));
+  return minutes < 90 ? ago.format(minutes, "minute") : ago.format(Math.round(minutes / 60), "hour");
+}
+
 const weekday = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long" });
 const longDay = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric" });
 /** "Today", "Yesterday", "Friday 18 December", or "3 May 2025" for other years. */

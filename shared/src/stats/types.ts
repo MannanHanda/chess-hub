@@ -17,6 +17,7 @@ export interface StatGame {
   ending: Ending;
   /** After the game. */
   rating: number | null;
+  oppRating: number | null;
   opening: string | null;
   baseSeconds: number | null;
   /** Time spent on each of the player's own moves, in order. Null where a clock reading is missing. */

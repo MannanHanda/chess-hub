@@ -168,3 +168,15 @@ Scotland's bank holidays follow fixed rules, so the code works them out and neve
 
 **55. The style card is drawn in the browser.** (Asked for on 24 December 2026)
 The server sends counts and the browser draws the picture, so we never hold a picture of anyone. The title is made by a plain rule: a speed or time of day is named only when it is at least half of the games. Usernames are off until the player turns them on, because a shared picture can travel a long way and many players are children.
+
+**56. The wall is one drawing, not 13,000 elements.** (Asked for on 24 December 2026)
+Home shows every game as a square. That many real elements would make the page crawl, so it is one `<canvas>`, which is a picture the code paints. The server sends three short lists (number, result, time), 225 KB for 13,456 games. Who you played is fetched only when the pointer rests on a square. A canvas is invisible to screen readers, so the wall also works with the arrow keys and reads each game out. Its pink and grey are calmer than the charts' and were checked for colour blindness.
+
+**57. "Since you were last here" is remembered by the browser.** (Asked for on 24 December 2026)
+The browser keeps the time of the newest game it has shown, and sends it back next time. The server stores nothing new about anyone. The cost is that your phone and your computer each have their own idea of your last visit. Coming back after an hour away counts as a new visit, so reloading the page doesn't lose the news.
+
+**58. The strongest player you've beaten is one per site, never one overall.** (Asked for on 24 December 2026)
+2091 on Lichess and 2027 on Chess.com are different scales. Only rated wins count, and not games the opponent walked away from.
+
+**59. Lichess tournaments come from its API. Scottish ones are typed in by hand.** (Asked for on 24 December 2026)
+One copy of Lichess's list is shared by everyone and asked for at most every ten minutes. We show only what the player could enter: standard chess, a time control they play, and a rating limit they meet. Chess.com has no documented way to list upcoming tournaments, so we link to its page. Chess Scotland's calendar has no feed and we don't scrape, so a person reads it and Home shows the date that was done. Its calendar gives no venues or fees, so neither do we.

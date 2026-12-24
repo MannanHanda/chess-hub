@@ -332,6 +332,20 @@ Build it backwards: the pieces first, the AI last. That way everything visible w
 
 ---
 
+## Extra: worth coming back to
+
+**Goal:** the app is good but forgettable. Give people something of their own to come back for. Agreed with Mannan on 24 December 2026. One stage at a time, each with its own commit.
+
+- [x] 1. **A new Home.** What changed since your last visit, every game you ever played as one wall of squares, the strongest player you've beaten on each site, and tournaments to join online and over the board.
+- [ ] 2. **Your 2026.** The year told one screen at a time, ending in the style card.
+- [ ] 3. **Feel.** The board grows out of the row you press, numbers count up, pieces make soft sounds (off until turned on). Going back returns you to the same place on the page.
+- [ ] 4. **Quick search and milestones.** Ctrl+K jumps to any opponent, opening or page. A real new peak gets a small celebration.
+- [ ] 5. **Puzzles from your own mistakes.** Find moments where you missed something and let you try again. Show Mannan a short plan first.
+
+Not doing: streaks or messages that make someone feel bad for missing a day. Many players are children.
+
+---
+
 ## The gate
 
 Stop building features here. Give it two weeks with ten people.
@@ -381,6 +395,8 @@ The order below is a guess. The answers above should change it.
 ## Phase 10: Local tournaments and news
 
 **Goal:** "What's on near me?" Local first, world news second.
+
+*Home already lists Scottish events, typed by hand into `server/src/tournaments/board-events.ts`, and Lichess tournaments that start soon. This phase adds venues, organisers and the map.*
 
 - [ ] 10.1 Add an `events` table: name, dates, place, format, rating limits, entry link, source and last checked.
 - [ ] 10.2 Enter Glasgow events by hand at first. Ask organisers and Chess Scotland about a feed.
@@ -605,7 +621,6 @@ Allow 0.1 either way for rounding. Keep the saved games in `fixtures/private/`, 
 
 Ideas go here instead of into the current phase.
 
-- **Next up:** puzzles made from your own mistakes. Find moments where you missed something and let you try again. Show Mannan a short plan first.
 - Club leaderboards
 - Cities beyond Glasgow
 - Phone app

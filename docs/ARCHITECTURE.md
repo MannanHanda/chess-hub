@@ -81,6 +81,14 @@ To check every saved game replays legally: `npx tsx server/src/testing/replay-al
 
 All charts are in `components/Charts.tsx`. The rating chart accepts exactly one rating, so two sites can't end up on one chart by accident.
 
+## Home
+
+`client/src/pages/HomePage.tsx` puts together three answers from `server/src/home/routes.ts`, each loaded on its own so a slow one doesn't hold up the rest:
+
+- `GET /api/home?since=`: the recap and the best wins, worked out by `recap` and `bestWins` in `shared/src/stats/recap.ts`. It uses the same cached history as the stats. `client/src/lastVisit.ts` remembers `since`.
+- `GET /api/home/wall`: every game in three short lists. `client/src/components/GameWall.tsx` paints them.
+- `GET /api/home/tournaments`: `server/src/tournaments/lichess-arenas.ts` asks Lichess, and `board-events.ts` is the list typed in by hand. When you update that list, change the date at the top of the file too.
+
 ## The stats
 
 `GET /api/stats` returns the whole page's numbers at once.
@@ -160,7 +168,7 @@ request -> safeHeaders, sameSiteOnly   another website can't change anything
 
 ## Where the data lives, and what a restart does
 
-Everything is in one SQLite file. On a host it must be on a permanent disk, or every restart would wipe it. A restart loses only what is in memory: rate limit counts and cached stats. Sessions, the import queue and its checkpoints are in the file, so people stay signed in and imports carry on.
+Everything is in one SQLite file. On a host it must be on a permanent disk, or every restart would wipe it. A restart loses only what is in memory: rate limit counts, cached stats and Lichess's tournament list. Sessions, the import queue and its checkpoints are in the file, so people stay signed in and imports carry on.
 
 `server/src/ops/housekeeping.ts` looks once an hour. It makes the day's backup, and throws away questions after 90 days, visits after 180 and errors after 30. The privacy page repeats those numbers, so change both together.
 

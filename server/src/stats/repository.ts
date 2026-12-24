@@ -12,7 +12,7 @@ export function createStatsRepository(db: Db) {
   // Own moves are odd plies as White and even plies as Black, so own move 20 is ply 39 or 40.
   const history = db.prepare(`
     SELECT g.id, g.account_id AS accountId, g.source, g.time_class AS timeClass, g.started_at AS startedAt,
-      g.played_at AS playedAt, g.rated, g.my_colour AS colour, g.result, g.ending, g.my_rating AS rating,
+      g.played_at AS playedAt, g.rated, g.my_colour AS colour, g.result, g.ending, g.my_rating AS rating, g.opp_rating AS oppRating,
       g.opening_name AS opening, g.base_seconds AS baseSeconds,
       (SELECT m.clock_ms FROM game_moves m WHERE m.game_id = g.id AND m.ply = 39 + (g.my_colour = 'black')) AS clockAt20Ms,
       CASE WHEN g.time_class = 'daily' THEN NULL ELSE

@@ -1,18 +1,22 @@
 import type { Account } from "@chess-hub/shared";
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router";
-import { filterQuery, useAccounts, useGames, useMe, useStats } from "../api.ts";
+import { filterQuery, useAccounts, useGames, useHome, useMe, useStats, useWall } from "../api.ts";
 import { AccountList } from "../components/AccountList.tsx";
 import { Bones } from "../components/Bits.tsx";
 import { FindingCard } from "../components/FindingCard.tsx";
-import { GameRow } from "../components/GameRow.tsx";
+import { GameWall } from "../components/GameWall.tsx";
 import { Icon } from "../components/Icon.tsx";
 import { LinkForm } from "../components/LinkForm.tsx";
+import { PlayNext } from "../components/PlayNext.tsx";
+import { Recap } from "../components/Recap.tsx";
 import { RatingTile, ratingKey } from "../components/RatingTile.tsx";
 import { SignInButton } from "../components/SignIn.tsx";
 import { ImportProgress, isBusy } from "../components/SyncStatus.tsx";
 import { plural } from "../format.ts";
+import { rememberVisit, sinceLastVisit } from "../lastVisit.ts";
 
+const BestWins = lazy(() => import("../components/BestWins.tsx"));
 const LatestGame = lazy(() => import("../components/LatestGame.tsx"));
 const Showcase = lazy(() => import("../components/Showcase.tsx"));
 
@@ -52,34 +56,49 @@ function Welcome({ signedOut = false }: { signedOut?: boolean }) {
 }
 
 function Dashboard({ accounts }: { accounts: Account[] }) {
+  // Fixed for as long as the page is open, so the news doesn't vanish while it is being read.
+  const [since] = useState(() => sinceLastVisit(accounts[0]!.id));
+  const home = useHome(since);
+  const wall = useWall();
   const stats = useStats({});
   const games = useGames({});
   const [adding, setAdding] = useState(false);
-  const recent = games.data?.pages[0]?.games ?? [];
-  const latest = recent.find((game) => game.variant === "standard" && game.plyCount > 0);
+  const latest = games.data?.pages[0]?.games.find((game) => game.variant === "standard" && game.plyCount > 0);
   // The ones played most recently are the ones someone wants to see.
   const ratings = stats.data?.ratings.toSorted((a, b) => b.last.at - a.last.at).slice(0, 4) ?? [];
   const total = accounts.reduce((sum, account) => sum + account.gameCount, 0);
+  const newestAt = home.data?.newestAt;
+  useEffect(() => { if (newestAt !== undefined) rememberVisit(accounts[0]!.id, since, newestAt); }, [accounts, since, newestAt]);
 
   return (
-    <main className="page">
+    <main className="page home">
       <header className="page-head">
         <div>
           <h1>Welcome back, {accounts[0]!.username}</h1>
-          <p>{plural(total, "game")} and counting</p>
+          {since !== undefined && home.data?.recap?.kind === "last_day" && <p>Nothing new since your last visit.</p>}
         </div>
-        <Link className="btn primary" to="/stats">Explore your stats <Icon name="arrow" /></Link>
+        <Link className="btn" to="/stats">Explore your stats <Icon name="arrow" /></Link>
       </header>
       <LoginOutcome />
 
       {accounts.some(isBusy) && (
         <section className="panel stack" aria-label="Import">
-          <p>{total === 0 ? "Fetching your newest games first. Your first stats appear as soon as they arrive." : <>These stats use the {plural(total, "game")} fetched so far. Older games are still arriving, so the numbers will move.</>}</p>
+          <p>{total === 0 ? "Fetching your newest games first. Your first stats appear as soon as they arrive." : <>This page uses the {plural(total, "game")} fetched so far. Older games are still arriving, so the numbers will move.</>}</p>
           {accounts.map((account) => <ImportProgress key={account.id} account={account} />)}
         </section>
       )}
-      {stats.isPending ? <Bones heights={[128]} label="Working out your ratings" /> : ratings.length > 0 && (
+      {home.error && <p className="notice bad" role="alert">{home.error.message}</p>}
+
+      <div className="home-grid">
+        {home.data?.recap ? <Recap recap={home.data.recap} /> : home.isPending && <Bones heights={[330]} label="Finding what's new" />}
+        {latest ? <Suspense fallback={<span className="bone" style={{ minHeight: 330 }} />}><LatestGame game={latest} /></Suspense> : games.isPending && <Bones heights={[330]} />}
+      </div>
+
+      {wall.data ? wall.data.ids.length > 0 && <GameWall wall={wall.data} /> : wall.isPending && <Bones heights={[420]} label="Laying out your games" />}
+
+      {ratings.length > 0 && (
         <section aria-label="Your ratings">
+          <h2 className="section-title">Where you stand</h2>
           <div className="tiles">
             {ratings.map((rating) => (
               <Link key={ratingKey(rating)} className="panel rating-tile" to={`/stats?${filterQuery({ source: rating.source, timeClass: rating.timeClass })}`}>
@@ -91,22 +110,16 @@ function Dashboard({ accounts }: { accounts: Account[] }) {
         </section>
       )}
 
-      <div className="home-grid">
-        {latest ? <Suspense fallback={<span className="bone" style={{ minHeight: 260 }} />}><LatestGame game={latest} /></Suspense> : games.isPending && <Bones heights={[260]} />}
-        {stats.isPending ? <Bones heights={[260]} /> : stats.data?.findings[0] && (
-          <Link to="/stats" className="panel finding-link">
-            <span className="quiet">Worth knowing</span>
-            <FindingCard finding={stats.data.findings[0]} />
-            <span className="btn small">See what else stands out</span>
-          </Link>
-        )}
-      </div>
+      {home.data && home.data.wins.length > 0 && <Suspense fallback={<Bones heights={[240]} />}><BestWins wins={home.data.wins} /></Suspense>}
 
-      {recent.length > 0 && (
-        <section className="panel flush">
-          <div className="panel-head"><h2>Recent games</h2><Link className="link" to="/games">All games</Link></div>
-          <ul className="game-list">{recent.slice(0, 5).map((game) => <GameRow key={game.id} game={game} />)}</ul>
-        </section>
+      <PlayNext />
+
+      {stats.data?.findings[0] && (
+        <Link to="/stats" className="panel finding-link">
+          <span className="quiet">Worth knowing</span>
+          <FindingCard finding={stats.data.findings[0]} />
+          <span className="btn small">See what else stands out</span>
+        </Link>
       )}
 
       <section className="panel" id="accounts">
