@@ -1,4 +1,4 @@
-import { Chess } from "chess.js";
+import { Chess, type Move } from "chess.js";
 import { useState, type FormEvent } from "react";
 
 const names = { k: "king", q: "queen", r: "rook", b: "bishop", n: "knight", p: "pawn" } as const;
@@ -19,7 +19,7 @@ function readMove(fen: string, text: string) {
 }
 
 /** Another way to play: write the move. For the keyboard, screen readers, and anyone who thinks in notation. */
-export function TypeMove({ fen, onTry }: { fen: string; onTry(move: { from: string; to: string; san: string }): boolean }) {
+export function TypeMove({ fen, onTry }: { fen: string; onTry(move: Move): void }) {
   const [text, setText] = useState("");
   const [odd, setOdd] = useState(false);
   const submit = (event: FormEvent) => {

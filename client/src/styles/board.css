@@ -9,6 +9,20 @@
 
 /* The board is as big as it can be while its controls still fit on the screen. */
 .game-board { display: grid; grid-template-columns: minmax(18rem, min(40rem, 100dvh - 19rem)) minmax(16rem, 1fr); gap: var(--space-5); align-items: start; }
+/* With the engine on there is a bar beside the board. The column grows by its width, so the board stays the same size. */
+@media (min-width: 900.1px) { .game-board:has(.eval-bar) { grid-template-columns: minmax(18rem, calc(min(40rem, 100dvh - 19rem) + 2rem)) minmax(16rem, 1fr); } }
+.board-and-bar { display: flex; gap: 0.5rem; }
+.board-and-bar > :last-child { flex: 1; min-width: 0; }
+.eval-bar { position: relative; flex: none; width: 1.5rem; border-radius: var(--round-s); overflow: hidden; background: #262449; box-shadow: 0 0 0 1px var(--line-strong); transition: opacity var(--smooth); }
+.eval-bar[data-empty="true"] { background: var(--raised); box-shadow: none; }
+.eval-bar[data-old="true"] { opacity: 0.55; }
+.eval-bar::after { content: ""; position: absolute; inset: calc(50% - 1px) 0 auto; height: 2px; background: #d9608f; }
+.eval-bar[data-empty="true"]::after { opacity: 0.35; }
+.eval-white { position: absolute; inset: auto 0 0; background: #f3f1fb; transition: height 380ms cubic-bezier(0.3, 0, 0.1, 1); }
+.eval-bar[data-bottom="black"] .eval-white { inset: 0 0 auto; }
+.eval-score { position: absolute; z-index: 1; inset: auto 0 0.3rem; text-align: center; font-size: 0.625rem; font-weight: 680; line-height: 1; color: #f3f1fb; }
+.eval-score[data-end="top"] { inset: 0.3rem 0 auto; }
+.eval-score[data-ahead="white"] { color: #262449; }
 .board-column { display: grid; gap: var(--space-2); min-width: 0; }
 .player { display: flex; align-items: center; gap: var(--space-2); min-height: 2rem; }
 .clock { margin-left: auto; padding: 0.1rem var(--space-3); border-radius: var(--round-s); background: var(--raised); color: var(--ink-soft); font-size: 1.0625rem; font-weight: 640; transition: background var(--quick), color var(--quick); }
@@ -46,6 +60,7 @@
 
 @media (max-width: 900px) {
   .game-board { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+  .eval-bar { width: 1.25rem; }
   .board-column { width: 100%; max-width: 34rem; margin: 0 auto; }
   .board-buttons .btn { flex: 1; width: auto; min-height: 2.75rem; }
   .move-count { min-width: 4rem; }

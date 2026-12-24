@@ -347,6 +347,7 @@ Build it backwards: the pieces first, the AI last. That way everything visible w
   - [x] 5d. **Go back and forth.** Once a puzzle is over, step through how it might have gone, and back through the game that led to it. *Asked for by Mannan.*
   - [x] 5e. **Arrows.** Draw them with the right mouse button on puzzle and game boards, or right-click a square to mark it. *Asked for by Mannan.* Also fixed: a dragged piece was drawn a sidebar's width too far right.
   - [x] 5f. **A closer look at the wall.** A panel beside the wall shows how the game under the pointer ended, with its neighbours made bigger. It never covers a square, follows the pointer, and a press holds the game still. *Asked for by Mannan.*
+  - [x] 5g. **A steadier, clearer board.** Clicks are never lost, puzzles answer with a sound and a sign, marked squares stand out, and the engine has a bar beside the board. *Asked for by Mannan.*
   - Done when: a new visitor gets a puzzle without setting anything up; every puzzle has one clearly best move and opens the right game at the right move; closing the page halfway loses no finished work; the board stays smooth while the engine searches; nobody can see another person's puzzles.
   - Left out for now: puzzles longer than one move, puzzle ratings, bullet games.
 

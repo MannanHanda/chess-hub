@@ -60,9 +60,17 @@ export function soundOf(audio: BaseAudioContext, san: string, at: number) {
   if (san.includes("#")) tone(audio, at + 0.16, 392, 392, 0.06, 0.5);
 }
 
+export type Ending = "right" | "close" | "wrong";
+/** What follows the knock of a puzzle move: two notes up for right, one level note for close, two low ones down for wrong. */
+export function soundOfEnding(audio: BaseAudioContext, ending: Ending, at: number) {
+  if (ending === "right") { tone(audio, at + 0.09, 523, 523, 0.07, 0.22); tone(audio, at + 0.2, 784, 784, 0.08, 0.5); }
+  if (ending === "close") tone(audio, at + 0.09, 440, 440, 0.06, 0.3);
+  if (ending === "wrong") { tone(audio, at + 0.09, 208, 196, 0.13, 0.16); tone(audio, at + 0.22, 165, 147, 0.15, 0.3); }
+}
+
 let audio: AudioContext | null = null;
 let lastAt = -1;
-export function playMove(san: string) {
+export function playMove(san: string, ending?: Ending) {
   if (!on) return;
   try {
     audio ??= new AudioContext();
@@ -70,5 +78,6 @@ export function playMove(san: string) {
     if (audio.currentTime - lastAt < 0.04 && lastAt >= 0) return; // a held arrow key shouldn't become a drill
     lastAt = audio.currentTime;
     soundOf(audio, san, audio.currentTime + 0.005);
+    if (ending) soundOfEnding(audio, ending, audio.currentTime + 0.005);
   } catch { /* no sound on this device: the board works without it */ }
 }

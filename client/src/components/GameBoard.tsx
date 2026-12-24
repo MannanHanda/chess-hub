@@ -1,11 +1,14 @@
 import type { Colour, GameDetail } from "@chess-hub/shared";
 import { replay } from "@chess-hub/shared/replay";
-import { useEffect, useMemo, useRef, useState } from "react";
-import { playMove, setSounds, useSounds } from "../sound.ts";
+import { memo, useEffect, useMemo, useRef, useState } from "react";
+import { playMove } from "../sound.ts";
+import { useEngine, useEngineSwitch } from "../useEngine.ts";
 import { ArrowTip } from "./ArrowTip.tsx";
 import { BoardView } from "./BoardView.tsx";
 import { EnginePanel } from "./EnginePanel.tsx";
+import { EvalBar } from "./EvalBar.tsx";
 import { Icon, type IconName } from "./Icon.tsx";
+import { SoundSwitch } from "./SoundSwitch.tsx";
 import { TimeStrip } from "./TimeStrip.tsx";
 
 type BoardGame = Pick<GameDetail, "moves" | "initialFen" | "myColour" | "myName" | "myRating" | "oppName" | "oppRating" | "baseSeconds">;
@@ -19,13 +22,14 @@ interface Props {
   orientation?: Colour;
 }
 
+const START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
+
 /** A game you can play through, with its clocks, moves and engine. */
 export function GameBoard({ game, position, onPosition, orientation = game.myColour }: Props) {
   const played = useMemo(() => replay(game.moves.map((move) => move.san), game.initialFen), [game]);
   const last = Math.max(0, played.fens.length - 1);
   const at = Math.min(Math.max(0, position), last);
   const [flipped, setFlipped] = useState(false);
-  const sounds = useSounds();
   const other: Colour = orientation === "white" ? "black" : "white";
   const bottom = flipped ? other : orientation;
   const top = flipped ? orientation : other;
@@ -58,13 +62,18 @@ export function GameBoard({ game, position, onPosition, orientation = game.myCol
 
   const fen = played.fens[at];
   const move = played.squares[at - 1];
+  const [checking, setChecking] = useEngineSwitch();
+  const engine = useEngine(fen ?? START, checking && fen !== undefined);
   if (!fen) return <p className="notice">This game starts from a position we can't show.</p>;
 
   return (
     <div className="game-board">
       <div className="board-column">
         <Player game={game} colour={top} at={at} />
-        <BoardView fen={fen} orientation={bottom} lastMove={move} labels drawing />
+        <div className="board-and-bar">
+          {checking && !engine.failed && <EvalBar balance={engine.balance} orientation={bottom} />}
+          <BoardView fen={fen} orientation={bottom} lastMove={move} labels drawing />
+        </div>
         <Player game={game} colour={bottom} at={at} />
         <div className="board-buttons">
           <Control name="start" label="Start of the game" onClick={() => onPosition(0)} disabled={at === 0} />
@@ -80,11 +89,11 @@ export function GameBoard({ game, position, onPosition, orientation = game.myCol
       <div className="moves-column panel">
         <div className="moves-head">
           <h2>Moves</h2>
-          <label className="switch"><input type="checkbox" checked={sounds} onChange={(event) => setSounds(event.target.checked)} /> Sounds</label>
+          <SoundSwitch />
         </div>
         <MoveList game={game} count={last} at={at} onPosition={onPosition} />
         {played.cutShort && <p className="notice">This board only knows standard chess, so it stops where the variant's rules differ.</p>}
-        <EnginePanel fen={fen} />
+        <EnginePanel on={checking} onChange={setChecking} engine={engine} />
       </div>
     </div>
   );
@@ -119,7 +128,8 @@ function Player({ game, colour, at }: { game: BoardGame; colour: Colour; at: num
   );
 }
 
-function MoveList({ game, count, at, onPosition }: { game: BoardGame; count: number; at: number; onPosition(position: number): void }) {
+// The engine speaks up many times for each position, and none of that changes the list.
+const MoveList = memo(function MoveList({ game, count, at, onPosition }: { game: BoardGame; count: number; at: number; onPosition(position: number): void }) {
   const list = useRef<HTMLOListElement>(null);
   useEffect(() => {
     // Scroll the list itself. scrollIntoView would move the whole page on a phone.
@@ -144,4 +154,4 @@ function MoveList({ game, count, at, onPosition }: { game: BoardGame; count: num
       {[...rows].map(([number, cells]) => <li key={number}><span className="quiet">{number}</span>{cells}</li>)}
     </ol>
   );
-}
+});

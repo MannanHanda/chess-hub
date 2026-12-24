@@ -82,7 +82,7 @@ There is one process and it does one thing at a time. While it adds up one huge 
 
 ## The board
 
-`BoardView` draws a position, and every board in the app goes through it. `GameBoard` adds the clocks, moves, time strip and engine around it. It is given a game and a position, and asks its parent to change the position. `shared/src/replay.ts` works out every position once, when the game opens, so stepping is just picking from a list. It is a separate import (`@chess-hub/shared/replay`) so pages without a board don't download the chess rules.
+`BoardView` draws a position, and every board in the app goes through it, except the light picture beside the wall. `GameBoard` adds the clocks, moves, time strip and engine around it. It is given a game and a position, and asks its parent to change the position. `shared/src/replay.ts` works out every position once, when the game opens, so stepping is just picking from a list. It is a separate import (`@chess-hub/shared/replay`) so pages without a board don't download the chess rules.
 
 The engine runs in a **Web Worker**, a second thread. The page's own thread is the one that draws and answers clicks. Stockfish would keep it busy for seconds at a time, and the page would freeze.
 
@@ -96,7 +96,7 @@ All charts are in `components/Charts.tsx`. The rating chart accepts exactly one 
 
 Search opens over any page with Ctrl+K. `client/src/components/Search.tsx` draws it, and `GET /api/games/search?q=` answers from `search` in `server/src/games/repository.ts`. A result is only a link with a filter in it, such as `/games?opponent=`, so the pages it opens needed no changes. `client/src/celebrate.ts` decides when a new best rating is news.
 
-Puzzles are found in the browser. `client/src/puzzleFinder.ts` asks our server which games to check, and goes through them with Stockfish while the page is open. It sends back only the move number and the engine's line. `server/src/puzzles/repository.ts` rebuilds each puzzle from our own copy of the game, saves it, and decides when it is due. The rules for a fair puzzle are in `shared/src/puzzles.ts`. They are handed the engine as a function, so the tests can pretend to be it. `client/src/engine.ts` is the one place that talks to Stockfish, for puzzles and for "Check with engine".
+Puzzles are found in the browser. `client/src/puzzleFinder.ts` asks our server which games to check, and goes through them with Stockfish while the page is open. It sends back only the move number and the engine's line. `server/src/puzzles/repository.ts` rebuilds each puzzle from our own copy of the game, saves it, and decides when it is due. The rules for a fair puzzle are in `shared/src/puzzles.ts`. They are handed the engine as a function, so the tests can pretend to be it. `client/src/engine.ts` is the one place that talks to Stockfish, for puzzles, for "Check with engine", and for the bar beside a board (`EvalBar`). The server never runs an engine.
 
 Moving between pages has three helpers. `GameLink.tsx` is how every page links to a game, `gameDoor.ts` makes the board grow out of it, and `scrollMemory.ts` puts you back where you were. A new link to a game should use `GameLink`, with a `door` name that is unique to that spot on the page.
 

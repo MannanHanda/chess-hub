@@ -1,10 +1,20 @@
-:root {
-  --puzzle-mark: #ffd98a99;
-  --puzzle-dot: #15152c73;
-}
-.puzzle { display: grid; grid-template-columns: minmax(18rem, min(40rem, 100dvh - 13rem)) minmax(16rem, 24rem); gap: var(--space-5); align-items: start; }
+.puzzle { display: grid; grid-template-columns: minmax(18rem, min(42rem, 100dvh - 11rem)) minmax(16rem, 24rem); gap: var(--space-5); align-items: start; }
 .puzzle-board[data-playable="true"] { cursor: pointer; touch-action: none; }
-.puzzle-board { user-select: none; }
+.puzzle-board { position: relative; user-select: none; }
+/* The square lights up behind the piece, right swells and wrong shakes. The sign means it never rests on colour alone. */
+.verdict { position: absolute; z-index: 6; width: 12.5%; height: 12.5%; display: grid; place-items: end; pointer-events: none; }
+.verdict::before { content: ""; position: absolute; inset: 0; border: 0.3rem solid var(--verdict); border-radius: var(--round-s); animation: verdict-ring 620ms cubic-bezier(0.2, 0.7, 0.3, 1) both; }
+.verdict i { display: grid; place-items: center; width: 40%; aspect-ratio: 1; margin: 5%; border-radius: 50%; background: #15152c; color: #fff; animation: verdict-sign 260ms cubic-bezier(0.3, 1.6, 0.5, 1) both; }
+.verdict .icon { width: 68%; height: 68%; stroke-width: 2.8; }
+.verdict[data-kind="right"] { --verdict: var(--verdict-right); }
+.verdict[data-kind="close"] { --verdict: var(--verdict-close); }
+.verdict[data-kind="wrong"] { --verdict: var(--verdict-wrong); }
+.verdict[data-kind="right"] i { animation: verdict-sign 260ms cubic-bezier(0.3, 1.6, 0.5, 1) both, verdict-leave 300ms 1050ms ease-in forwards; }
+.puzzle-board[data-verdict="wrong"] { animation: verdict-shake 340ms ease-out; }
+@keyframes verdict-ring { to { scale: 1.9; opacity: 0; } }
+@keyframes verdict-sign { from { scale: 0.3; opacity: 0; } }
+@keyframes verdict-leave { to { scale: 0.6; opacity: 0; } }
+@keyframes verdict-shake { 20% { translate: -0.45rem; } 45% { translate: 0.35rem; } 70% { translate: -0.2rem; } 100% { translate: 0; } }
 .puzzle-place { order: -1; min-width: 0; }
 .puzzle-side { display: grid; gap: var(--space-4); }
 .type-move { display: grid; gap: var(--space-2); font-size: var(--text-s); }

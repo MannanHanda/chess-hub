@@ -1,14 +1,11 @@
-import { useState } from "react";
 import { Link } from "react-router";
-import { useEngine } from "../useEngine.ts";
+import type { EngineState } from "../useEngine.ts";
 
-export function EnginePanel({ fen }: { fen: string }) {
-  const [on, setOn] = useState(false);
-  const { info, failed, over } = useEngine(fen, on);
+export function EnginePanel({ on, onChange, engine: { info, failed, over } }: { on: boolean; onChange(on: boolean): void; engine: EngineState }) {
   return (
     <section className="engine" aria-label="Engine">
       <label className="switch engine-switch">
-        <input type="checkbox" checked={on} onChange={(event) => setOn(event.target.checked)} /> Check with engine
+        <input type="checkbox" checked={on} onChange={(event) => onChange(event.target.checked)} /> Check with engine
       </label>
       {on && failed && <p className="notice bad">The engine couldn't start in this browser.</p>}
       {on && !failed && (

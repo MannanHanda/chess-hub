@@ -36,12 +36,22 @@
 
   --board-light: light-dark(#dedaf2, #cbc7e8);
   --board-dark: light-dark(#7a74c4, #6a66b4);
-  --board-mark: #ff8fb39e;
-  /* Drawn arrows and marked squares: quiet shades of the board's own lilac and pink. */
+  /* Every mark on a board has two shades, one for light squares and one for dark. */
+  --on-board: #15152cd9;
+  --moved-on-light: #f2c25f;
+  --moved-on-dark: #d8a54e;
+  /* Drawn arrows and marked squares: the board's own lilac and pink. */
   --arrow: #443c8c;
   --arrow-second: #c9799f;
-  --tile: inset 0 0 1.1rem 0.2rem var(--arrow);
-  --tile-second: inset 0 0 1.1rem 0.2rem var(--arrow-second);
+  --verdict-right: #4fb98f;
+  --verdict-close: #9d98f0;
+  --verdict-wrong: #e0628f;
+  --drawn-on-light: #3a3191;
+  --drawn-on-dark: #241c66;
+  --drawn-wash: #3a319147;
+  --drawn-second-on-light: #b8407c;
+  --drawn-second-on-dark: #ffc4dc;
+  --drawn-second-wash: #e0689c5c;
 
   --font: "Schibsted Grotesk Variable", system-ui, sans-serif;
   --text-xs: 0.75rem;

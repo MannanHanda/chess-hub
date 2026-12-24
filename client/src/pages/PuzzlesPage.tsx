@@ -1,17 +1,21 @@
 import { DAY_MS, reviewSteps } from "@chess-hub/shared/puzzles";
 import { useQuery } from "@tanstack/react-query";
+import type { Move } from "chess.js";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router";
 import { gameQuery } from "../api.ts";
 import { ArrowTip } from "../components/ArrowTip.tsx";
 import { Bones, Empty } from "../components/Bits.tsx";
+import { EvalBar } from "../components/EvalBar.tsx";
 import { GameLink } from "../components/GameLink.tsx";
 import { Icon } from "../components/Icon.tsx";
-import { PuzzleBoard } from "../components/PuzzleBoard.tsx";
+import { PuzzleBoard, type Verdict } from "../components/PuzzleBoard.tsx";
+import { SoundSwitch } from "../components/SoundSwitch.tsx";
 import { TypeMove } from "../components/TypeMove.tsx";
 import { formatDate, plural, timeClassNames } from "../format.ts";
 import { finishTry, nextPuzzle, updateTry, useFinder, type Try } from "../puzzleFinder.ts";
 import { playMove } from "../sound.ts";
+import { useEngine } from "../useEngine.ts";
 
 export default function PuzzlesPage() {
   const { tries, at, checked, status } = useFinder();
@@ -85,20 +89,27 @@ function Challenge({ current }: { current: Try }) {
   const side = puzzle.colour === "white" ? "White" : "Black";
 
   const review = useReview(current);
+  // Only once it is over. A bar beside an unsolved puzzle would give away that there is something to find, and where it went.
+  const { balance, failed } = useEngine(done ? review.step.fen : puzzle.fen, done !== null);
 
-  const finish = (how: "found" | "shown") => {
-    void finishTry(current, how);
-    playMove(puzzle.answer.san);
-  };
-  const attempt = (tried: { from: string; to: string; san: string }) => {
+  const [verdict, setVerdict] = useState<Verdict | null>(null);
+  useEffect(() => {
+    if (!verdict) return;
+    const timer = setTimeout(() => setVerdict(null), verdict.kind === "right" ? 1400 : 750);
+    return () => clearTimeout(timer);
+  }, [verdict]);
+
+  const attempt = (tried: Move) => {
     const is = (move: { from: string; to: string } | null) => move?.from === tried.from && move.to === tried.to;
     // Which piece a pawn becomes isn't asked: getting it to the right square is the idea.
-    if (is(puzzle.answer)) { finish("found"); return true; }
     const good = is(puzzle.alsoGood);
+    const kind = is(puzzle.answer) ? "right" : good ? "close" : "wrong";
+    setVerdict({ kind, move: tried });
+    playMove(tried.san, kind);
+    if (kind === "right") { void finishTry(current, "found"); return; }
     // A good move that isn't the best is no slip.
     updateTry(id, { seen: true, wrong: wrong + (good ? 0 : 1) });
     setMessage(good ? `${tried.san} is good too, but there's something even better.` : tried.san === puzzle.played ? `${tried.san} is what you played in the game. There's something better.` : `Not ${tried.san}. Have another look.`);
-    return false;
   };
 
   return (
@@ -127,7 +138,7 @@ function Challenge({ current }: { current: Try }) {
               </>
             : <>
                 <button type="button" className="btn" disabled={hinted} onClick={() => updateTry(id, { seen: true, hinted: true })}>Hint</button>
-                <button type="button" className="btn" onClick={() => finish("shown")}>Show the move</button>
+                <button type="button" className="btn" onClick={() => { setVerdict(null); void finishTry(current, "shown"); playMove(puzzle.answer.san); }}>Show the move</button>
               </>}
         </div>
         {done && (
@@ -148,8 +159,15 @@ function Challenge({ current }: { current: Try }) {
         >
           <Icon name="games" /> Open the game at this move
         </GameLink>
+        <SoundSwitch />
       </section>
-      <div ref={board} className="puzzle-place"><PuzzleBoard puzzle={puzzle} fresh={fresh} hinted={hinted} review={done ? review.step : null} onTry={attempt} /><ArrowTip /></div>
+      <div ref={board} className="puzzle-place">
+        <div className="board-and-bar">
+          <EvalBar balance={done && !failed ? balance : null} orientation={puzzle.colour} />
+          <PuzzleBoard puzzle={puzzle} fresh={fresh} hinted={hinted} review={done ? review.step : null} verdict={verdict} onTry={attempt} onAgain={() => setVerdict(null)} />
+        </div>
+        <ArrowTip />
+      </div>
     </div>
   );
 }

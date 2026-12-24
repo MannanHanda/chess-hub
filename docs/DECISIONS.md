@@ -194,7 +194,7 @@ The browser takes a picture before and after a page change, and slides between a
 The browser tries to, but it does so before our lists have loaded, when the page is still too short. `client/src/scrollMemory.ts` keeps the place for each step in the history and keeps correcting for up to two seconds as the page grows, stopping the moment you scroll. Lists stay in memory for 30 minutes, so a long game doesn't lose your place in a long list. "Back" on a game now really goes back, where it used to add another step.
 
 **64. Move sounds are worked out in the browser, and off until turned on.** (Asked for on 24 December 2026)
-Each is a low tone and a very short burst of noise, made by `client/src/sound.ts`. There are no sound files, so there is nothing to download, no licence to check, and nothing copied from another chess site.
+Each is a low tone and a very short burst of noise, made by `client/src/sound.ts`. There are no sound files, so there is nothing to download, no licence to check, and nothing copied from another chess site. The switch is beside the move list and beside each puzzle. In a puzzle two notes go up for right, two low ones go down for wrong, and one level note means good but not best.
 
 **65. Numbers count once.** (Asked for on 24 December 2026)
 A number moves the first time it is seen and when it changes, never again on coming back, because a page that performs each time is tiring. Ratings start from the old rating, not from zero, so the movement means something. Screen readers are given only the final number.
@@ -245,3 +245,12 @@ It was two thirds of the file and only the data download reads it, yet every cou
 
 **80. Each game's row keeps what the stats and the wall need from its moves.** (24 December 2026)
 Its own move times, the clock after move 20 and the final position. They repeat what `game_moves` already says, which is normally a bad idea because copies can disagree. A finished game never changes, so these can't. In return the stats read one row a game instead of 65.
+
+**81. We listen for presses on the board ourselves.** (Asked for on 24 December 2026)
+The library took a click for a drag if the mouse moved 2 pixels during it, and then lost the click: in a test, every slightly shaky click was ignored. `BoardView.tsx` now notes the press and the letting go itself, and a drag starts only after 6 pixels. A press chooses the piece at once, so its moves also show while dragging. Pressing the same piece again keeps it chosen, because turning it off made quick clicks flicker. Afterwards all 58 test clicks showed the right moves.
+
+**82. Every mark on a board has two shades.** (Asked for on 24 December 2026)
+One see-through colour was laid over light and dark squares alike, so it was always faint on one of them. `client/src/squares.ts` picks the shade for the square. The last move is amber, which is far from lilac. That leaves pink and green free to mean wrong and right. A puzzle also shows a cross or a tick, because colour alone fails anyone who can't tell the two apart.
+
+**83. The bar beside the board shows winning chances, not pawns.** (Asked for on 24 December 2026)
+A pawn matters a lot in a level game and hardly at all in a won one, so each side fills its share of the winning chances, on the same curve the puzzles use. The number is still in pawns. In a puzzle the bar stays empty until it is over, because it would give the answer away. The engine switch is remembered, so it is asked for once.
