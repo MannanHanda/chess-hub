@@ -13,7 +13,7 @@ migrate(db);
 const videos = createVideoService({ db, apiKey: config.youtubeKey });
 videos.forgetOld();
 const { app, runner } = createApp({
-  db, ...createSites(config), appOrigin: config.appOrigin, videos, chatSettings: config.chat,
+  db, ...createSites(config), appOrigin: config.appOrigin, canEditPlaces: config.canEditPlaces, videos, chatSettings: config.chat,
   claude: config.chat.apiKey ? new Anthropic({ apiKey: config.chat.apiKey, timeout: 60_000 }) : null,
 });
 

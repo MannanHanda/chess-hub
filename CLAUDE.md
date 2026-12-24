@@ -63,4 +63,5 @@ Create these in Phase 0 and keep this list correct:
 - `npm test`: run all tests
 - `npm run check`: type-check, lint and test. Must pass before any step is ticked
 - `npm run db:migrate`: apply database migrations
+- `npm run places:drafts`: add the starter places to the map as drafts. Safe to run twice
 - `npm run chat:test`: ask the AI the 30 test questions and mark them (costs money). `-- --no-ai` checks the questions for free

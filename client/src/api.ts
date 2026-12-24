@@ -1,6 +1,6 @@
 import {
-  accountListSchema, chatEventSchema, chatInfoSchema, dashboardListSchema, dashboardSchema, gameDetailSchema, gamePageSchema,
-  type ChatEvent, type ChatRequest, type GameFilter, type LinkAccount, type NewDashboard, type StatsReport,
+  accountListSchema, chatEventSchema, chatInfoSchema, dashboardListSchema, dashboardSchema, gameDetailSchema, gamePageSchema, placeListSchema, reportListSchema,
+  type ChatEvent, type ChatRequest, type GameFilter, type LinkAccount, type NewDashboard, type NewReport, type PlaceInput, type StatsReport,
 } from "@chess-hub/shared";
 import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
@@ -127,3 +127,15 @@ function useDashboardChange<Input, Output>(change: (input: Input) => Promise<Out
 }
 export const useSaveDashboard = () => useDashboardChange(async (dashboard: NewDashboard) => (await send("/dashboards", "POST", dashboard)) as { id: number });
 export const useDeleteDashboard = () => useDashboardChange((id: number) => send(`/dashboards/${id}`, "DELETE"));
+
+export const usePlaces = () => useQuery({ queryKey: ["places"], queryFn: () => read("/places", placeListSchema) });
+export const useReports = () => useQuery({ queryKey: ["places", "reports"], queryFn: () => read("/places/reports", reportListSchema) });
+export const useSendReport = () => useMutation({ mutationFn: (report: NewReport) => send("/places/reports", "POST", report) });
+function usePlaceChange<Input, Output>(change: (input: Input) => Promise<Output>) {
+  const queries = useQueryClient();
+  // Waiting for the fresh list means the page we go to next already has the change.
+  return useMutation({ mutationFn: change, onSuccess: () => queries.invalidateQueries({ queryKey: ["places"] }) });
+}
+export const useSavePlace = () => usePlaceChange(async ({ id, input }: { id: number | undefined; input: PlaceInput }) =>
+  (await (id === undefined ? send("/places", "POST", input) : send(`/places/${id}`, "PUT", input))) as { id: number });
+export const useFinishReport = () => usePlaceChange((id: number) => send(`/places/reports/${id}/done`, "PUT"));

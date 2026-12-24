@@ -100,3 +100,21 @@ Counting afterwards would let several sent at once slip past the daily limit. If
 
 **33. The hour chart is a piece of its own.** (Phase 5)
 Reference C didn't list one, but "What time of day do I play best?" had nothing good to draw. `GameFilter` gained `hour`, `result` and `ending` so that clicking a bar can list exactly those games.
+
+**34. A place stays a draft until a person has confirmed it.** (Phase 6)
+Web pages go out of date: while researching, three sources gave three different venues for one club. The database itself refuses a live place with no `last_checked` date. Drafts are left out by the server, not hidden by the browser, so a visitor is never sent one.
+
+**35. Closed days are ranges, not an on/off switch.** (Phase 6)
+A club shut for Christmas goes in with the last day it's closed, and comes back by itself the day after. A switch would rely on someone remembering to flip it.
+
+**36. "Tonight" is worked out by one tested function, on Glasgow's clock.** (Phase 6)
+The page and the chat tool both use `shared/src/places.ts`, so they can't disagree. Times are kept as "19:15", not as moments, because a weekly night stays at 7:15pm when the clocks change.
+
+**37. "Not known" is a real answer.** (Phase 6)
+Beginner friendly, boards and style can be yes, no or empty. An empty one never matches a filter. Guessing "yes" would send a beginner somewhere they aren't expected.
+
+**38. Editing places only works on your own computer, for now.** (Phase 6)
+There is no sign-in until Phase 7. The server only creates the editing addresses when `APP_ORIGIN` is this computer, so putting the app online switches editing off by itself.
+
+**39. Suggestions ask for no name or email.** (Phase 6)
+We don't need them, and what we don't keep can't leak. The cost is that we can't ask a follow-up question.

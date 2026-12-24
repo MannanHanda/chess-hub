@@ -4,6 +4,7 @@ import { readConfig } from "../config.ts";
 import { openDatabase } from "../db/connect.ts";
 import { createGameRepository } from "../games/repository.ts";
 import { currentUser } from "../http/user.ts";
+import { createPlaceRepository } from "../places/repository.ts";
 import { createStatsRepository } from "../stats/repository.ts";
 import { createStatsService } from "../stats/service.ts";
 import { createVideoService } from "../videos/service.ts";
@@ -22,7 +23,7 @@ const user = currentUser(db);
 const now = Date.now;
 const games = createGameRepository(db);
 const stats = createStatsService(createStatsRepository(db));
-const context: ToolContext = { stats, games, now, videos: createVideoService({ db, apiKey: config.youtubeKey }) };
+const context: ToolContext = { stats, games, now, places: createPlaceRepository(db, Date.now), videos: createVideoService({ db, apiKey: config.youtubeKey }) };
 const truth: Truth = {
   report: (filter) => stats.report(user, filter),
   count: (filter) => games.page(user, filter, undefined, 1).total,

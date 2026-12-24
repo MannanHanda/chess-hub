@@ -8,3 +8,4 @@ export * from "./pieces.ts";
 export * from "./openings-match.ts";
 export * from "./suggestions.ts";
 export * from "./periods.ts";
+export * from "./places.ts";

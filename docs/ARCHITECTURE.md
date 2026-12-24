@@ -135,7 +135,19 @@ pieces    <-----   one JSON object per line
 
 `npm run chat:test` asks 30 questions about your own games and marks them. Add `-- --no-ai` to check the right answers for free.
 
+## The map of places
+
+- **Rules:** `shared/src/places.ts` decides what is on tonight, when a closed place opens again, and what is out of date. It is pure and takes the time as an input, so tests can pick any day.
+- **Storage:** `server/src/places/repository.ts`. A place has weekly nights (`place_sessions`) and closed days (`place_closures`).
+- **Life of a place:** draft, then confirmed and live, then perhaps closed for good. `npm run places:drafts` adds the starters in `server/src/places/starters.ts` as drafts, and is safe to run twice.
+- **Chat:** `find_places` only ever sees live places.
+- **Map:** plain Leaflet in `client/src/components/places/PlaceMap.tsx`, loaded only on pages with a map. The map pictures come from OpenStreetMap, so OpenStreetMap sees a visitor's internet address, as with any embedded map.
+
 ## Known limits
+
+- A group that meets every second week has no night listed, because we can't yet say which weeks.
+- OpenStreetMap's free map pictures are for light use. A busy public site needs a paid or self-hosted source.
+- Nothing stops one person filling the suggestions tray, which holds 100. Limits per visitor come with Phase 7.
 
 - The number check can't tell that a true number was used about the wrong thing. The chart beside it can.
 - An opening outside a player's 200 most played exact lines can't be asked about by its exact name.

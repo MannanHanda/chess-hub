@@ -37,3 +37,8 @@ export function localClock(timeZone: string) {
 export function localDay(at: number, timeZone: string): string {
   return new Date(at + zoneOffset(at, timeZone)).toISOString().slice(0, 10);
 }
+
+/** Minutes since midnight on the clock in a time zone. 7:15pm is 1155. */
+export function localMinute(at: number, timeZone: string): number {
+  return Math.floor((at + zoneOffset(at, timeZone)) / 60_000) % 1440;
+}

@@ -18,8 +18,11 @@ export type Config = ReturnType<typeof readConfig>;
 /** Reads the settings once, at start-up, so a mistake shows immediately. */
 export function readConfig(env: NodeJS.ProcessEnv = process.env) {
   const values = envSchema.parse(env);
+  // Once the app has a real web address, editing switches itself off until there is sign-in.
+  const onThisComputer = ["localhost", "127.0.0.1"].includes(new URL(values.APP_ORIGIN).hostname);
   return {
     port: values.PORT, contactEmail: values.CONTACT_EMAIL, appOrigin: values.APP_ORIGIN, youtubeKey: values.YOUTUBE_API_KEY,
+    canEditPlaces: onThisComputer,
     chat: { apiKey: values.ANTHROPIC_API_KEY, model: values.CHAT_MODEL, dailyLimit: values.CHAT_QUESTIONS_PER_DAY },
   };
 }

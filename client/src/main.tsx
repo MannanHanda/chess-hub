@@ -11,6 +11,7 @@ import "./styles/games.css";
 import "./styles/board.css";
 import "./styles/stats.css";
 import "./styles/ask.css";
+import "./styles/places.css";
 import { App } from "./App.tsx";
 import { ApiError } from "./api.ts";
 

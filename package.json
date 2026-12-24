@@ -18,7 +18,8 @@
     "lint": "oxlint --deny-warnings",
     "check": "npm run typecheck && npm run lint && npm test",
     "db:migrate": "npm run db:migrate -w server",
-    "chat:test": "npm run chat:test -w server --"
+    "chat:test": "npm run chat:test -w server --",
+    "places:drafts": "npm run places:drafts -w server"
   },
   "devDependencies": {
     "concurrently": "^10.1.0",

@@ -223,7 +223,7 @@ Written 23 December 2026. Facts about outside services were checked that day aga
 
 **Goal:** the main draw. Ask in plain English and get something to look at and click. Uses Reference C.
 
-**Status, 23 December 2026:** built, waiting for keys. Everything was checked with tests and a pretend Claude in the browser, but no real question has been asked yet. Still to do: add `ANTHROPIC_API_KEY` and run `npm run chat:test` (5.4, 5.5), add `YOUTUBE_API_KEY` and try one search (5.8), and set the spending cap (5.10).
+**Status, 24 December 2026:** built, and on hold until there is budget for an AI key. Mannan chose to move on to Phase 6 and come back to this. Everything was checked with tests and a pretend Claude in the browser, but no real question has been asked yet. Still to do: add `ANTHROPIC_API_KEY` and run `npm run chat:test` (5.4, 5.5), add `YOUTUBE_API_KEY` and try one search (5.8), and set the spending cap (5.10).
 
 Two changes from the first plan. The sentence appears only after its numbers are checked, so it arrives whole and not word by word. An `hour_chart` piece was added for time-of-day questions.
 
@@ -268,16 +268,18 @@ Build it backwards: the pieces first, the AI last. That way everything visible w
 
 **Goal:** the part nobody can copy quickly, because someone has to go and look.
 
-- [ ] 6.1 Add the `places` and `place_sessions` tables. Every place has a `last_checked` date and a `source`.
-- [ ] 6.2 Show the map with plain Leaflet and OpenStreetMap tiles, plus a list view beside it.
-- [ ] 6.3 Place page: what it is, which nights, cost, who it suits, whether beginners are welcome, website, last checked.
-- [ ] 6.4 Filters: tonight, this week, beginner friendly, casual or competitive, has boards.
-- [ ] 6.5 Build a simple private admin page for adding and editing places.
-- [ ] 6.6 Add "Suggest a place" and "This is wrong". Suggestions wait for approval.
+**Status, 24 December 2026:** built, with 13 drafts to confirm. Still to do: 6.8, and one real "where can I play tonight?" in the chat once there is an AI key (6.7). The tool behind it is tested on three different days.
+
+- [x] 6.1 Add the `places` and `place_sessions` tables. Every place has a `last_checked` date and a `source`.
+- [x] 6.2 Show the map with plain Leaflet and OpenStreetMap tiles, plus a list view beside it.
+- [x] 6.3 Place page: what it is, which nights, cost, who it suits, whether beginners are welcome, website, last checked.
+- [x] 6.4 Filters: tonight, this week, beginner friendly, casual or competitive, has boards.
+- [x] 6.5 Build a simple private admin page for adding and editing places.
+- [x] 6.6 Add "Suggest a place" and "This is wrong". Suggestions wait for approval.
 - [ ] 6.7 Connect it to the chat with a `find_places` tool and a map piece, so "where can I play tonight?" works.
 - [ ] 6.8 **Mannan's job, not Claude Code's:** contact or visit at least 10 places and fill in the details.
 
-**Places to start with.** These came from a web search and have not been confirmed. Check each before publishing.
+**Places to start with.** This first list is out of date. The current one, with sources and what to ask each place, is `server/src/places/starters.ts`. Mannan also asked for places that are closed now but opening soon, so each place can have closed days.
 
 | Place | What the search said | To confirm |
 | --- | --- | --- |
@@ -424,7 +426,9 @@ Every private table has a `user_id` from the start, even when there is only one 
 | `sync_jobs` | id, account_id, source, full, status, done, total, unit, added, error, created_at, updated_at |
 | `games` | id, user_id, account_id, source, source_game_id, url, started_at, played_at (when it ended), variant, initial_fen, time_class, base_seconds, increment_seconds, rated, my_colour, my_rating, opp_name, opp_rating, result, ending, opening_name, eco, ply_count, pgn |
 | `game_moves` | game_id, ply, san, clock_ms, spent_ms |
-| `places` | id, name, kind, lat, lng, address, website, notes, status, source, last_checked |
+| `places` | id, name, kind, lat, lng, address, website, suits, notes, beginners, boards, style, status (draft, live or closed), source, last_checked |
+| `place_closures` | id, place_id, from_day, to_day, reason |
+| `place_reports` | id, place_id (empty for a new place), message, status, created_at |
 | `place_sessions` | id, place_id, weekday, start_time, end_time, cost, level, term_time_only |
 | `video_searches` | query, results, fetched_at (picked videos are a file: `server/src/videos/picked.ts`) |
 | `dashboards` | id, user_id, title, pieces_json (how to make each piece, not its numbers), created_at |

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { colourSchema, endingSchema, gameDetailSchema, gameFilterSchema, gameSummarySchema, sourceSchema, timeClassSchema } from "./games.ts";
+import { placeSchema } from "./places.ts";
 import { clockBands, moveBlocks } from "./stats/time.ts";
 
 /**
@@ -26,7 +27,7 @@ export const videoSchema = z.object({
 export type Video = z.infer<typeof videoSchema>;
 
 export const pieceTypes = [
-  "stat_tiles", "results_bar", "rating_chart", "opening_table", "time_profile", "hour_chart", "game_list", "board", "videos",
+  "stat_tiles", "results_bar", "rating_chart", "opening_table", "time_profile", "hour_chart", "game_list", "board", "videos", "map",
 ] as const;
 export const pieceTypeSchema = z.enum(pieceTypes);
 export type PieceType = z.infer<typeof pieceTypeSchema>;
@@ -60,6 +61,7 @@ const shapes = {
   game_list: z.object({ games: z.array(gameSummarySchema), total: count, filter: gameFilterSchema }),
   board: z.object({ game: gameDetailSchema, position: count }),
   videos: z.object({ videos: z.array(videoSchema) }),
+  map: z.object({ places: z.array(placeSchema) }),
 };
 export type PieceData = { [Type in PieceType]: z.infer<(typeof shapes)[Type]> };
 
@@ -67,7 +69,7 @@ const piece = <Type extends PieceType>(type: Type) =>
   z.object({ type: z.literal(type), title: z.string(), recipe: recipeSchema, data: shapes[type] });
 export const pieceSchema = z.discriminatedUnion("type", [
   piece("stat_tiles"), piece("results_bar"), piece("rating_chart"), piece("opening_table"), piece("time_profile"),
-  piece("hour_chart"), piece("game_list"), piece("board"), piece("videos"),
+  piece("hour_chart"), piece("game_list"), piece("board"), piece("videos"), piece("map"),
 ]);
 export type Piece = z.infer<typeof pieceSchema>;
 

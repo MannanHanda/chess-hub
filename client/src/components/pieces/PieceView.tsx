@@ -1,6 +1,6 @@
 import { SMALL_SAMPLE, type GameFilter, type Piece, type PieceData, type PieceType } from "@chess-hub/shared";
 import { replay } from "@chess-hub/shared/replay";
-import { useMemo, useState, type ComponentType } from "react";
+import { lazy, Suspense, useMemo, useState, type ComponentType } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { filterQuery } from "../../api.ts";
 import { endingNames, formatDate, formatNumber, outcome, plural, signed, sourceNames, timeClassNames } from "../../format.ts";
@@ -9,9 +9,13 @@ import { BoardView } from "../BoardView.tsx";
 import { HourChart, RatingChart } from "../Charts.tsx";
 import { GameRow } from "../GameRow.tsx";
 import { Icon } from "../Icon.tsx";
+import { PlaceCard, usePlaceClock } from "../places/PlaceBits.tsx";
 import { ratingKey } from "../RatingTile.tsx";
 import { Score } from "../Score.tsx";
 import { Bars, OpeningTable, WinsDrawsLosses } from "../StatBits.tsx";
+
+// The map code is only fetched when an answer has a map in it.
+const PlaceMap = lazy(() => import("../places/PlaceMap.tsx"));
 
 const gamesPath = (filter: GameFilter) => `/games?${filterQuery(filter)}`;
 
@@ -155,9 +159,20 @@ function Videos({ videos }: PieceData["videos"]) {
   );
 }
 
+function MapPiece({ places }: PieceData["map"]) {
+  const now = usePlaceClock();
+  const [selected, setSelected] = useState<number | null>(null);
+  return (
+    <>
+      <Suspense fallback={<div className="place-map" />}><PlaceMap places={places} selected={selected} onSelect={setSelected} /></Suspense>
+      <ul className="piece-places">{places.map((place) => <PlaceCard key={place.id} place={place} now={now} selected={place.id === selected} onSelect={setSelected} />)}</ul>
+    </>
+  );
+}
+
 const views: { [Type in PieceType]: ComponentType<PieceData[Type]> } = {
   stat_tiles: StatTiles, results_bar: ResultsBar, rating_chart: RatingPiece, opening_table: OpeningPiece, time_profile: TimeProfile,
-  hour_chart: HourPiece, game_list: GameList, board: BoardPiece, videos: Videos,
+  hour_chart: HourPiece, game_list: GameList, board: BoardPiece, videos: Videos, map: MapPiece,
 };
 
 /** Draws any piece. The type picks the component, and our server filled in the data. */

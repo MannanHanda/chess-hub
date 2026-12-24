@@ -4,7 +4,7 @@
 .piece > h3 { margin-bottom: var(--space-4); }
 .piece h4 { margin: 0 0 var(--space-3); font-size: var(--text-m); font-weight: 640; }
 /* Wide things get the whole row. */
-.piece:is([data-type="opening_table"], [data-type="game_list"], [data-type="time_profile"], [data-type="videos"]) { flex-basis: 100%; }
+.piece:is([data-type="opening_table"], [data-type="game_list"], [data-type="time_profile"], [data-type="videos"], [data-type="map"]) { flex-basis: 100%; }
 .piece-flush { margin: 0 calc(var(--space-5) * -1) calc(var(--space-5) * -1); border-top: 1px solid var(--line); overflow: hidden; border-radius: 0 0 var(--round-l) var(--round-l); }
 .piece-stack { display: grid; gap: var(--space-6); }
 .piece-pick { overflow-x: auto; scrollbar-width: none; margin-bottom: var(--space-4); }

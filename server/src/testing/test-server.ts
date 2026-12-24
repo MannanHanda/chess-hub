@@ -9,7 +9,7 @@ import { createPoliteClient } from "../sources/polite-client.ts";
 import { createVideoService } from "../videos/service.ts";
 
 /** A whole server on a spare port, with an in-memory database and pretend chess sites. */
-export async function startTestServer(fetches: { chesscom?: typeof fetch; lichess?: typeof fetch; claude?: typeof fetch; youtube?: typeof fetch; questionsPerDay?: number } = {}) {
+export async function startTestServer(fetches: { chesscom?: typeof fetch; lichess?: typeof fetch; claude?: typeof fetch; youtube?: typeof fetch; questionsPerDay?: number; canEditPlaces?: boolean } = {}) {
   const db = openDatabase(":memory:");
   migrate(db);
   const offline = (async () => { throw new Error("Tests must not use the network"); }) as typeof fetch;
@@ -21,6 +21,7 @@ export async function startTestServer(fetches: { chesscom?: typeof fetch; liches
   const now = () => Date.UTC(2026, 11, 23, 12);
   const { app, runner } = createApp({
     db, sources: { chesscom, lichess }, lichessClient, appOrigin: "http://app.test", now,
+    canEditPlaces: fetches.canEditPlaces ?? false,
     // The real SDK with a pretend network, so tests cover the requests we really send.
     claude: fetches.claude ? new Anthropic({ apiKey: "test", fetch: fetches.claude, maxRetries: 0 }) : null,
     chatSettings: { model: "claude-haiku-5-5", dailyLimit: fetches.questionsPerDay ?? 50 },

@@ -1,0 +1,70 @@
+.place-filters { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-4); }
+.places { display: grid; grid-template-columns: minmax(0, 24rem) minmax(0, 1fr); gap: var(--space-5); align-items: start; }
+.places-list, .places-list ul { display: grid; gap: var(--space-3); }
+.places > .place-map { position: sticky; top: 5rem; height: calc(100dvh - 6.5rem); min-height: 24rem; }
+
+.places-list li { scroll-margin: 5rem 0 var(--space-4); }
+.place-card { display: grid; gap: var(--space-1); padding: var(--space-4); border: 1px solid var(--line); border-radius: var(--round-l); background: var(--panel); box-shadow: var(--shadow); transition: border-color var(--quick), background var(--quick); }
+.place-card:hover, .place-card[data-selected="true"] { border-color: var(--accent); background: color-mix(in oklab, var(--panel), var(--hover) 45%); }
+.place-tags { display: flex; flex-wrap: wrap; gap: var(--space-1); margin-top: var(--space-1); }
+.page-head .place-tags { margin-top: var(--space-2); }
+.site[data-tone="warn"] { color: var(--bad); background: color-mix(in oklab, var(--bad) 12%, transparent); }
+.when strong { font-weight: 640; }
+.when[data-tone="on"] strong { color: var(--good); }
+.when[data-tone="shut"] strong { color: var(--bad); }
+
+/* z-index 0 keeps Leaflet's own layers inside the map, under the phone menu. */
+.place-map { position: relative; z-index: 0; height: 22rem; border: 1px solid var(--line); border-radius: var(--round-l); overflow: hidden; background: var(--raised); font: inherit; }
+.place-map[data-picking="true"] { cursor: crosshair; }
+.map-pin::before { content: ""; display: block; margin: 0 auto; width: 1.375rem; height: 1.375rem; border: 3px solid #fff; border-radius: 50% 50% 50% 0; rotate: -45deg; background: #5a54c9; box-shadow: 0 2px 6px #0006; transition: scale var(--quick), background var(--quick); }
+.map-pin.draft::before { background: #8d8bb0; }
+.map-pin:hover::before, .map-pin[data-selected]::before { scale: 1.35; background: #c0467a; }
+.map-pin:focus-visible { outline: 3px solid #c0467a; }
+.place-map.leaflet-container .leaflet-control-attribution { background: var(--panel); color: var(--ink-soft); font-size: 0.6875rem; padding: 2px 6px; }
+.place-map.leaflet-container .leaflet-control-attribution a { color: var(--accent); }
+.place-map .leaflet-bar a { background: var(--panel); color: var(--ink); border-color: var(--line); }
+.place-map .leaflet-bar a:hover { background: var(--hover); }
+/* OpenStreetMap has no dark tiles, so we turn the light ones over. */
+:root[data-theme="dark"] .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) grayscale(0.65) brightness(1.05) contrast(0.82); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) grayscale(0.65) brightness(1.05) contrast(0.82); } }
+
+.place-back { display: inline-flex; align-items: center; gap: var(--space-1); margin-bottom: var(--space-3); }
+.place-detail { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); align-items: start; }
+.place-detail .panel, .place-form .panel { display: grid; gap: var(--space-3); }
+.place-where { grid-column: 1 / -1; }
+.nights { display: grid; gap: var(--space-2); }
+.nights li { display: flex; flex-wrap: wrap; gap: 0 var(--space-2); align-items: baseline; }
+.place-facts { display: grid; gap: var(--space-3); }
+.place-facts dt { color: var(--ink-soft); font-size: var(--text-s); }
+.place-facts dd .quiet { display: block; }
+
+.report summary { cursor: pointer; font-weight: 640; }
+.report form { display: grid; justify-items: start; gap: var(--space-3); margin-top: var(--space-4); }
+.report > p { margin-top: var(--space-4); }
+textarea, select { min-height: 2.375rem; padding: var(--space-2) var(--space-3); border: 1px solid var(--line-strong); border-radius: var(--round-m); background: var(--page); color: inherit; font: inherit; }
+textarea { width: 100%; resize: vertical; }
+
+.reports, .manage-list { display: grid; gap: var(--space-2); margin-top: var(--space-3); }
+.reports li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-3); padding: var(--space-3); border-radius: var(--round-m); background: var(--raised); }
+.reports p { white-space: pre-wrap; overflow-wrap: anywhere; }
+.report-buttons { display: flex; gap: var(--space-2); align-items: start; }
+.manage-list a { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) auto; gap: var(--space-3); align-items: baseline; padding: var(--space-2) var(--space-3); margin: 0 calc(var(--space-3) * -1); border-radius: var(--round-m); transition: background var(--quick); }
+.manage-list a:hover { background: var(--hover); }
+
+.place-form { display: grid; gap: var(--space-4); }
+.place-form .btn { justify-self: start; }
+.field { display: grid; gap: var(--space-1); min-width: 0; }
+.field > span { color: var(--ink-soft); font-size: var(--text-s); font-weight: 560; }
+.field-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: var(--space-3); }
+.field-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: var(--space-3); align-items: end; margin: 0; padding: var(--space-3); border: 1px solid var(--line); border-radius: var(--round-m); }
+.field-row .switch { min-height: 2.375rem; }
+.choice-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); }
+
+.piece .place-map { height: 20rem; margin-bottom: var(--space-4); }
+.piece-places { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: var(--space-3); }
+
+@media (max-width: 900px) {
+  .places, .place-detail { grid-template-columns: minmax(0, 1fr); }
+  .places > .place-map { position: relative; top: 0; order: -1; height: 40dvh; min-height: 16rem; }
+  .manage-list a { grid-template-columns: minmax(0, 1fr); gap: 0; }
+}

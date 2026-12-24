@@ -1,15 +1,17 @@
 import {
-  colourSchema, endingSchema, localDay, matchOpening, openingFamily, periodRange, periodSchema, resultSchema, resultsByPartOfDay,
+  clockText, colourSchema, comingUp, mayBeOutOfDate, nextDay, nextVisit, placeClock, reopensOn, sessionsOn, tonight, weekdayNames, weekdayOf,
+  endingSchema, localDay, matchOpening, openingFamily, periodRange, periodSchema, resultSchema, resultsByPartOfDay,
   SMALL_SAMPLE, sourceSchema, timeClassSchema,
-  type GameFilter, type GameSummary, type OpeningRow, type PieceData, type PieceType, type RatingProgress, type Tally,
+  type GameFilter, type GameSummary, type Place, type PlaceVisit, type OpeningRow, type PieceData, type PieceType, type RatingProgress, type Tally,
 } from "@chess-hub/shared";
 import { z } from "zod";
 import { gameSorts, type GameRepository } from "../games/repository.ts";
 import type { User } from "../http/user.ts";
+import type { PlaceRepository } from "../places/repository.ts";
 import type { StatsService } from "../stats/service.ts";
 import type { VideoService } from "../videos/service.ts";
 
-export interface ToolContext { stats: StatsService; games: GameRepository; videos: VideoService; now: () => number }
+export interface ToolContext { stats: StatsService; games: GameRepository; videos: VideoService; places: PlaceRepository; now: () => number }
 
 export interface ToolResult {
   /** What the AI reads: small, with every figure already worked out. */
@@ -120,6 +122,18 @@ function gameForAi(game: GameSummary, user: User) {
     result: game.result, ending: game.ending, opening_name: game.openingName, moves_played: Math.ceil(game.plyCount / 2), rated: game.rated,
   };
 }
+
+/** One place as the AI reads it. Every time is already in words, so it has nothing to work out. */
+const placeForAi = (place: Place, visits: PlaceVisit[], today: string) => ({
+  place: place.name, address: place.address,
+  usually_on: visits.map(({ day: date, session }) => ({
+    weekday: weekdayNames[weekdayOf(date)], date, starts: clockText(session.start), ...(session.end && { ends: clockText(session.end) }),
+    ...(session.cost && { cost: session.cost }), ...(session.level && { level: session.level }), ...(session.termTimeOnly && { term_time_only: true }),
+  })),
+  ...(place.suits && { suits: place.suits }), beginners_welcome: place.beginners ?? "not known", has_boards: place.boards ?? "not known",
+  ...(reopensOn(place, today) && { closed_now_opens_again: reopensOn(place, today) }),
+  last_confirmed: place.lastChecked, ...(mayBeOutOfDate(place, today) && { may_be_out_of_date: true }),
+});
 
 const none = (about: object): ToolResult => ({ forAi: { ...about, games: 0, note: "No games match. Say so, and suggest a wider period." }, pieces: {} });
 
@@ -350,6 +364,49 @@ export const dataTools = {
       return {
         forAi: { topic, videos: videos.map(({ title, channel }) => ({ title, channel })) },
         pieces: { videos: { title: `Videos: ${topic}`, data: { videos } } },
+      };
+    },
+  }),
+
+  find_places: tool({
+    description: "Real places to play chess in and near Glasgow, and which nights they are usually on. Use for \"where can I play tonight?\" and any question about clubs. It knows today's date and leaves out places that are closed.",
+    doing: "Looking for places to play",
+    input: z.object({
+      when: z.enum(["tonight", "tomorrow", "next_7_days", "any_time", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]).describe("A weekday means the next one, counting today."),
+      beginner_friendly: z.boolean().describe("True only if the player asks for somewhere for beginners."),
+      style: z.enum(["any", "casual", "competitive"]),
+      boards_provided: z.boolean().describe("True only if the player needs a board to be there."),
+    }),
+    run(context, _user, input) {
+      const now = placeClock(context.now());
+      const suitable = context.places.live().filter((place) =>
+        (!input.beginner_friendly || place.beginners === true) && (!input.boards_provided || place.boards === true)
+        && (input.style === "any" || place.style === input.style || place.style === "both"));
+      let date = input.when === "tomorrow" ? nextDay(now.day) : now.day;
+      const weekday = weekdayNames.findIndex((name) => name.toLowerCase() === input.when);
+      if (weekday > 0) while (weekdayOf(date) !== weekday) date = nextDay(date);
+      const visitsTo = (place: Place): PlaceVisit[] => {
+        if (input.when === "tonight") return tonight(place, now);
+        if (input.when === "next_7_days") return comingUp(place, now, 7);
+        if (input.when === "any_time") return comingUp(place, now, 7).slice(0, 3);
+        return date === now.day ? comingUp(place, now, 1) : sessionsOn(place, date).map((session) => ({ day: date, session }));
+      };
+      const first = (visits: PlaceVisit[]) => (visits[0] ? visits[0].day + visits[0].session.start : "9999");
+      const found = suitable.map((place) => ({ place, visits: visitsTo(place) })).filter(({ visits }) => visits.length > 0 || input.when === "any_time")
+        .toSorted((a, b) => first(a.visits).localeCompare(first(b.visits)));
+      const about = { today: now.day, asked_for: input.when.replaceAll("_", " "), ...(input.when === "tomorrow" || weekday > 0 ? { date } : {}) };
+      if (found.length > 0) {
+        return {
+          forAi: { ...about, places_found: found.length, places: found.slice(0, 8).map(({ place, visits }) => placeForAi(place, visits, now.day)), remember: "Say usually on, and tell them to check with the place before travelling." },
+          pieces: { map: { title: `Places to play: ${input.when.replaceAll("_", " ")}`, data: { places: found.map(({ place }) => place) } } },
+        };
+      }
+      // Nothing then. Say what is next, so the answer is still some use.
+      const next = suitable.flatMap((place) => { const visit = nextVisit(place, now); return visit ? [{ place, visits: [visit] }] : []; })
+        .toSorted((a, b) => first(a.visits).localeCompare(first(b.visits))).slice(0, 3);
+      return {
+        forAi: { ...about, places_found: 0, note: "We know of nothing then. Say so.", next_ones: next.map(({ place, visits }) => placeForAi(place, visits, now.day)) },
+        pieces: next.length > 0 ? { map: { title: "Next places to play", data: { places: next.map(({ place }) => place) } } } : {},
       };
     },
   }),

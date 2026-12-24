@@ -14,6 +14,9 @@ const GamePage = lazy(() => import("./pages/GamePage.tsx"));
 const StatsPage = lazy(() => import("./pages/StatsPage.tsx"));
 const AskPage = lazy(() => import("./pages/AskPage.tsx"));
 const DashboardPage = lazy(() => import("./pages/DashboardPage.tsx"));
+const PlacesPage = lazy(() => import("./pages/PlacesPage.tsx"));
+const PlacePage = lazy(() => import("./pages/PlacePage.tsx"));
+const ManagePlacesPage = lazy(() => import("./pages/ManagePlacesPage.tsx"));
 const DevPiecesPage = lazy(() => import("./pages/DevPiecesPage.tsx"));
 
 const titled = (title: string, page: ReactNode) => <><title>{title}</title>{page}</>;
@@ -34,6 +37,7 @@ export function App() {
           <NavLink to="/ask"><Icon name="ask" /> Ask</NavLink>
           <NavLink to="/games"><Icon name="games" /> Games</NavLink>
           <NavLink to="/stats"><Icon name="stats" /> Stats</NavLink>
+          <NavLink to="/places"><Icon name="places" /> Places</NavLink>
         </nav>
         <div className="sidebar-foot">
           <SyncStatus />
@@ -55,6 +59,10 @@ export function App() {
             <Route path="games/:id" element={<GamePage />} />
             <Route path="stats" element={titled("Stats | Chess Hub", <StatsPage />)} />
             <Route path="ask" element={titled("Ask | Chess Hub", <AskPage />)} />
+            <Route path="places" element={titled("Places to play | Chess Hub", <PlacesPage />)} />
+            <Route path="places/manage" element={titled("Manage places | Chess Hub", <ManagePlacesPage />)} />
+            <Route path="places/manage/:id" element={<ManagePlacesPage />} />
+            <Route path="places/:id" element={<PlacePage />} />
             <Route path="dashboards/:id" element={<DashboardPage />} />
             {import.meta.env.DEV && <Route path="dev/pieces" element={titled("Pieces | Chess Hub", <DevPiecesPage />)} />}
             <Route path="open-source" element={titled("Open source | Chess Hub", <OpenSourcePage />)} />

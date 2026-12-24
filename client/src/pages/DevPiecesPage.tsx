@@ -39,6 +39,10 @@ const pieces: Piece[] = [
     { youtubeId: "HvER2idtW6M", title: "Learn the Caro-Kann in 15 Minutes", channel: "Remote Chess Academy", openingName: "Caro-Kann Defense", source: "picked" },
     { youtubeId: "qP_jVuPc3QU", title: "Play the Caro-Kann!", channel: "Saint Louis Chess Club", openingName: "Caro-Kann Defense", source: "picked" },
   ] } },
+  { type: "map", title: "Map", recipe: recipe("map"), data: { places: [
+    { id: 1, name: "Example Chess Club", kind: "club", lat: 55.8607, lng: -4.2514, address: "1 Example Street, Glasgow", website: "", suits: "Anyone", notes: "", beginners: true, boards: true, style: "both", status: "live", source: "Made up", lastChecked: "2026-12-24", closures: [], sessions: [{ weekday: 2, start: "19:00", end: "22:00", cost: "Free", level: "", termTimeOnly: false }] },
+    { id: 2, name: "Example Cafe", kind: "social", lat: 55.8721, lng: -4.2882, address: "2 Example Road, Glasgow", website: "", suits: "Anyone", notes: "", beginners: null, boards: null, style: "casual", status: "live", source: "Made up", lastChecked: "2026-06-01", closures: [], sessions: [] },
+  ] } },
 ];
 
 export default function DevPiecesPage() {
