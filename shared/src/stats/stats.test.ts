@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { afterResult, bestWins, buildReport, gapStrength, leftAt20, openingTable, playingStyle, ratingChanges, ratingProgress, recap, resultsByClock, wallYears, resultsByHour, styleTitle, timeUse, type StatGame } from "./index.ts";
+import { afterResult, bestWins, buildReport, gapStrength, leftAt20, openingTable, playingStyle, ratingChanges, ratingProgress, recap, resultsByClock, wallYears, resultsByHour, styleTitle, timeUse, yearStory, yearToLookBackOn, type StatGame } from "./index.ts";
 
 const HOUR = 3_600_000;
 let nextId = 0;
@@ -8,7 +8,7 @@ function game(changes: Partial<StatGame> = {}): StatGame {
   const playedAt = changes.playedAt ?? id * HOUR;
   return {
     id, accountId: 1, source: "chesscom", timeClass: "blitz", startedAt: playedAt - 300_000, playedAt, localHour: 12,
-    localMonth: "2026-12", rated: true, colour: "white", result: "win", ending: "resignation", rating: 1500, oppRating: 1500, opening: "Italian Game",
+    localMonth: "2026-12", rated: true, colour: "white", result: "win", ending: "resignation", rating: 1500, oppRating: 1500, opponent: "Someone", opening: "Italian Game",
     baseSeconds: 180, spentMs: [], clockAt20Ms: null, ...changes,
   };
 }
@@ -146,4 +146,35 @@ test("the wall is cut into years by the player's own clock", () => {
   ]);
   expect(wallYears(wall, "America/New_York").map((year) => year.games)).toEqual([1, 2, 1]);
   expect(wallYears({ ids: [], results: "", at: [] }, "Europe/London")).toEqual([]);
+});
+
+test("a year's story uses only that year, by the player's own clock", () => {
+  const at = (time: string) => Date.parse(time);
+  const before = Array.from({ length: 20 }, (_, index) => game({ playedAt: at("2025-06-01T12:00:00Z") + index * HOUR, rating: 1500, result: "loss" }));
+  const games = [
+    // In Glasgow this is half past midnight on 1 July.
+    game({ playedAt: at("2026-06-30T23:30:00Z"), localHour: 0, rating: 1510, opponent: "Rival", spentMs: [1000, null, 3000] }),
+    game({ playedAt: at("2026-07-01T12:00:00Z"), rating: 1520, opponent: "rival", spentMs: [2000] }),
+    game({ playedAt: at("2026-07-02T12:00:00Z"), rating: 1505, result: "loss", opponent: "RIVAL" }),
+    game({ playedAt: at("2026-07-03T12:00:00Z"), rating: 900, timeClass: "daily", source: "lichess", accountId: 2, opponent: "Rival", oppRating: 1900 }),
+  ];
+  const next = game({ playedAt: at("2027-01-01T00:00:00Z") });
+  const story = yearStory([next, ...games, ...before], 2026, "Europe/London")!;
+  expect(story).toMatchObject({
+    overall: { games: 4, wins: 3, losses: 1, score: 0.75 },
+    thinking: { ms: 6000, moves: 3, games: 2, msPerMove: 2000 },
+    days: [{ day: "2026-07-01", games: 2 }, { day: "2026-07-02", games: 1 }, { day: "2026-07-03", games: 1 }], busiestDay: { day: "2026-07-01", games: 2 },
+    winningRun: { games: 2, from: games[0]!.playedAt, to: games[1]!.playedAt },
+    ratings: [{ timeClass: "blitz", games: 3, periodChange: { value: 5, from: "before" }, peak: { rating: 1520 }, record: true }, { timeClass: "daily", record: false }],
+    // The same name on another site may be someone else, so only three of the four meetings count.
+    rival: { source: "chesscom", name: "RIVAL", games: 3, wins: 2, losses: 1 },
+    bestWins: [games[1]!.id, games[3]!.id],
+  });
+  // The daily game isn't in any hour.
+  expect(story.hours.reduce((sum, count) => sum + count, 0)).toBe(3);
+  expect(yearStory(before, 2024, "Europe/London")).toBeNull();
+});
+
+test("the year to look back on is only offered around New Year", () => {
+  expect(["2026-11-30", "2026-12-01", "2026-12-31", "2027-01-31", "2027-02-01"].map(yearToLookBackOn)).toEqual([null, 2026, 2026, 2026, null]);
 });

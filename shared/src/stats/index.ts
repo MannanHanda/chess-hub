@@ -8,4 +8,5 @@ export * from "./findings.ts";
 export * from "./style.ts";
 export * from "./recap.ts";
 export * from "./wall.ts";
+export * from "./year.ts";
 export * from "./report.ts";

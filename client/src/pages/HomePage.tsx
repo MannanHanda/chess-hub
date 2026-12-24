@@ -1,5 +1,5 @@
-import type { Account } from "@chess-hub/shared";
-import { lazy, Suspense, useEffect, useState } from "react";
+import { localDay, SMALL_SAMPLE, wallYears, yearToLookBackOn, type Account, type Wall } from "@chess-hub/shared";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { filterQuery, useAccounts, useGames, useHome, useMe, useStats, useWall } from "../api.ts";
 import { AccountList } from "../components/AccountList.tsx";
@@ -94,6 +94,7 @@ function Dashboard({ accounts }: { accounts: Account[] }) {
         {latest ? <Suspense fallback={<span className="bone" style={{ minHeight: 330 }} />}><LatestGame game={latest} /></Suspense> : games.isPending && <Bones heights={[330]} />}
       </div>
 
+      {wall.data && <YearLink wall={wall.data} />}
       {wall.data ? wall.data.ids.length > 0 && <GameWall wall={wall.data} /> : wall.isPending && <Bones heights={[420]} label="Laying out your games" />}
 
       {ratings.length > 0 && (
@@ -133,4 +134,13 @@ function Dashboard({ accounts }: { accounts: Account[] }) {
       </section>
     </main>
   );
+}
+
+/** Offered in December and January, to anyone who played enough to have a story. */
+function YearLink({ wall }: { wall: Wall }) {
+  const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const year = yearToLookBackOn(localDay(Date.now(), zone));
+  const games = useMemo(() => wallYears(wall, zone).find((one) => one.year === year)?.games ?? 0, [wall, zone, year]);
+  if (year === null || games < SMALL_SAMPLE) return null;
+  return <Link className="year-link" data-tone="violet" to={`/year/${year}`}><span><strong>Your {year}</strong>Look back on the year, one screen at a time.</span><Icon name="arrow" /></Link>;
 }

@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { timeClassSchema, type GameSummary } from "./games.ts";
 import type { Recap } from "./stats/recap.ts";
+import type { YearStory } from "./stats/year.ts";
 
 /** Everything the top of Home needs in one answer. */
 export interface Home {
@@ -12,6 +13,14 @@ export interface Home {
   wins: GameSummary[];
 }
 export const homeQuerySchema = z.object({ since: z.coerce.number().int().min(0).optional() });
+
+export const yearSchema = z.coerce.number().int().min(1990).max(2100);
+export interface YearAnswer {
+  /** Null when nothing was played that year. */
+  story: YearStory | null;
+  /** The strongest opponent beaten on each site. */
+  wins: GameSummary[];
+}
 
 /** Every game, oldest first, as three lists of the same length. Small, because someone may have 50,000. */
 export const wallSchema = z.object({

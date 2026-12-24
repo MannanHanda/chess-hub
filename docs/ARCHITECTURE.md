@@ -83,10 +83,11 @@ All charts are in `components/Charts.tsx`. The rating chart accepts exactly one 
 
 ## Home
 
-`client/src/pages/HomePage.tsx` puts together three answers from `server/src/home/routes.ts`, each loaded on its own so a slow one doesn't hold up the rest:
+`client/src/pages/HomePage.tsx` puts together answers from `server/src/home/routes.ts`, each loaded on its own so a slow one doesn't hold up the rest:
 
 - `GET /api/home?since=`: the recap and the best wins, worked out by `recap` and `bestWins` in `shared/src/stats/recap.ts`. It uses the same cached history as the stats. `client/src/lastVisit.ts` remembers `since`.
 - `GET /api/home/wall`: every game in three short lists. `client/src/components/GameWall.tsx` paints them.
+- `GET /api/home/year/:year`: one year's facts, from `yearStory` in `shared/src/stats/year.ts`. `client/src/pages/YearPage.tsx` turns them into full screens, and the address remembers which one you are on.
 - `GET /api/home/tournaments`: `server/src/tournaments/lichess-arenas.ts` asks Lichess, and `board-events.ts` is the list typed in by hand. When you update that list, change the date at the top of the file too.
 
 ## The stats

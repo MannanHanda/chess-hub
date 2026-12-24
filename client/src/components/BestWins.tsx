@@ -1,4 +1,4 @@
-import type { GameSummary, Source } from "@chess-hub/shared";
+import type { GameSummary } from "@chess-hub/shared";
 import { replay } from "@chess-hub/shared/replay";
 import { useMemo } from "react";
 import { Link } from "react-router";
@@ -12,19 +12,21 @@ export default function BestWins({ wins }: { wins: GameSummary[] }) {
   return (
     <section aria-label="Your best wins">
       <h2 className="section-title">The strongest players you've beaten</h2>
-      <div className="best-wins">{sites.map((site) => <Site key={site} site={site} wins={wins.filter((win) => win.source === site)} />)}</div>
+      <div className="best-wins">{sites.map((site) => <BestWin key={site} wins={wins.filter((win) => win.source === site)} />)}</div>
     </section>
   );
 }
 
-function Site({ site, wins: [best, ...others] }: { site: Source; wins: GameSummary[] }) {
+/** One site's strongest win on its board, with the other time controls listed under it. */
+export function BestWin({ wins: [best, ...others], from = "/" }: { wins: GameSummary[]; from?: string }) {
   const { data } = useGame(String(best!.id));
   const end = useMemo(() => data && replay(data.moves.map((move) => move.san), data.initialFen), [data]);
   const fen = end?.fens.at(-1);
   const win = best!;
+  const site = win.source;
   return (
     <article className="panel best-win">
-      <Link to={`/games/${win.id}`} state={{ from: "/" }} className="best-lead">
+      <Link to={`/games/${win.id}`} state={{ from }} className="best-lead">
         {fen ? <BoardView id={`best-${site}`} fen={fen} orientation={win.myColour} lastMove={end?.squares.at(-1)} /> : <span className="bone board-square" />}
         <span className="best-words">
           <span className="site">{sourceNames[site]}</span>
@@ -37,7 +39,7 @@ function Site({ site, wins: [best, ...others] }: { site: Source; wins: GameSumma
       {others.length > 0 && (
         <ul className="best-others">
           {others.map((other) => (
-            <li key={other.id}><Link to={`/games/${other.id}`} state={{ from: "/" }}><span>{timeClassNames[other.timeClass]}</span><span>{other.oppName}</span><strong className="num">{other.oppRating}</strong></Link></li>
+            <li key={other.id}><Link to={`/games/${other.id}`} state={{ from }}><span>{timeClassNames[other.timeClass]}</span><span>{other.oppName}</span><strong className="num">{other.oppRating}</strong></Link></li>
           ))}
         </ul>
       )}

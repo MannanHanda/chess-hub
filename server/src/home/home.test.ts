@@ -57,5 +57,8 @@ test("the wall and the recap belong to one person", async () => {
   expect(await get(`/api/home?since=${NOW - 60 * HOUR}`, "ann")).toMatchObject({ newestAt: NOW - HOUR, recap: { kind: "new", games: 2 }, wins: [{ oppName: "Early", oppRating: 1900 }] });
   expect(await get(`/api/home?since=${NOW}`, "ann")).toMatchObject({ recap: { kind: "last_day", games: 1, losses: 1 } });
   expect(await get("/api/home", "bob")).toEqual({ recap: null, newestAt: null, wins: [] });
+  expect(await get("/api/home/year/2026", "ann")).toMatchObject({ story: { overall: { games: 2 } }, wins: [{ oppName: "Early" }] });
+  expect(await get("/api/home/year/2026", "bob")).toEqual({ story: null, wins: [] });
+  expect((await server.call("/api/home/year/soon", "GET", undefined, "person=ann")).status).toBe(400);
   expect((await server.call("/api/home/wall")).status).toBe(401);
 });

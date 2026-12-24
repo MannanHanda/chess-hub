@@ -56,6 +56,12 @@ export function formatDay(at: number, now = Date.now()): string {
 const clock = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit" });
 export const formatTime = (at: number) => clock.format(at);
 
+/** Hour 0 is "midnight", 12 is "noon", 23 is "11pm". */
+export const formatHour = (hour: number) => (hour === 0 ? "midnight" : hour === 12 ? "noon" : `${hour % 12}${hour < 12 ? "am" : "pm"}`);
+const calendarDay = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
+/** "2026-06-22" becomes "Monday 22 June". */
+export const formatCalendarDay = (day: string) => calendarDay.format(Date.parse(day));
+
 export const resultWords = { win: "Won", draw: "Drew", loss: "Lost" } as const;
 export const outcome = (game: Pick<GameSummary, "result" | "ending">) =>
   game.result ? `${resultWords[game.result]} by ${endingNames[game.ending]}` : "No result";

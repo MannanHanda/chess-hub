@@ -337,7 +337,7 @@ Build it backwards: the pieces first, the AI last. That way everything visible w
 **Goal:** the app is good but forgettable. Give people something of their own to come back for. Agreed with Mannan on 24 December 2026. One stage at a time, each with its own commit.
 
 - [x] 1. **A new Home.** What changed since your last visit, every game you ever played as one wall of squares, the strongest player you've beaten on each site, and tournaments to join online and over the board.
-- [ ] 2. **Your 2026.** The year told one screen at a time, ending in the style card.
+- [x] 2. **Your 2026.** The year told one screen at a time, ending in the style card. *Any year works, from the wall. Home offers it in December and January.*
 - [ ] 3. **Feel.** The board grows out of the row you press, numbers count up, pieces make soft sounds (off until turned on). Going back returns you to the same place on the page.
 - [ ] 4. **Quick search and milestones.** Ctrl+K jumps to any opponent, opening or page. A real new peak gets a small celebration.
 - [ ] 5. **Puzzles from your own mistakes.** Find moments where you missed something and let you try again. Show Mannan a short plan first.

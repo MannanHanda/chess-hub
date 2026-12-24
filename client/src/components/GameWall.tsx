@@ -1,4 +1,4 @@
-import { wallYears, type Wall, type WallYear } from "@chess-hub/shared";
+import { SMALL_SAMPLE, wallYears, type Wall, type WallYear } from "@chess-hub/shared";
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { Link, useNavigate } from "react-router";
 import { useGame } from "../api.ts";
@@ -151,7 +151,7 @@ export function GameWall({ wall }: { wall: Wall }) {
       <div className="panel-head">
         <div>
           <h2>{plural(count, "game")}, one square each</h2>
-          <p className="quiet">{year ? `${formatNumber(year.games)} of them in ${year.year}. Press the year again to see them all.` : "Press a square to open that game, or a year to light it up."}</p>
+          <p className="quiet">{year ? `${formatNumber(year.games)} of them in ${year.year}. Press the year again to see them all.` : "Press a square to open that game, or a year to light it up."}{year && year.games >= SMALL_SAMPLE && <> <Link className="link" to={`/year/${year.year}`}>Look back on {year.year}</Link></>}</p>
         </div>
         <ul className="wall-key">
           <li data-result="win">{formatNumber(shown.wins)} won</li>

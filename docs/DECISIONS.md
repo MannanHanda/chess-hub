@@ -180,3 +180,9 @@ The browser keeps the time of the newest game it has shown, and sends it back ne
 
 **59. Lichess tournaments come from its API. Scottish ones are typed in by hand.** (Asked for on 24 December 2026)
 One copy of Lichess's list is shared by everyone and asked for at most every ten minutes. We show only what the player could enter: standard chess, a time control they play, and a rating limit they meet. Chess.com has no documented way to list upcoming tournaments, so we link to its page. Chess Scotland's calendar has no feed and we don't scrape, so a person reads it and Home shows the date that was done. Its calendar gives no venues or fees, so neither do we.
+
+**60. The year story only shows screens that have something to say.** (Asked for on 24 December 2026)
+Each screen is left out when its fact is missing, such as a rival met fewer than three times. So a year with 23 games still tells a shorter, true story. It counts and never judges: no comparison with other people and nothing about days missed. It moves only when you press, because words that disappear on a timer are hard for slow readers. Rating and winning run follow the rules used elsewhere: one site and time control per line, never mixed.
+
+**61. The year is worked out on the server and drawn in the browser.** (Asked for on 24 December 2026)
+`yearStory` in `shared/src/stats/year.ts` is one pure function with a test. The pictures (calendar, clock hours, discs, rating line) are small hand-written drawings, not the chart library, because each is one shape on one screen. Nothing new is stored, and nobody but you can open your year. The card at the end is the only part made to be shared.
