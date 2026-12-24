@@ -65,7 +65,21 @@ What is already in place, and what to change when it stops being enough.
 | More than one server | Only rate limit counts and the stats cache are kept in memory | Move from SQLite to Postgres. Only the repositories and `db/` hold SQL, though they would need to become `async` |
 | Imports use a whole processor core | Replaying pauses between games so pages still load | Do the replaying in a worker thread, or run the importer as its own process |
 | A player with over 50,000 games | Stats are cached, and only worked out when asked for | Save each game's time totals as columns at import, so stats stop reading every move |
+| The file gets too big | About 5 KB a game, and two thirds of the file is each game's original text | Compress that text, which shrinks it to about 40%. Nothing reads it except the data download |
 | A third chess site | The `GameSource` interface | Write one file and list it in `sources/index.ts` |
+
+Measured on a laptop on 24 December 2026, with a copy of the real database made ten times bigger. The server will be slower.
+
+| | 13,456 games | 134,560 games |
+| --- | --- | --- |
+| File | 68 MB | 690 MB |
+| Open one game | under 1 ms | under 1 ms |
+| Data for the wall | 4 ms, 226 KB | 57 ms, 2.4 MB |
+| Read the whole history, once after new games | 0.3 s | 2.7 s |
+| First Stats page after that | 0.3 s | 3.9 s |
+| Stats with another filter | 11 ms | 152 ms |
+
+The slow rows matter most, because there is one process and it can only do one thing at a time. While it adds up one huge history, everybody else waits.
 
 ## The board
 
@@ -92,7 +106,8 @@ Moving between pages has three helpers. `GameLink.tsx` is how every page links t
 `client/src/pages/HomePage.tsx` puts together answers from `server/src/home/routes.ts`, each loaded on its own so a slow one doesn't hold up the rest:
 
 - `GET /api/home?since=`: the recap and the best wins, worked out by `recap` and `bestWins` in `shared/src/stats/recap.ts`. It uses the same cached history as the stats. `client/src/lastVisit.ts` remembers `since`.
-- `GET /api/home/wall`: every game in three short lists. `client/src/components/GameWall.tsx` paints them.
+- `GET /api/home/wall`: every game in three short lists. `client/src/components/GameWall.tsx` paints them, and `client/src/wallLayout.ts` works out which square is where.
+- `GET /api/home/wall/games?ids=`: up to 60 of those games with their moves, for the closer look.
 - `GET /api/home/year/:year`: one year's facts, from `yearStory` in `shared/src/stats/year.ts`. `client/src/pages/YearPage.tsx` turns them into full screens, and the address remembers which one you are on.
 - `GET /api/home/tournaments`: `server/src/tournaments/lichess-arenas.ts` asks Lichess, and `board-events.ts` is the list typed in by hand. When you update that list, change the date at the top of the file too.
 

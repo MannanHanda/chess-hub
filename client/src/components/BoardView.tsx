@@ -13,6 +13,8 @@ interface Props {
   marks?: Record<string, CSSProperties>;
   /** Lets arrows and marked squares be drawn with the right mouse button. */
   drawing?: boolean;
+  /** Change at once, for a board that jumps between games. */
+  still?: boolean;
 }
 
 const dark = { backgroundColor: "var(--board-dark)" };
@@ -23,7 +25,7 @@ const glow = (second: boolean) => ({ boxShadow: second ? "var(--tile-second)" : 
 const mark = { backgroundImage: "linear-gradient(var(--board-mark), var(--board-mark))" };
 
 /** Draws a position. Every board in the app goes through here, so they all look the same. */
-export function BoardView({ fen, orientation = "white", lastMove, labels = false, id = "board", onMove, onSquare, marks, drawing = false }: Props) {
+export function BoardView({ fen, orientation = "white", lastMove, labels = false, id = "board", onMove, onSquare, marks, drawing = false, still = false }: Props) {
   // The library reports the square from its last redraw, so a quick flick can land one square short, or be lost.
   // We note the square under the pointer when it is let go, and trust that. Moving by keyboard has no pointer.
   const letGo = useRef<string | null>(null);
@@ -51,7 +53,7 @@ export function BoardView({ fen, orientation = "white", lastMove, labels = false
           canDragPiece: ({ piece }) => piece.pieceType[0] === orientation[0],
           onPieceDrop: ({ sourceSquare, targetSquare }) => drop(sourceSquare, targetSquare),
           onSquareClick: ({ square }) => onSquare?.(square),
-          animationDurationInMs: 140, showNotation: labels, darkSquareStyle: dark, lightSquareStyle: light,
+          animationDurationInMs: 140, showAnimations: !still, showNotation: labels, darkSquareStyle: dark, lightSquareStyle: light,
           darkSquareNotationStyle: { color: "var(--board-light)" }, lightSquareNotationStyle: { color: "var(--board-dark)" },
           alphaNotationStyle: { ...label, bottom: 1, right: 3 }, numericNotationStyle: { ...label, top: 2, left: 3 },
           squareStyles: looks,

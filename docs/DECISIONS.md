@@ -234,3 +234,6 @@ Pages are fetched when first opened. React's `lazy` keeps its placeholder up for
 
 **77. Two indexes for what every page waits for.** (24 December 2026)
 Counting variant games read all 13,456 rows to find 39, on every page. A small index of only the variants took that from 58 ms to under 0.1. The wall of games went from about 60 ms to 6 once the result was in its index. Measured on a laptop. The server will be slower, so it matters more there.
+
+**78. The wall opens up around the pointer.** (Asked for on 24 December 2026)
+With 13,456 games a square is 5 pixels wide, so a near miss meant searching again. Resting on one now shows it and its neighbours at 30 pixels. The game you pointed at stays exactly under the pointer, so opening the lens never changes your choice. All the games in it, at most 55, come in one request, so moving between them is instant and stays far from the 300 requests a minute limit. The card shows the final position. For a variant, whose rules we don't know, the board may be empty.

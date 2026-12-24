@@ -1,5 +1,5 @@
 import {
-  searchAnswerSchema, tournamentsSchema, wallSchema, type Home, type YearAnswer,
+  searchAnswerSchema, tournamentsSchema, wallGameSchema, wallSchema, type Home, type YearAnswer,
   accountListSchema, chatEventSchema, chatInfoSchema, dashboardListSchema, dashboardSchema, gameDetailSchema, gamePageSchema, meSchema, ownerReportSchema, placeListSchema, reportListSchema,
   type ChatEvent, type ChatRequest, type GameFilter, type LinkAccount, type NewDashboard, type NewReport, type PlaceInput, type StatsReport,
 } from "@chess-hub/shared";
@@ -112,6 +112,12 @@ export const useHome = (since: number | undefined) => useQuery({
   queryFn: async () => (await call(`/home?${filterQuery({ since: since?.toString() })}`)) as Home,
 });
 export const useWall = () => useQuery({ queryKey: ["home", "wall"], queryFn: () => read("/home/wall", wallSchema), staleTime: 5 * 60_000 });
+/** The games in one part of the wall, in one request however many there are. */
+export const useWallGames = (ids: number[]) => useQuery({
+  queryKey: ["wall-games", ids.join()],
+  queryFn: () => read(`/home/wall/games?ids=${ids.join()}`, wallGameSchema.array()),
+  enabled: ids.length > 0, staleTime: Infinity, gcTime: 60_000,
+});
 export const useYear = (year: number) => useQuery({ queryKey: ["home", "year", year], queryFn: async () => (await call(`/home/year/${year}`)) as YearAnswer });
 export const useTournaments = () => useQuery({ queryKey: ["tournaments"], queryFn: () => read("/home/tournaments", tournamentsSchema), staleTime: 5 * 60_000 });
 

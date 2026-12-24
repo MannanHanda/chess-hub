@@ -346,6 +346,7 @@ Build it backwards: the pieces first, the AI last. That way everything visible w
   - [x] 5c. **Finish.** A Home card, sidebar and search links, the phone layout, and playing by keyboard.
   - [x] 5d. **Go back and forth.** Once a puzzle is over, step through how it might have gone, and back through the game that led to it. *Asked for by Mannan.*
   - [x] 5e. **Arrows.** Draw them with the right mouse button on puzzle and game boards, or right-click a square to mark it. *Asked for by Mannan.* Also fixed: a dragged piece was drawn a sidebar's width too far right.
+  - [x] 5f. **A closer look at the wall.** Rest on a square and the ones around it grow, with a card showing how that game ended. *Asked for by Mannan.*
   - Done when: a new visitor gets a puzzle without setting anything up; every puzzle has one clearly best move and opens the right game at the right move; closing the page halfway loses no finished work; the board stays smooth while the engine searches; nobody can see another person's puzzles.
   - Left out for now: puzzles longer than one move, puzzle ratings, bullet games.
 
@@ -631,6 +632,8 @@ Ideas go here instead of into the current phase.
 - Club leaderboards
 - Cities beyond Glasgow
 - Phone app
+- A Dockerfile for running the project on your own computer, once the code is public. The live server stays without Docker (decision 49)
+- Shrink the stored games, and save each game's time totals at import, before opening up to players with 50,000 games or more (see "Growing it" in `docs/ARCHITECTURE.md`)
 
 ## Sources
 

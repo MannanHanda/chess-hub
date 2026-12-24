@@ -1,4 +1,4 @@
-import { onlineEventSchema, searchAnswerSchema, wallSchema, type StatGame } from "@chess-hub/shared";
+import { onlineEventSchema, searchAnswerSchema, wallGameSchema, wallSchema, type StatGame } from "@chess-hub/shared";
 import { afterEach, expect, test } from "vitest";
 import { fakeSignIn, startTestServer } from "../testing/test-server.ts";
 import { suitable } from "../tournaments/lichess-arenas.ts";
@@ -54,6 +54,14 @@ test("the wall and the recap belong to one person", async () => {
   const get = async (path: string, name: string) => (await server.call(path, "GET", undefined, `person=${name}`)).body;
   expect(wallSchema.parse(await get("/api/home/wall", "ann"))).toMatchObject({ results: "wwl" });
   expect(wallSchema.parse(await get("/api/home/wall", "bob")).ids).toEqual([]);
+  const { ids } = wallSchema.parse(await get("/api/home/wall", "ann"));
+  server.db.prepare("INSERT INTO game_moves (game_id, ply, san) VALUES (?, 1, 'e4'), (?, 2, 'e5')").run(ids[0], ids[0]);
+  const near = wallGameSchema.array().parse(await get(`/api/home/wall/games?ids=${ids.join()}`, "ann"));
+  expect(near.map((game) => [game.oppName, game.moves])).toEqual([["Early", ["e4", "e5"]], ["Variant", []], ["Late", []]]);
+  expect(await get(`/api/home/wall/games?ids=${ids.join()}`, "bob")).toEqual([]);
+  for (const odd of ["", "1;2", Array.from({ length: 61 }, (_, id) => id).join()]) {
+    expect((await server.call(`/api/home/wall/games?ids=${odd}`, "GET", undefined, "person=ann")).status).toBe(400);
+  }
   expect(await get(`/api/home?since=${NOW - 60 * HOUR}`, "ann")).toMatchObject({ newestAt: NOW - HOUR, recap: { kind: "new", games: 2 }, wins: [{ oppName: "Early", oppRating: 1900 }] });
   expect(await get(`/api/home?since=${NOW}`, "ann")).toMatchObject({ recap: { kind: "last_day", games: 1, losses: 1 } });
   expect(await get("/api/home", "bob")).toEqual({ recap: null, newestAt: null, wins: [] });

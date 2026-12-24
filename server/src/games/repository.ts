@@ -1,6 +1,6 @@
 import {
   findOpenings, nextDay, startOfDay,
-  type FoundOpening, type SearchAnswer, type Wall, type GameDetail, type GameFilter, type GameMove, type GamePage, type GameSummary,
+  type FoundOpening, type SearchAnswer, type Wall, type WallGame, type GameDetail, type GameFilter, type GameMove, type GamePage, type GameSummary,
 } from "@chess-hub/shared";
 import type { Db } from "../db/connect.ts";
 import type { User } from "../http/user.ts";
@@ -74,6 +74,7 @@ export function createGameRepository(db: Db) {
     FROM games g JOIN linked_accounts a ON a.id = g.account_id WHERE g.id = ? AND g.user_id = ?`);
   const findMoves = db.prepare("SELECT ply, san, clock_ms AS clockMs, spent_ms AS spentMs FROM game_moves WHERE game_id = ? ORDER BY ply");
 
+  const moveNames = db.prepare("SELECT san FROM game_moves WHERE game_id = ? ORDER BY ply").pluck();
   const everyGame = db.prepare("SELECT id, result, played_at / 1000 AS at FROM games WHERE user_id = ? ORDER BY played_at, id");
   const tally = "COUNT(*) AS games, COALESCE(SUM(result = 'win'), 0) AS wins, COALESCE(SUM(result = 'draw'), 0) AS draws, COALESCE(SUM(result = 'loss'), 0) AS losses";
   // Names that start with what was typed come first, then whoever was played most.
@@ -146,6 +147,12 @@ export function createGameRepository(db: Db) {
       if (!row) return [];
       const { initialFen: _fen, ...summary } = row;
       return [{ ...summary, rated: row.rated === 1 }];
+    }),
+
+    /** A handful of games with their moves, for looking closely at one part of the wall. */
+    closeUp: (user: User, ids: number[]): WallGame[] => ids.flatMap((id) => {
+      const row = findOne.get(id, user.id) as (SummaryRow & { initialFen: string | null }) | undefined;
+      return row ? [{ ...row, rated: row.rated === 1, moves: moveNames.all(id) as string[] }] : [];
     }),
 
     /** Every game, variants included, as small as we can make it. */

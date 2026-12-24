@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { timeClassSchema, type GameSummary } from "./games.ts";
+import { gameSummarySchema, timeClassSchema, type GameSummary } from "./games.ts";
 import type { Recap } from "./stats/recap.ts";
 import type { YearStory } from "./stats/year.ts";
 
@@ -31,6 +31,15 @@ export const wallSchema = z.object({
   at: z.array(z.number()),
 });
 export type Wall = z.infer<typeof wallSchema>;
+
+/** The most games the wall can ask about at once: what its lens shows, and a few to spare. */
+export const WALL_GAMES_LIMIT = 60;
+export const wallGamesQuerySchema = z.object({
+  ids: z.string().regex(/^\d{1,15}(,\d{1,15})*$/).transform((text) => text.split(",").map(Number)).refine((ids) => ids.length <= WALL_GAMES_LIMIT),
+});
+/** Enough to show who, when and where it ended. The moves have no clocks, so sixty games stay small. */
+export const wallGameSchema = gameSummarySchema.extend({ initialFen: z.string().nullable(), moves: z.array(z.string()) });
+export type WallGame = z.infer<typeof wallGameSchema>;
 
 export const onlineEventSchema = z.object({
   id: z.string(), name: z.string(), url: z.string(), timeClass: timeClassSchema,

@@ -1,5 +1,5 @@
 import {
-  bestWins, homeQuerySchema, localDay, PLACES_TIME_ZONE, recap, startOfDay, yearSchema,
+  bestWins, homeQuerySchema, localDay, PLACES_TIME_ZONE, recap, startOfDay, wallGamesQuerySchema, yearSchema,
   type Home, type Tournaments, type YearAnswer,
 } from "@chess-hub/shared";
 import { Router } from "express";
@@ -33,6 +33,8 @@ export function homeRoutes({ games, stats, lichessClient, now }: Parts) {
   });
 
   router.get("/wall", (request, response) => void response.json(games.wall(currentUser(request))));
+
+  router.get("/wall/games", (request, response) => void response.json(games.closeUp(currentUser(request), wallGamesQuerySchema.parse(request.query).ids)));
 
   router.get("/year/:year", (request, response) => {
     const user = currentUser(request);
