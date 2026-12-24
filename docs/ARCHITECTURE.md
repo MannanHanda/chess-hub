@@ -168,7 +168,7 @@ Everything is in one SQLite file. On a host it must be on a permanent disk, or e
 
 - Backups sit on the same disk as the database until there is a host to copy them from. They protect against mistakes, not a lost disk.
 - Restoring an old backup brings back anyone who deleted their account since. Delete them again before opening the site.
-- Google sign-in has only been tested with a pretend Google.
+- While the Google project is in testing, only the test users listed there can sign in. Publish it in the Google console before inviting anyone.
 
 - A group that meets every second week has no night listed, because we can't yet say which weeks.
 - OpenFreeMap doesn't promise to be up. If it's down the map is blank, and the list still works.
