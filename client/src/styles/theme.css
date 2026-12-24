@@ -38,8 +38,8 @@
   --board-dark: light-dark(#7a74c4, #6a66b4);
   /* Every mark on a board has two shades, one for light squares and one for dark. */
   --on-board: #15152cd9;
-  --dot-on-light: #847ecb;
-  --dot-on-dark: #c3bfec;
+  --dot-on-light: #15152c80;
+  --dot-on-dark: #15152c99;
   --moved-on-light: #f2c25f;
   --moved-on-dark: #d8a54e;
   /* Drawn arrows and marked squares: the board's own lilac and pink. */

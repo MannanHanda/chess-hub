@@ -7,7 +7,7 @@ import { Icon } from "./Icon.tsx";
 
 const pickedLook = (square: string): CSSProperties => ({ backgroundColor: shade("moved", square), boxShadow: "inset 0 0 0 0.25rem var(--on-board)" });
 const canGo = (square: string): CSSProperties => ({ backgroundImage: `radial-gradient(circle, ${shade("dot", square)} 18%, transparent 20%)` });
-const canTake = (square: string): CSSProperties => ({ backgroundImage: `radial-gradient(circle, transparent 56%, ${shade("dot", square)} 58% 67%, transparent 69%)` });
+const canTake = (square: string): CSSProperties => ({ backgroundImage: `radial-gradient(circle, transparent 64%, ${shade("dot", square)} 66%)` });
 
 /** What a move turned out to be. "close" is a good move that isn't the best one. */
 export interface Verdict { kind: "right" | "close" | "wrong"; move: Move }
