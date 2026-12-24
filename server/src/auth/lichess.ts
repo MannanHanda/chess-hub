@@ -35,7 +35,7 @@ export function lichessLogin({ db, accounts, jobs, runner, client, appOrigin }: 
     const verifier = random();
     db.prepare("DELETE FROM oauth_attempts WHERE created_at < ?").run(Date.now() - TEN_MINUTES);
     db.prepare("INSERT INTO oauth_attempts (state, user_id, verifier, created_at) VALUES (?, ?, ?, ?)")
-      .run(state, currentUser(db, request).id, verifier, Date.now());
+      .run(state, currentUser(request).id, verifier, Date.now());
     // The cookie ties this attempt to this browser, so nobody can finish it for you.
     response.cookie(COOKIE, state, { ...cookieOptions, maxAge: TEN_MINUTES });
     const query = new URLSearchParams({
@@ -55,7 +55,7 @@ export function lichessLogin({ db, accounts, jobs, runner, client, appOrigin }: 
     // Removed as it is read, so an attempt can only be used once.
     const attempt = db.prepare("DELETE FROM oauth_attempts WHERE state = ? AND created_at >= ? RETURNING user_id AS userId, verifier")
       .get(state, Date.now() - TEN_MINUTES) as { userId: number; verifier: string } | undefined;
-    if (!attempt || attempt.userId !== currentUser(db, request).id) return back("failed");
+    if (!attempt || attempt.userId !== currentUser(request).id) return back("failed");
     if (!code) return back("cancelled");
 
     try {

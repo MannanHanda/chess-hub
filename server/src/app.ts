@@ -4,6 +4,7 @@ import type { Health } from "@chess-hub/shared";
 import { createAccountRepository } from "./accounts/repository.ts";
 import { accountRoutes } from "./accounts/routes.ts";
 import { lichessLogin } from "./auth/lichess.ts";
+import type { SignIn } from "./auth/sign-in.ts";
 import { chatRoutes } from "./chat/routes.ts";
 import { createChat } from "./chat/service.ts";
 import type { ToolContext } from "./chat/tools.ts";
@@ -13,6 +14,11 @@ import { databaseVersion } from "./db/migrate.ts";
 import { createGameRepository } from "./games/repository.ts";
 import { gameRoutes } from "./games/routes.ts";
 import { handleErrors } from "./http/errors.ts";
+import { createLimits, safeHeaders, sameSiteOnly } from "./http/guards.ts";
+import { identify, requireSignIn } from "./http/user.ts";
+import { meRoutes } from "./me/routes.ts";
+import { createErrorLog } from "./ops/errors.ts";
+import { ownerRoutes } from "./ops/routes.ts";
 import { createPlaceRepository } from "./places/repository.ts";
 import { placeRoutes } from "./places/routes.ts";
 import type { Sites } from "./sources/index.ts";
@@ -30,8 +36,12 @@ interface Outside extends Sites {
   claude: Anthropic | null;
   chatSettings: { model: string; dailyLimit: number };
   videos: VideoService;
-  /** Whether this visitor may add and change places. */
-  canEditPlaces: boolean;
+  /** Null on your own computer without a Google key: everyone there is the one local user. */
+  signIn: SignIn | null;
+  ownerEmail: string;
+  /** How many proxies sit in front of us. Trusting too many lets people fake their address. */
+  trustProxy?: number;
+  backupFolder?: string | null;
   now?: () => number;
 }
 
@@ -39,7 +49,7 @@ interface Outside extends Sites {
  * Connects the parts and builds the server without starting it. Everything from the
  * outside world is passed in, so tests can hand over pretend chess sites.
  */
-export function createApp({ db, sources, lichessClient, appOrigin, claude, chatSettings, videos, canEditPlaces, now = Date.now }: Outside) {
+export function createApp({ db, sources, lichessClient, appOrigin, claude, chatSettings, videos, signIn, ownerEmail, trustProxy = 0, backupFolder = null, now = Date.now }: Outside) {
   const accounts = createAccountRepository(db);
   const games = createGameRepository(db);
   const jobs = createJobQueue(db);
@@ -49,26 +59,40 @@ export function createApp({ db, sources, lichessClient, appOrigin, claude, chatS
   const chat = createChat({ db, client: claude, ...chatSettings, tools });
   const runner = createSyncRunner({ db, accounts, games, jobs, sources });
 
+  const logError = createErrorLog(db, now);
+
   const app = express();
   app.disable("x-powered-by");
-  app.use(express.json());
-
+  app.set("trust proxy", trustProxy);
+  app.use(safeHeaders, sameSiteOnly(appOrigin));
   app.get("/api/health", (_request, response) => {
     const health: Health = { status: "ok", databaseVersion: databaseVersion(db) };
     response.json(health);
   });
-  app.use("/api/accounts", accountRoutes({ db, accounts, jobs, runner, sources }));
-  app.use("/api/auth/lichess", lichessLogin({ db, accounts, jobs, runner, client: lichessClient, appOrigin }));
-  app.use("/api/games", gameRoutes({ db, games }));
-  app.use("/api/stats", statsRoutes({ db, stats }));
-  app.use("/api/chat", chatRoutes({ db, chat, stats, now }));
-  app.use("/api/places", placeRoutes({ places, canEdit: canEditPlaces }));
+
+  const limits = createLimits();
+  const who = identify({ db, signIn, ownerEmail, now });
+  app.use("/api/auth/lichess", limits.signIn, who, lichessLogin({ db, accounts, jobs, runner, client: lichessClient, appOrigin }));
+  // The sign-in library reads the request itself, so it has to come before express.json().
+  if (signIn) app.all("/api/auth/*splat", limits.signIn, signIn.handler);
+
+  // From here on every request is identified, counted, and refused unless signed in.
+  app.use("/api", who, limits.everything, requireSignIn, express.json());
+  app.use("/api/me", meRoutes({ db, signInNeeded: signIn !== null, limits }));
+  app.post("/api/accounts", limits.linking);
+  app.use("/api/accounts", accountRoutes({ accounts, jobs, runner, sources }));
+  app.use("/api/games", gameRoutes({ games }));
+  app.use("/api/stats", statsRoutes({ stats }));
+  app.post("/api/chat", limits.chat);
+  app.use("/api/chat", chatRoutes({ chat, stats, now }));
+  app.use("/api/places", placeRoutes({ places, limits }));
   app.use("/api/dashboards", dashboardRoutes({ db, tools }));
+  app.use("/api/owner", ownerRoutes({ db, backupFolder, now }));
 
   app.use("/api", (_request, response) => {
     response.status(404).json({ error: "No such address" });
   });
-  app.use(handleErrors);
+  app.use(handleErrors(logError));
 
-  return { app, runner };
+  return { app, runner, logError };
 }

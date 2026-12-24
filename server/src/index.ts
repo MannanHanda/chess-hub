@@ -1,8 +1,10 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { createApp } from "./app.ts";
+import { createSignIn } from "./auth/sign-in.ts";
 import { readConfig } from "./config.ts";
 import { openDatabase } from "./db/connect.ts";
 import { migrate } from "./db/migrate.ts";
+import { startHousekeeping } from "./ops/housekeeping.ts";
 import { renameOldGames } from "./openings/service.ts";
 import { createSites } from "./sources/index.ts";
 import { createVideoService } from "./videos/service.ts";
@@ -11,9 +13,9 @@ const config = readConfig();
 const db = openDatabase();
 migrate(db);
 const videos = createVideoService({ db, apiKey: config.youtubeKey });
-videos.forgetOld();
-const { app, runner } = createApp({
-  db, ...createSites(config), appOrigin: config.appOrigin, canEditPlaces: config.canEditPlaces, videos, chatSettings: config.chat,
+const { app, runner, logError } = createApp({
+  db, ...createSites(config), appOrigin: config.appOrigin, ownerEmail: config.ownerEmail, trustProxy: config.trustProxy, backupFolder: config.backupFolder,
+  signIn: config.signIn && createSignIn(db, config.appOrigin, config.signIn), videos, chatSettings: config.chat,
   claude: config.chat.apiKey ? new Anthropic({ apiKey: config.chat.apiKey, timeout: 60_000 }) : null,
 });
 
@@ -25,7 +27,11 @@ app.listen(config.port, "127.0.0.1", (error) => {
   }
   console.log(`Server ready on http://127.0.0.1:${config.port}`);
   runner.start();
+  startHousekeeping({ db, backupFolder: config.backupFolder, forgetVideos: () => void videos.forgetOld(), logError });
   renameOldGames(db)
     .then((count) => count > 0 && console.log(`Named the openings of ${count} saved games`))
     .catch((error) => console.error("Could not name openings", error));
 });
+
+// Nobody caught this one, so we can't know what state we're in. Write it down and let the host restart us.
+process.on("uncaughtException", (error) => { logError("Outside any request", error); process.exit(1); });

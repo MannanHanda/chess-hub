@@ -31,18 +31,18 @@ export function dashboardRoutes({ db, tools }: { db: Db; tools: ToolContext }) {
     return id.data;
   };
 
-  router.get("/", (request, response) => void response.json(list.all(currentUser(db, request).id)));
+  router.get("/", (request, response) => void response.json(list.all(currentUser(request).id)));
 
   router.post("/", async (request, response) => {
     const { title, recipes } = newDashboardSchema.parse(request.body);
-    const user = currentUser(db, request);
+    const user = currentUser(request);
     if ((await make(user, recipes)).length !== recipes.length) throw new AppError(400, "One of those pieces can't be saved");
     const { lastInsertRowid } = insert.run(user.id, title, JSON.stringify(recipes), tools.now());
     response.status(201).json({ id: Number(lastInsertRowid) });
   });
 
   router.get("/:id", async (request, response) => {
-    const user = currentUser(db, request);
+    const user = currentUser(request);
     const row = find.get(idFrom(request.params.id), user.id) as { id: number; title: string; recipes: string } | undefined;
     if (!row) throw new AppError(404, "We can't find that dashboard");
     const recipes = z.array(recipeSchema).parse(JSON.parse(row.recipes));
@@ -52,7 +52,7 @@ export function dashboardRoutes({ db, tools }: { db: Db; tools: ToolContext }) {
   });
 
   router.delete("/:id", (request, response) => {
-    if (remove.run(idFrom(request.params.id), currentUser(db, request).id).changes === 0) throw new AppError(404, "We can't find that dashboard");
+    if (remove.run(idFrom(request.params.id), currentUser(request).id).changes === 0) throw new AppError(404, "We can't find that dashboard");
     response.status(204).end();
   });
 

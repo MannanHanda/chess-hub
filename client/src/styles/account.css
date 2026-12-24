@@ -1,0 +1,15 @@
+.page.narrow { max-width: 50rem; }
+.stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); justify-items: start; }
+.stack > .sync-busy, .stack > .log { width: 100%; }
+.stack .link-line { flex-wrap: wrap; max-width: 30rem; }
+.stack .link-line input { min-width: 11rem; }
+.bullets { display: grid; gap: var(--space-2); padding-left: var(--space-5); list-style: disc; }
+.btn.danger { background: var(--bad); border-color: var(--bad); color: var(--on-accent); }
+.been-here { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+.been-here .btn { background: none; color: var(--accent); border-color: var(--line-strong); }
+.foot-link { display: flex; align-items: center; gap: var(--space-2); color: var(--ink); }
+.foot-link:hover { color: var(--accent); }
+.mobile-actions { display: flex; }
+.log { display: grid; }
+.log li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-1) var(--space-4); padding: var(--space-2) 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.btn.danger:hover:not(:disabled) { background: color-mix(in oklab, var(--bad), var(--ink) 14%); }

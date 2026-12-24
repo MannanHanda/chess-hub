@@ -13,20 +13,23 @@
 .when[data-tone="on"] strong { color: var(--good); }
 .when[data-tone="shut"] strong { color: var(--bad); }
 
-/* z-index 0 keeps Leaflet's own layers inside the map, under the phone menu. */
+/* z-index 0 keeps the map's own layers inside it, under the phone menu. */
 .place-map { position: relative; z-index: 0; height: 22rem; border: 1px solid var(--line); border-radius: var(--round-l); overflow: hidden; background: var(--raised); font: inherit; }
-.place-map[data-picking="true"] { cursor: crosshair; }
+.place-map-box { height: 100%; font: inherit; }
+.place-map-off { position: absolute; inset: 0; display: grid; place-items: center; padding: var(--space-5); text-align: center; color: var(--ink-soft); }
+.place-map[data-picking="true"] .maplibregl-canvas-container { cursor: crosshair; }
+.map-pin { width: 28px; height: 28px; padding: 0; border: 0; background: none; cursor: pointer; }
+.map-pin:hover, .map-pin[data-selected] { z-index: 2; }
 .map-pin::before { content: ""; display: block; margin: 0 auto; width: 1.375rem; height: 1.375rem; border: 3px solid #fff; border-radius: 50% 50% 50% 0; rotate: -45deg; background: #5a54c9; box-shadow: 0 2px 6px #0006; transition: scale var(--quick), background var(--quick); }
 .map-pin.draft::before { background: #8d8bb0; }
 .map-pin:hover::before, .map-pin[data-selected]::before { scale: 1.35; background: #c0467a; }
 .map-pin:focus-visible { outline: 3px solid #c0467a; }
-.place-map.leaflet-container .leaflet-control-attribution { background: var(--panel); color: var(--ink-soft); font-size: 0.6875rem; padding: 2px 6px; }
-.place-map.leaflet-container .leaflet-control-attribution a { color: var(--accent); }
-.place-map .leaflet-bar a { background: var(--panel); color: var(--ink); border-color: var(--line); }
-.place-map .leaflet-bar a:hover { background: var(--hover); }
-/* OpenStreetMap has no dark tiles, so we turn the light ones over. */
-:root[data-theme="dark"] .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) grayscale(0.65) brightness(1.05) contrast(0.82); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) grayscale(0.65) brightness(1.05) contrast(0.82); } }
+.place-map .maplibregl-ctrl.maplibregl-ctrl-attrib { background: var(--panel); color: var(--ink-soft); font-size: 0.6875rem; }
+.place-map .maplibregl-ctrl.maplibregl-ctrl-attrib a { color: var(--accent); }
+.place-map .maplibregl-ctrl-group { background: var(--panel); box-shadow: 0 0 0 1px var(--line); }
+.place-map .maplibregl-ctrl-group button + button { border-top-color: var(--line); }
+:root[data-theme="dark"] .place-map .maplibregl-ctrl-icon { filter: invert(1); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .place-map .maplibregl-ctrl-icon { filter: invert(1); } }
 
 .place-back { display: inline-flex; align-items: center; gap: var(--space-1); margin-bottom: var(--space-3); }
 .place-detail { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); align-items: start; }
@@ -63,6 +66,8 @@ textarea { width: 100%; resize: vertical; }
 .piece .place-map { height: 20rem; margin-bottom: var(--space-4); }
 .piece-places { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: var(--space-3); }
 
+/* The credit fills the top of a narrow map, so the zoom buttons move below it. */
+@media (max-width: 560px) { .place-map .maplibregl-ctrl-top-left { top: 1.5rem; } }
 @media (max-width: 900px) {
   .places, .place-detail { grid-template-columns: minmax(0, 1fr); }
   .places > .place-map { position: relative; top: 0; order: -1; height: 40dvh; min-height: 16rem; }

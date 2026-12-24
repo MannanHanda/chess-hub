@@ -23,7 +23,13 @@ export function createAccountRepository(db: Db) {
     WHERE a.user_id = ? ORDER BY a.id`);
   const byId = db.prepare(`SELECT ${columns} FROM linked_accounts WHERE id = ?`);
   const byName = db.prepare(`SELECT ${columns} FROM linked_accounts WHERE user_id = ? AND source = ? AND username = ?`);
-  const insert = db.prepare("INSERT INTO linked_accounts (user_id, source, username) VALUES (?, ?, ?) ON CONFLICT DO NOTHING");
+  const insert = db.prepare("INSERT INTO linked_accounts (id, user_id, source, username) VALUES (?, ?, ?, ?)");
+  // A removed account's number is never used again, so an import still running for it has nowhere to go.
+  const create = db.transaction((userId: number, source: Source, username: string) => {
+    const id = db.prepare("INSERT INTO account_numbers DEFAULT VALUES").run().lastInsertRowid;
+    db.prepare("DELETE FROM account_numbers WHERE id < ?").run(id);
+    insert.run(id, userId, source, username);
+  });
   const readCheckpoint = db.prepare(`
     SELECT resource, etag, cursor, complete, game_count AS gameCount, fetched_at AS fetchedAt
     FROM sync_state WHERE account_id = ? AND resource = ?`);
@@ -51,7 +57,7 @@ export function createAccountRepository(db: Db) {
     find: (id: number) => byId.get(id) as AccountRow | undefined,
     /** Finds the account or creates it. */
     link(userId: number, source: Source, username: string): AccountRow {
-      insert.run(userId, source, username);
+      if (!byName.get(userId, source, username)) create(userId, source, username);
       return byName.get(userId, source, username) as AccountRow;
     },
     unlink: (id: number) => void db.prepare("DELETE FROM linked_accounts WHERE id = ?").run(id),

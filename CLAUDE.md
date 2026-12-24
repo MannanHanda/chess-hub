@@ -28,7 +28,7 @@ Mannan: a Computing Science student and serious club player. He directs and you 
 - TypeScript everywhere. Node 22 or later.
 - `client/`: React + Vite. `server/`: Express. `shared/`: types and pure stats functions.
 - SQLite through `better-sqlite3`, with plain SQL and numbered migration files. No ORM.
-- `chess.js` for rules, `react-chessboard` for boards, `recharts` for charts, plain `leaflet` for the map.
+- `chess.js` for rules, `react-chessboard` for boards, `recharts` for charts, `maplibre-gl` with OpenFreeMap for the map. `better-auth` for sign-in.
 - `zod` to check anything arriving from outside. `vitest` for tests.
 - `@anthropic-ai/sdk` for the AI, called from the server only.
 - The dev machine is Windows. Commands and scripts must work in PowerShell.
@@ -63,5 +63,7 @@ Create these in Phase 0 and keep this list correct:
 - `npm test`: run all tests
 - `npm run check`: type-check, lint and test. Must pass before any step is ticked
 - `npm run db:migrate`: apply database migrations
+- `npm run db:backup`: back up the database to `data/backups` and keep the newest seven
+- `npm run db:restore -- data/backups/<name>.db.gz`: unpack a backup to `data/restored.db`. Never touches the live file
 - `npm run places:drafts`: add the starter places to the map as drafts. Safe to run twice
 - `npm run chat:test`: ask the AI the 30 test questions and mark them (costs money). `-- --no-ai` checks the questions for free

@@ -58,11 +58,11 @@ What is already in place, and what to change when it stops being enough.
 
 | When | Already there | Then do |
 | --- | --- | --- |
-| Many users | Every private row has `user_id`. Every route gets the user from `currentUser()` | Phase 7: make `currentUser()` read a sign-in session |
+| Many users | Every private row has `user_id`. Every route gets the user from `currentUser()`, which reads the sign-in session | Nothing |
 | Long game lists | Pages use a cursor, so page 200 costs the same as page 1 | Nothing |
 | Many imports at once | A database queue with one lane per site. Claiming a job is a single statement | Run `runner.start()` in its own process. Keep **one** per site: the sites allow one request at a time, so more workers would not help |
 | One huge account blocks others | Work is saved in small steps | Put a job back in the queue after N steps so accounts take turns |
-| More than one server | Nothing important is kept in memory | Move from SQLite to Postgres. Only the repositories and `db/` hold SQL, though they would need to become `async` |
+| More than one server | Only rate limit counts and the stats cache are kept in memory | Move from SQLite to Postgres. Only the repositories and `db/` hold SQL, though they would need to become `async` |
 | Imports use a whole processor core | Replaying pauses between games so pages still load | Do the replaying in a worker thread, or run the importer as its own process |
 | A player with over 50,000 games | Stats are cached, and only worked out when asked for | Save each game's time totals as columns at import, so stats stop reading every move |
 | A third chess site | The `GameSource` interface | Write one file and list it in `sources/index.ts` |
@@ -129,7 +129,7 @@ pieces    <-----   one JSON object per line
 - **Same numbers as the Stats page.** The tools in `server/src/chat/tools.ts` and the page both ask `server/src/stats/service.ts`, and share its cache.
 - **Shapes live in one place.** `shared/src/pieces.ts` describes every piece. The server and browser both check against it.
 - **To add a piece:** add its shape there, its component in `PieceView.tsx`, and let a tool return it. TypeScript points at what is missing. `/dev/pieces` shows them all with made-up data.
-- **To add a tool:** add it to `dataTools`. The chat, dashboards and tests pick it up from there. Phase 6's `find_places` goes here.
+- **To add a tool:** add it to `dataTools`. The chat, dashboards and tests pick it up from there. Phase 6 added `find_places` this way.
 - **Outside text is only data.** Usernames and video titles could contain instructions. The tools can only read this one player's games, so the worst a trick could do is a strange sentence.
 - **What leaves the computer:** the question, the results that answer it, and the usernames in any games looked up go to Anthropic. A video topic goes to YouTube. The player's email never does.
 
@@ -141,13 +141,37 @@ pieces    <-----   one JSON object per line
 - **Storage:** `server/src/places/repository.ts`. A place has weekly nights (`place_sessions`) and closed days (`place_closures`).
 - **Life of a place:** draft, then confirmed and live, then perhaps closed for good. `npm run places:drafts` adds the starters in `server/src/places/starters.ts` as drafts, and is safe to run twice.
 - **Chat:** `find_places` only ever sees live places.
-- **Map:** plain Leaflet in `client/src/components/places/PlaceMap.tsx`, loaded only on pages with a map. The map pictures come from OpenStreetMap, so OpenStreetMap sees a visitor's internet address, as with any embedded map.
+- **Map:** MapLibre in `client/src/components/places/PlaceMap.tsx`, loaded only on pages with a map. `mapStyle.ts` draws it in our colours from OpenFreeMap's tiles, so OpenFreeMap sees a visitor's internet address, as with any embedded map.
+
+## Who is asking
+
+```
+request -> safeHeaders, sameSiteOnly   another website can't change anything
+        -> identify                    reads the session cookie, finds or makes the user
+        -> limits.everything           300 a minute per person. Chat, linking and others are stricter
+        -> requireSignIn               401, unless the address is on a short open list
+        -> the route                   currentUser(request) gives the user, and every query uses its id
+```
+
+- **Two tables of people.** `auth_users` belongs to Better Auth. `users` is ours, joined by `users.auth_id`. The rest of the app only knows ours, so changing the library would touch one file, `server/src/auth/sign-in.ts`.
+- **On your own computer** there is no Google key and so no sign-in: everyone is the one local user, and the owner. The server refuses to start like that on a public address.
+- **The owner** is whoever signs in with `OWNER_EMAIL`, as checked by Google. Their first sign-in takes over the local user's games.
+- **Adding a table with private data:** give it `user_id ... REFERENCES users(id) ON DELETE CASCADE`, and add it to the download in `server/src/me/routes.ts` and to the privacy page. A test checks that deleting someone empties every table with a `user_id`.
+
+## Where the data lives, and what a restart does
+
+Everything is in one SQLite file. On a host it must be on a permanent disk, or every restart would wipe it. A restart loses only what is in memory: rate limit counts and cached stats. Sessions, the import queue and its checkpoints are in the file, so people stay signed in and imports carry on.
+
+`server/src/ops/housekeeping.ts` looks once an hour. It makes the day's backup, and throws away questions after 90 days, visits after 180 and errors after 30. The privacy page repeats those numbers, so change both together.
 
 ## Known limits
 
+- Backups sit on the same disk as the database until there is a host to copy them from. They protect against mistakes, not a lost disk.
+- Restoring an old backup brings back anyone who deleted their account since. Delete them again before opening the site.
+- Google sign-in has only been tested with a pretend Google.
+
 - A group that meets every second week has no night listed, because we can't yet say which weeks.
-- OpenStreetMap's free map pictures are for light use. A busy public site needs a paid or self-hosted source.
-- Nothing stops one person filling the suggestions tray, which holds 100. Limits per visitor come with Phase 7.
+- OpenFreeMap doesn't promise to be up. If it's down the map is blank, and the list still works.
 
 - The number check can't tell that a true number was used about the wrong thing. The chart beside it can.
 - An opening outside a player's 200 most played exact lines can't be asked about by its exact name.
@@ -155,4 +179,4 @@ pieces    <-----   one JSON object per line
 
 - Lichess finds games by when they **began**. A daily game that began over three days before the last sync and ended after it is missed until the account is removed and added again.
 - The queue for each site assumes one server process talks to that site.
-- Every page is open to whoever can reach the server. That is fine while it only listens on this computer. Phase 7 must add sign-in before it goes online.
+- The server still only listens on this computer, and doesn't serve the built pages itself. Both change when there is a host.

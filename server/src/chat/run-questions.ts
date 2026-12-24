@@ -3,7 +3,7 @@ import { localDay, periodRange, type ChatEvent, type Piece } from "@chess-hub/sh
 import { readConfig } from "../config.ts";
 import { openDatabase } from "../db/connect.ts";
 import { createGameRepository } from "../games/repository.ts";
-import { currentUser } from "../http/user.ts";
+import { localUser } from "../http/user.ts";
 import { createPlaceRepository } from "../places/repository.ts";
 import { createStatsRepository } from "../stats/repository.ts";
 import { createStatsService } from "../stats/service.ts";
@@ -19,7 +19,7 @@ import { runDataTool, type ToolContext } from "./tools.ts";
  */
 const config = readConfig();
 const db = openDatabase();
-const user = currentUser(db);
+const user = localUser(db);
 const now = Date.now;
 const games = createGameRepository(db);
 const stats = createStatsService(createStatsRepository(db));

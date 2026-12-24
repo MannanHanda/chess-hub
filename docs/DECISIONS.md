@@ -118,3 +118,29 @@ There is no sign-in until Phase 7. The server only creates the editing addresses
 
 **39. Suggestions ask for no name or email.** (Phase 6)
 We don't need them, and what we don't keep can't leak. The cost is that we can't ask a follow-up question.
+
+**40. Google sign-in first, email links later.** (Phase 7)
+We never hold a password. Email links need an email service and a web address of our own, which cost money. The cost is that everyone needs a Google account. We ask only for name and email, and blank out Google's tokens before they are saved.
+
+**41. Everything is private unless listed.** (Phase 7)
+One check in front of every route refuses anyone not signed in, apart from three addresses. A new route that forgets to think about privacy is closed, not open. Someone else's game answers "not found", the same as one that doesn't exist.
+
+**42. A person's number, and a linked account's, is never used twice.** (Phase 7)
+SQLite gives a deleted row's number to the next new one. An import still running for a removed account could then have filled a stranger's new account. Two small tables remember the last number used.
+
+**43. Deleting is immediate, and overwrites.** (Phase 7)
+Every private table follows `users` through its foreign key, so one delete removes everything. SQLite normally leaves deleted text in the file until the space is reused, so for this we tell it to overwrite. Backups can't be edited, so they are kept for a week and the page says so.
+
+**44. Rate limits count people, not addresses, once they are signed in.** (Phase 7)
+A whole club on one wifi shares an internet address. Counts are in memory, which is right for one server.
+
+**45. Usage is one row per person per day, and the questions asked.** (Phase 7)
+That answers "did they come back?" and "what do they want?" without following anyone around the site. The owner's page never puts a name beside a question.
+
+**46. MapLibre and OpenFreeMap replace Leaflet and OpenStreetMap's tiles.** (Phase 7)
+OpenStreetMap's own tiles are for light use, and had no dark version. The base map from glasgow-casefiles had already solved both. Its 3D city was left out. The cost is a bigger download (about 270 KB plus a worker file, zipped) on pages with a map.
+
+**47. Stats refresh during an import each time the games double.** (Phase 7)
+A new player used to wait for the whole import to see anything. Now the first month gives a first look, labelled as partial. Doubling means about ten refreshes for a big history, not one a second.
+
+Decision 38 is replaced: editing places now belongs to the signed-in owner.

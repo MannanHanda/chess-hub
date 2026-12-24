@@ -2,7 +2,7 @@ import { matchesPlace, placeClock, type Place, type PlaceInput } from "@chess-hu
 import { afterEach, expect, test } from "vitest";
 import { runDataTool, type ToolContext } from "../chat/tools.ts";
 import { readConfig } from "../config.ts";
-import { startTestServer } from "../testing/test-server.ts";
+import { fakeSignIn, startTestServer } from "../testing/test-server.ts";
 import { addStarters } from "./add-starters.ts";
 import { createPlaceRepository } from "./repository.ts";
 
@@ -17,7 +17,7 @@ const input = (changes: Partial<PlaceInput> = {}): PlaceInput => ({
 const at = (day: string, time = "12:00") => () => Date.parse(`${day}T${time}:00Z`);
 
 test("a place is saved, changed and shown with the day it was confirmed", async () => {
-  server = await startTestServer({ canEditPlaces: true });
+  server = await startTestServer();
   const { body } = await server.call("/api/places", "POST", input());
   await server.call(`/api/places/${body.id}`, "PUT", input({ name: "New Name", confirmed: false, closures: [{ from: "2026-12-24", to: "2027-01-10", reason: "Festive" }] }));
   const { places } = (await server.call("/api/places")).body;
@@ -27,32 +27,40 @@ test("a place is saved, changed and shown with the day it was confirmed", async 
 });
 
 test("nothing goes live until someone has confirmed it", async () => {
-  server = await startTestServer({ canEditPlaces: true });
+  server = await startTestServer();
   expect((await server.call("/api/places", "POST", input({ confirmed: false }))).status).toBe(400);
   expect((await server.call("/api/places", "POST", input({ confirmed: false, status: "draft" }))).status).toBe(201);
   expect((await server.call("/api/places", "POST", input({ notes: "Nice cafe. To ask: the cost?" }))).status).toBe(400);
 });
 
 test("visitors never receive drafts and can't change anything", async () => {
-  server = await startTestServer();
+  server = await startTestServer({ signIn: fakeSignIn, ownerEmail: "ann@example.com" });
   addStarters(server.db, at("2026-12-24"));
   createPlaceRepository(server.db, at("2026-12-24")).save(input());
   const { body } = await server.call("/api/places");
   expect(body.canEdit).toBe(false);
   expect(body.places.map((place: Place) => place.name)).toEqual(["Test Club"]);
+  expect((await server.call("/api/places", "GET", undefined, "person=ann")).body.canEdit).toBe(true);
+  // Someone who typed in the owner's email without proving it is not the owner.
+  expect((await server.call("/api/places", "GET", undefined, "person=ann;unchecked=1")).body.canEdit).toBe(false);
   for (const [path, method] of [["/api/places", "POST"], ["/api/places/1", "PUT"], ["/api/places/reports", "GET"], ["/api/places/reports/1/done", "PUT"]] as const) {
-    expect((await server.call(path, method, method === "GET" ? undefined : input())).status).toBe(404);
+    expect((await server.call(path, method, method === "GET" ? undefined : input(), "person=bob")).status).toBe(404);
+    expect((await server.call(path, method, method === "GET" ? undefined : input())).status).toBe(401);
   }
 });
 
-test("editing switches off once the app has a real address", () => {
-  expect(readConfig({}).canEditPlaces).toBe(true);
-  expect(readConfig({ APP_ORIGIN: "https://chess.example" }).canEditPlaces).toBe(false);
-  expect(readConfig({ APP_ORIGIN: "https://localhost.example" }).canEditPlaces).toBe(false);
+test("the server won't start on a public address without sign-in", () => {
+  const google = { GOOGLE_CLIENT_ID: "a", GOOGLE_CLIENT_SECRET: "b", AUTH_SECRET: "x".repeat(32) };
+  expect(readConfig({}).signIn).toBeNull();
+  expect(() => readConfig({ APP_ORIGIN: "https://chess.example" })).toThrow("sign-in");
+  expect(() => readConfig({ APP_ORIGIN: "https://localhost.example" })).toThrow("sign-in");
+  expect(() => readConfig({ APP_ORIGIN: "http://chess.example", ...google })).toThrow("https");
+  expect(() => readConfig({ ...google, AUTH_SECRET: "short" })).toThrow("AUTH_SECRET");
+  expect(readConfig({ APP_ORIGIN: "https://chess.example", ...google }).signIn).not.toBeNull();
 });
 
 test("suggestions wait for the owner, and a draft can't be reported", async () => {
-  server = await startTestServer({ canEditPlaces: true });
+  server = await startTestServer();
   const live = createPlaceRepository(server.db, at("2026-12-24")).save(input());
   const draft = createPlaceRepository(server.db, at("2026-12-24")).save(input({ status: "draft" }));
   expect((await server.call("/api/places/reports", "POST", { placeId: null, message: "The cafe on my street has boards" })).status).toBe(201);

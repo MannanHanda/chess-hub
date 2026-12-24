@@ -10,8 +10,8 @@ export function OpenSourcePage() {
         </li>
         <li><strong>chess.js</strong> (BSD-2-Clause) knows the rules, and <strong>react-chessboard</strong> (MIT) draws the board.</li>
         <li>Opening names come from the public-domain <a href="https://github.com/lichess-org/chess-openings">Lichess openings list</a>, and <strong>Recharts</strong> (MIT) draws the charts.</li>
-        <li>Maps are © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, drawn with <strong>Leaflet</strong> (BSD-2-Clause).</li>
-        <li><strong>React</strong>, <strong>Vite</strong>, <strong>Express</strong> and <strong>better-sqlite3</strong> (all MIT).</li>
+        <li>Maps use data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, in the <a href="https://openmaptiles.org/">OpenMapTiles</a> format, sent by <a href="https://openfreemap.org/">OpenFreeMap</a> and drawn with <strong>MapLibre</strong> (BSD-3-Clause).</li>
+        <li><strong>React</strong>, <strong>Vite</strong>, <strong>Express</strong>, <strong>Better Auth</strong> and <strong>better-sqlite3</strong> (all MIT).</li>
       </ul>
     </main>
   );

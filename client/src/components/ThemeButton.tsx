@@ -1,10 +1,6 @@
 import { useState } from "react";
+import { isDark } from "../theme.ts";
 import { Icon } from "./Icon.tsx";
-
-const isDark = () => {
-  const chosen = document.documentElement.dataset.theme;
-  return chosen ? chosen === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
-};
 
 /** Switches light and dark. index.html reads the choice back before the first paint. */
 export function ThemeButton() {

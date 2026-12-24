@@ -13,9 +13,12 @@ Then copy `.env.example` to `.env`, fill in `CONTACT_EMAIL`, and restart. Chess.
 
 The chat needs `ANTHROPIC_API_KEY` and YouTube search needs `YOUTUBE_API_KEY`. Both are optional, and `.env.example` says where to get them. Everything else works without them.
 
+On your own computer there is no sign-in. To try it, add a Google key: `.env.example` says how. A public address won't start without one.
+
 Open http://localhost:5173 and link an account. Press Ctrl+C to stop.
 
 - `npm run check` runs the type checks, lint and tests.
+- `npm run db:backup` copies the database to `data/backups`, and `npm run db:restore -- <file>` unpacks one beside it.
 - `npm run places:drafts` adds places to confirm to the Glasgow map. Only you can see drafts.
 - `npm run chat:test` asks the AI 30 questions about your games and marks the answers. Add `-- --no-ai` to check the questions for free.
 - `docs/ARCHITECTURE.md` says how it fits together, and `docs/DECISIONS.md` says why.

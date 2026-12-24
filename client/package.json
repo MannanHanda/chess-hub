@@ -13,7 +13,7 @@
     "@fontsource-variable/schibsted-grotesk": "^5.3.1",
     "@tanstack/react-query": "^5.108.9",
     "chess.js": "^1.4.0",
-    "leaflet": "^1.9.4",
+    "maplibre-gl": "^6.23.1",
     "react": "^19.3.1",
     "react-chessboard": "^5.12.4",
     "react-dom": "^19.3.1",
@@ -23,7 +23,6 @@
     "stockfish": "^19.0.2"
   },
   "devDependencies": {
-    "@types/leaflet": "^1.9.23",
     "@types/node": "^22.20.8",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",

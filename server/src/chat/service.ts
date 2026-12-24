@@ -34,7 +34,7 @@ export function createChat({ db, client, model, dailyLimit, tools: context }: Op
 
   async function ask(user: User, { question, earlier }: z.output<typeof chatRequestSchema>, emit: Emit, signal: AbortSignal): Promise<void> {
     if (!client) return emit({ type: "error", text: "The chat needs an AI key. Everything else works without one." });
-    const id = usage.start(user, model);
+    const id = usage.start(user, model, question);
     if (id === null) return emit({ type: "error", text: `That's all ${dailyLimit} questions for today. They start again at midnight.` });
 
     const facts = noFacts();

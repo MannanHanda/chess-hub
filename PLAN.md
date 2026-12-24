@@ -271,7 +271,7 @@ Build it backwards: the pieces first, the AI last. That way everything visible w
 **Status, 24 December 2026:** built, with 13 drafts to confirm. Still to do: 6.8, and one real "where can I play tonight?" in the chat once there is an AI key (6.7). The tool behind it is tested on three different days.
 
 - [x] 6.1 Add the `places` and `place_sessions` tables. Every place has a `last_checked` date and a `source`.
-- [x] 6.2 Show the map with plain Leaflet and OpenStreetMap tiles, plus a list view beside it.
+- [x] 6.2 Show the map with plain Leaflet and OpenStreetMap tiles, plus a list view beside it. *Changed in Phase 7 to MapLibre and OpenFreeMap. See DECISIONS 46.*
 - [x] 6.3 Place page: what it is, which nights, cost, who it suits, whether beginners are welcome, website, last checked.
 - [x] 6.4 Filters: tonight, this week, beginner friendly, casual or competitive, has boards.
 - [x] 6.5 Build a simple private admin page for adding and editing places.
@@ -304,16 +304,18 @@ Build it backwards: the pieces first, the AI last. That way everything visible w
 
 **Goal:** ten real people use it.
 
-- [ ] 7.1 Add email sign-in with a well-maintained library. Don't write password handling by hand.
-- [ ] 7.2 Check every request only returns the signed-in user's private data. Write tests where user A tries to read user B's data.
+**Status, 24 December 2026:** everything that works without a host is built. Changes agreed with Mannan: Google sign-in comes first, because email links need a paid-for web address and an email service. Hosting waits for budget.
+
+- [ ] 7.1 Add sign-in with a well-maintained library (Better Auth, with Google). Don't write password handling by hand. *Built and tested against a pretend Google. Tick it once Mannan has made a Google key and signed in for real. Email links can come later.*
+- [x] 7.2 Check every request only returns the signed-in user's private data. Write tests where user A tries to read user B's data.
 - [ ] 7.3 Host the server somewhere with a permanent disk, because SQLite is a file. Compare two or three hosts' current prices first.
-- [ ] 7.4 Set up HTTPS, daily database backups and error logging. Restore one backup to prove it works.
-- [ ] 7.5 Add rate limits to every route, with a stricter one on chat.
-- [ ] 7.6 Write a plain privacy page. Add "Download my data" and "Delete my account", and make both really work.
-- [ ] 7.7 Add the "Not affiliated with Chess.com" line and the open source page.
+- [ ] 7.4 Set up HTTPS, daily database backups and error logging. Restore one backup to prove it works. *Backups and the error log are done, and a real backup was restored with all 13,454 games. Left: HTTPS, and copying backups off the server, both once there is a host.*
+- [x] 7.5 Add rate limits to every route, with a stricter one on chat.
+- [x] 7.6 Write a plain privacy page. Add "Download my data" and "Delete my account", and make both really work.
+- [x] 7.7 Add the "Not affiliated with Chess.com" line and the open source page.
 - [ ] 7.8 Email legal@chess.com describing the app. Their guidance invites developers to ask if unsure.
-- [ ] 7.9 First visit: username to first interesting stat, with as few steps as possible. Load the newest month first.
-- [ ] 7.10 Record simple usage: who came back in week two, and which questions people ask. Say so on the privacy page.
+- [x] 7.9 First visit: username to first interesting stat, with as few steps as possible. Load the newest month first.
+- [x] 7.10 Record simple usage: who came back in week two, and which questions people ask. Say so on the privacy page.
 - [ ] 7.11 Invite ten people from the chess society and a club. Watch three of them use it in person without helping.
 
 **Done when**
@@ -529,10 +531,10 @@ The AI sends "draw a results bar for result r1". It never sends the figures for 
 - Refresh or delete stored API results within 30 days.
 - Use the normal YouTube player, and don't hide its branding.
 
-**OpenStreetMap tiles**
+**OpenFreeMap tiles** (replaced OpenStreetMap's own, which are for light use only)
 
-- Use `https://tile.openstreetmap.org/{z}/{x}/{y}.png`, with visible credit. Don't download in bulk.
-- There is no uptime promise, so keep the address in settings and be ready to switch.
+- `https://tiles.openfreemap.org/planet`. Free, no key, no limit on map views, credit required. Don't download in bulk.
+- There is no uptime promise. The address is in `client/src/components/places/mapStyle.ts`.
 
 **Claude API**
 
@@ -550,11 +552,13 @@ The AI sends "draw a results bar for result r1". It never sends the figures for 
 | chess.js | 1.4.0 | BSD-2-Clause |
 | react-chessboard | 5.12.4 | MIT |
 | recharts | 3.11.3 | MIT |
-| leaflet | 1.9.4 | BSD-2-Clause |
+| maplibre-gl | 6.23.1 | BSD-3-Clause |
+| better-auth | 1.7.32 | MIT |
+| express-rate-limit | 8.7.6 | MIT |
 | stockfish | 19.0.2 | GPL-3.0 |
 | vitest | 5.1.2 | MIT |
 
-Plain Leaflet is used because `react-leaflet` has an unusual licence (Hippocratic 2.1). Recheck any version with `npm view <name> version license`.
+Recheck any version with `npm view <name> version license`.
 
 ## Reference E: test numbers from real games
 

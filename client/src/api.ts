@@ -1,5 +1,5 @@
 import {
-  accountListSchema, chatEventSchema, chatInfoSchema, dashboardListSchema, dashboardSchema, gameDetailSchema, gamePageSchema, placeListSchema, reportListSchema,
+  accountListSchema, chatEventSchema, chatInfoSchema, dashboardListSchema, dashboardSchema, gameDetailSchema, gamePageSchema, meSchema, ownerReportSchema, placeListSchema, reportListSchema,
   type ChatEvent, type ChatRequest, type GameFilter, type LinkAccount, type NewDashboard, type NewReport, type PlaceInput, type StatsReport,
 } from "@chess-hub/shared";
 import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -36,26 +36,33 @@ export function filterQuery(filter: Record<string, string | undefined>): string 
   return new URLSearchParams(set).toString();
 }
 
+export const useMe = () => useQuery({ queryKey: ["me"], queryFn: () => read("/me", meSchema), staleTime: 5 * 60_000 });
+export const deleteMyAccount = () => send("/me", "DELETE", { confirm: "delete" });
+export const useOwnerReport = () => useQuery({ queryKey: ["owner"], queryFn: () => read("/owner/report", ownerReportSchema) });
+
 export function useAccounts() {
+  const signedIn = useMe().data?.signedIn ?? false;
   const queries = useQueryClient();
   const accounts = useQuery({
     queryKey: ["accounts"],
     queryFn: () => read("/accounts", accountListSchema),
+    enabled: signedIn,
     // Ask every second while an import is running, and not at all otherwise.
     refetchInterval: ({ state }) =>
       state.data?.some(({ job }) => job?.status === "queued" || job?.status === "running") ? 1000 : false,
   });
 
-  // New games make the list out of date straight away. Stats take real work, so they wait
-  // for the import to finish instead of being worked out again every second.
+  // New games make the list out of date straight away. Stats take real work, so during
+  // an import they are only worked out again each time the number of games doubles. A new
+  // player sees their first stats after one month of games, not after ten years of them.
   const arrived = accounts.data?.map((account) => `${account.id}:${account.gameCount}`).join();
-  const finished = accounts.data?.map((account) => `${account.id}:${account.lastSyncedAt}`).join();
+  const worthCounting = accounts.data?.map((account) => `${account.id}:${account.lastSyncedAt}:${account.job?.status === "running" ? Math.floor(Math.log2(account.gameCount + 1)) : ""}`).join();
   useEffect(() => {
     if (arrived !== undefined) void queries.invalidateQueries({ queryKey: ["games"] });
   }, [queries, arrived]);
   useEffect(() => {
-    if (finished !== undefined) void queries.invalidateQueries({ queryKey: ["stats"] });
-  }, [queries, finished]);
+    if (worthCounting !== undefined) void queries.invalidateQueries({ queryKey: ["stats"] });
+  }, [queries, worthCounting]);
   return accounts;
 }
 

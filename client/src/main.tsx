@@ -1,6 +1,6 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter } from "react-router";
 import "@fontsource-variable/schibsted-grotesk";
 import "./styles/theme.css";
@@ -12,10 +12,13 @@ import "./styles/board.css";
 import "./styles/stats.css";
 import "./styles/ask.css";
 import "./styles/places.css";
+import "./styles/account.css";
 import { App } from "./App.tsx";
 import { ApiError } from "./api.ts";
 
-const queries = new QueryClient({
+const queries: QueryClient = new QueryClient({
+  // Signed out somewhere else, or the session ran out: ask again who we are, and the page offers sign-in.
+  queryCache: new QueryCache({ onError: (error) => { if (error instanceof ApiError && error.status === 401) void queries.invalidateQueries({ queryKey: ["me"] }); } }),
   defaultOptions: {
     queries: {
       staleTime: 30_000,
