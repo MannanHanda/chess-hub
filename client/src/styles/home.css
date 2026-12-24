@@ -90,7 +90,9 @@
 .wall-years button[aria-pressed="true"] { color: var(--on-accent); background: var(--accent); }
 .wall-box, .wall-squares { position: relative; }
 .wall-box canvas { display: block; cursor: pointer; touch-action: pan-y; }
-.wall-mark { position: absolute; border: 2px solid var(--ink); border-radius: 3px; pointer-events: none; }
+.wall-mark, .wall-over { position: absolute; border: 2px solid var(--ink); border-radius: 3px; pointer-events: none; }
+.wall-over { border-width: 1px; opacity: 0.7; }
+.wall-mark[data-held="true"] { box-shadow: 0 0 0 3px var(--panel), 0 0 0 5px var(--ink); }
 .wall-body { display: grid; grid-template-columns: minmax(0, 1fr) 14.5rem; gap: var(--space-6); align-items: start; }
 /* It has its own place beside the squares and stays in view, so nothing ever covers them. */
 .wall-panel { position: sticky; top: var(--space-5); display: grid; gap: var(--space-4); font-size: var(--text-s); }
@@ -107,7 +109,7 @@
 .wall-words { display: grid; gap: 2px; }
 .wall-words > * { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .wall-words strong { font-size: var(--text-m); }
-.wall-words > :last-child { margin-top: var(--space-2); justify-self: start; }
+.wall-do { display: flex; gap: var(--space-2); }
 
 .best-wins, .play-next { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(24rem, 100%), 1fr)); gap: var(--space-4); }
 .best-win { display: grid; align-content: start; gap: var(--space-4); }
@@ -135,7 +137,8 @@
 @media (max-width: 560px) {
   .wall-body { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
   .wall-panel { order: -1; top: 0; z-index: 3; grid-template-columns: 7rem minmax(0, 1fr); gap: var(--space-3); padding-block: var(--space-3); background: var(--panel); }
-  .wall-near { grid-column: 1 / -1; grid-row: 2; }
+  .wall-end { grid-row: 1 / 3; }
+  .wall-near { grid-column: 1 / -1; grid-row: 3; }
   .wall-near i:nth-child(-n+9), .wall-near i:nth-child(n+37) { display: none; }
   .best-lead { grid-template-columns: minmax(0, 7.5rem) minmax(0, 1fr); gap: var(--space-4); }
   .best-rating { font-size: 2.25rem; }

@@ -13,13 +13,13 @@ const EMPTY = "8/8/8/8/8/8/8/8";
 
 interface Props {
   ref: Ref<HTMLElement>; wall: Wall; plan: Layout; index: number;
-  /** A mouse is on the wall, where a click opens the game, so the link isn't needed. */
-  pointing: boolean;
+  held: boolean;
   onPick: (index: number) => void;
+  onLetGo: () => void;
 }
 
 /** One game from the wall: how it ended, its neighbours made bigger, and who it was against. It has its own place, so it never covers the wall. */
-export const WallPanel = memo(function WallPanel({ ref, wall, plan, index, pointing, onPick }: Props) {
+export const WallPanel = memo(function WallPanel({ ref, wall, plan, index, held, onPick, onLetGo }: Props) {
   const id = wall.ids[index]!;
   const blocks = useMemo(() => blocksAround(plan, index).map((block) => block.map((one) => wall.ids[one]!)), [plan, index, wall]);
   const answers = useQueries({ queries: blocks.map(wallBlock) });
@@ -32,7 +32,7 @@ export const WallPanel = memo(function WallPanel({ ref, wall, plan, index, point
         {game && !pieces && <p>We can't draw the end of this one</p>}
       </div>
       <div className="wall-near" aria-hidden="true">
-        {gamesNear(plan, index).map((near, nth) => <i key={nth} data-result={near === null ? "gap" : wall.results[near]} onPointerUp={() => near !== null && onPick(near)} />)}
+        {gamesNear(plan, index).map((near, nth) => <i key={nth} data-result={near === null ? "gap" : wall.results[near]} onClick={() => near !== null && onPick(near)} />)}
       </div>
       <div className="wall-words">
         <strong>{game ? outcome(game) : words[wall.results[index]!]}</strong>
@@ -40,7 +40,10 @@ export const WallPanel = memo(function WallPanel({ ref, wall, plan, index, point
         <span className="quiet">{formatDate(wall.at[index]! * 1000)}</span>
         <span className="quiet">{game ? game.openingName ?? "No named opening" : "\u00a0"}</span>
         <span className="quiet">{game ? `${timeClassNames[game.timeClass]} ${timeControl(game)} on ${sourceNames[game.source]}, ${Math.ceil(game.plyCount / 2)} moves` : "\u00a0"}</span>
-        {pointing ? <span className="quiet">Click to open it</span> : <GameLink id={id} door="wall-link" className="link" growFrom={() => document.querySelector<HTMLElement>(".wall-end .board-square")}>Open this game</GameLink>}
+      </div>
+      <div className="wall-do">
+        <GameLink id={id} door="wall-link" className="btn small" growFrom={() => document.querySelector<HTMLElement>(".wall-end .board-square")}>Open this game</GameLink>
+        {held && <button type="button" className="btn small bare" title="Or press Esc" onClick={onLetGo}>Let go</button>}
       </div>
     </aside>
   );
