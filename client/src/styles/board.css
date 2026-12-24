@@ -60,5 +60,8 @@
 ::view-transition-image-pair(game-board) { overflow: hidden; border-radius: var(--round-m); }
 ::view-transition-old(game-board), ::view-transition-new(game-board) { width: 100%; height: 100%; object-fit: cover; object-position: left; animation-duration: 180ms; }
 
+.arrow-layer { position: absolute; z-index: 5; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.arrow-layer g { color: var(--arrow); opacity: 0.78; stroke: currentColor; fill: currentColor; stroke-width: 0.1; stroke-linecap: round; stroke-linejoin: round; }
+.arrow-layer g[data-second="true"] { color: var(--arrow-second); }
 .arrow-tip { margin-top: var(--space-2); font-size: var(--text-s); text-align: center; }
 @media (hover: none) { .arrow-tip { display: none; } }

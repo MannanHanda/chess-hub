@@ -9,3 +9,9 @@ test("drawing an arrow again rubs it out, or changes its colour", () => {
   expect(drawOver(both, plan)).toEqual([threat]);
   expect(drawOver([plan], { ...plan, second: true })).toEqual([{ ...plan, second: true }]);
 });
+
+test("a marked square works the same way", () => {
+  const square = { from: "e5", to: "e5", second: false };
+  expect(drawOver([square], { ...square, second: true })).toEqual([{ ...square, second: true }]);
+  expect(drawOver([square], square)).toEqual([]);
+});

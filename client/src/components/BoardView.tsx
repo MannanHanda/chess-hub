@@ -1,7 +1,8 @@
 import type { Colour } from "@chess-hub/shared";
 import { useRef, type CSSProperties, type PointerEvent } from "react";
-import { Chessboard, defaultArrowOptions } from "react-chessboard";
+import { Chessboard } from "react-chessboard";
 import { squareAt, useArrows } from "../useArrows.ts";
+import { ArrowLayer } from "./ArrowLayer.tsx";
 
 interface Props {
   fen: string; orientation?: Colour; lastMove?: { from: string; to: string }; labels?: boolean; id?: string;
@@ -10,14 +11,15 @@ interface Props {
   onSquare?: (square: string) => void;
   /** Extra looks for single squares, such as the piece being moved. */
   marks?: Record<string, CSSProperties>;
-  /** Lets arrows be drawn with the right mouse button. */
+  /** Lets arrows and marked squares be drawn with the right mouse button. */
   drawing?: boolean;
 }
 
 const dark = { backgroundColor: "var(--board-dark)" };
 const light = { backgroundColor: "var(--board-light)" };
 const label = { position: "absolute", fontSize: "0.625rem", fontWeight: 600, lineHeight: 1, userSelect: "none" } as const;
-const arrowLook = { ...defaultArrowOptions, opacity: 0.85, arrowWidthDenominator: 6 };
+/** A soft glow from the edges. A plain colour could pass for an ordinary dark square. */
+const glow = (second: boolean) => ({ boxShadow: second ? "var(--tile-second)" : "var(--tile)" });
 const mark = { backgroundImage: "linear-gradient(var(--board-mark), var(--board-mark))" };
 
 /** Draws a position. Every board in the app goes through here, so they all look the same. */
@@ -33,7 +35,9 @@ export function BoardView({ fen, orientation = "white", lastMove, labels = false
     letGo.current = null;
     return to !== null && to !== from && (onMove?.(from, to) ?? false);
   };
-  const { arrows, handlers } = useArrows(fen);
+  const { arrows, squares, handlers } = useArrows(fen);
+  const looks: Record<string, CSSProperties> = { ...(lastMove && { [lastMove.from]: mark, [lastMove.to]: mark }), ...marks };
+  for (const { from, second } of squares) looks[from] = { ...looks[from], ...glow(second) };
   return (
     <div
       className="board-square" onPointerUpCapture={onMove && noteSquare} onKeyDownCapture={() => { letGo.current = null; }}
@@ -42,7 +46,7 @@ export function BoardView({ fen, orientation = "white", lastMove, labels = false
     >
       <Chessboard
         options={{
-          id, position: fen, boardOrientation: orientation, allowDrawingArrows: false, arrows, arrowOptions: arrowLook,
+          id, position: fen, boardOrientation: orientation, allowDrawingArrows: false,
           allowDragging: onMove !== undefined, allowDragOffBoard: false, allowAutoScroll: false,
           canDragPiece: ({ piece }) => piece.pieceType[0] === orientation[0],
           onPieceDrop: ({ sourceSquare, targetSquare }) => drop(sourceSquare, targetSquare),
@@ -50,9 +54,10 @@ export function BoardView({ fen, orientation = "white", lastMove, labels = false
           animationDurationInMs: 140, showNotation: labels, darkSquareStyle: dark, lightSquareStyle: light,
           darkSquareNotationStyle: { color: "var(--board-light)" }, lightSquareNotationStyle: { color: "var(--board-dark)" },
           alphaNotationStyle: { ...label, bottom: 1, right: 3 }, numericNotationStyle: { ...label, top: 2, left: 3 },
-          squareStyles: { ...(lastMove && { [lastMove.from]: mark, [lastMove.to]: mark }), ...marks },
+          squareStyles: looks,
         }}
       />
+      <ArrowLayer arrows={arrows} orientation={orientation} />
     </div>
   );
 }

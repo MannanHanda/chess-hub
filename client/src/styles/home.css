@@ -1,4 +1,4 @@
-.board-square { display: block; aspect-ratio: 1; border-radius: var(--round-m); overflow: hidden; }
+.board-square { position: relative; display: block; aspect-ratio: 1; border-radius: var(--round-m); overflow: hidden; }
 
 .welcome { grid-template-columns: minmax(0, 1fr) minmax(0, min(30rem, 72vh)); align-items: center; gap: var(--space-7); min-height: 92dvh; align-content: center; }
 .welcome-words { display: grid; gap: var(--space-5); justify-items: start; }
