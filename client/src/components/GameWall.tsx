@@ -1,7 +1,10 @@
 import { SMALL_SAMPLE, wallYears, type Wall, type WallYear } from "@chess-hub/shared";
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
-import { Link, useNavigate } from "react-router";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { Link } from "react-router";
 import { useGame } from "../api.ts";
+import { useGameDoor } from "../gameDoor.ts";
+import { Count } from "./Count.tsx";
+import { GameLink } from "./GameLink.tsx";
 import { formatDate, formatNumber, outcome, plural, resultWords, sourceNames, timeClassNames } from "../format.ts";
 
 const words: Record<string, string> = { w: resultWords.win, d: resultWords.draw, l: resultWords.loss, "-": "No result" };
@@ -49,21 +52,26 @@ function gameAt({ size, columns, bands }: Layout, x: number, y: number): number 
   return index < band.to ? index : null;
 }
 
+/** The wall fills up once. Coming back to Home finds it already full. */
+let revealed = false;
+
 /** Every game ever played, one square each. It is one drawing, because 13,000 real elements would crawl. */
 export function GameWall({ wall }: { wall: Wall }) {
   const box = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const revealed = useRef(false);
   const [width, setWidth] = useState(0);
   const [theme, setTheme] = useState(0);
   const [year, setYear] = useState<WallYear | null>(null);
   const [picked, setPicked] = useState<{ index: number; pinned: boolean } | null>(null);
-  const navigate = useNavigate();
+  const mark = useRef<HTMLSpanElement>(null);
+  const door = useGameDoor();
   const years = useMemo(() => wallYears(wall, Intl.DateTimeFormat().resolvedOptions().timeZone), [wall]);
   const count = wall.ids.length;
   const plan = useMemo(() => layout(years, width), [years, width]);
   const { size, columns, bands, height } = plan;
 
+  // Measured before the first paint, so the page has its full height at once and going back lands in the right place.
+  useLayoutEffect(() => setWidth(box.current!.clientWidth), []);
   useEffect(() => {
     const watcher = new ResizeObserver(([entry]) => setWidth(Math.floor(entry!.contentRect.width)));
     watcher.observe(box.current!);
@@ -108,7 +116,7 @@ export function GameWall({ wall }: { wall: Wall }) {
         }
       }
     };
-    if (revealed.current || matchMedia("(prefers-reduced-motion: reduce)").matches) { revealed.current = true; draw(count); return; }
+    if (revealed || matchMedia("(prefers-reduced-motion: reduce)").matches) { revealed = true; draw(count); return; }
 
     // The first time it is seen, the wall fills up in the order the games were played.
     let frame = 0;
@@ -118,7 +126,7 @@ export function GameWall({ wall }: { wall: Wall }) {
       const part = Math.min(1, (time - started) / REVEAL_MS);
       draw(Math.ceil(count * part));
       if (part < 1) frame = requestAnimationFrame(step);
-      else revealed.current = true;
+      else revealed = true;
     };
     const seen = new IntersectionObserver(([entry]) => {
       if (!entry!.isIntersecting) return;
@@ -133,7 +141,7 @@ export function GameWall({ wall }: { wall: Wall }) {
     const edge = canvas.current!.getBoundingClientRect();
     return gameAt(plan, event.clientX - edge.left, event.clientY - edge.top);
   };
-  const open = (index: number) => void navigate(`/games/${wall.ids[index]}`, { state: { from: "/" } });
+  const open = (index: number) => void door.open(wall.ids[index]!, "/", mark.current);
   const onKeyDown = (event: KeyboardEvent) => {
     const move = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -columns, ArrowDown: columns }[event.key];
     if (move) {
@@ -150,7 +158,7 @@ export function GameWall({ wall }: { wall: Wall }) {
     <section className="panel wall" aria-label="Every game you've played">
       <div className="panel-head">
         <div>
-          <h2>{plural(count, "game")}, one square each</h2>
+          <h2><Count to={count} name="wall" /> {count === 1 ? "game" : "games"}, one square each</h2>
           <p className="quiet">{year ? `${formatNumber(year.games)} of them in ${year.year}. Press the year again to see them all.` : "Press a square to open that game, or a year to light it up."}{year && year.games >= SMALL_SAMPLE && <> <Link className="link" to={`/year/${year.year}`}>Look back on {year.year}</Link></>}</p>
         </div>
         <ul className="wall-key">
@@ -180,7 +188,7 @@ export function GameWall({ wall }: { wall: Wall }) {
           const result = wall.results[picked.index]!;
           return (
             <>
-              <span className="wall-mark" style={{ left: left - 2, top: top - 2, width: size + 3, height: size + 3 }} />
+              <span ref={mark} className="wall-mark" style={{ left: left - 2, top: top - 2, width: size + 3, height: size + 3 }} />
               <div className="wall-tip" data-pinned={picked.pinned} data-below={top < 110} aria-live="polite" style={{ left: Math.max(0, Math.min(width - GUTTER - 240, left - 120)), top: top < 110 ? top + size + 8 : top - 8 }}>
                 <Tip key={wall.ids[picked.index]} id={wall.ids[picked.index]!} result={result} at={wall.at[picked.index]! * 1000} pinned={picked.pinned} />
               </div>
@@ -206,7 +214,7 @@ function Tip({ id, result, at, pinned }: { id: number; result: string; at: numbe
     <>
       <span className="quiet">{formatDate(at)}</span>
       {resting ? <TipGame id={id} fallback={words[result]!} /> : <strong>{words[result]}</strong>}
-      {pinned && <Link className="link" to={`/games/${id}`} state={{ from: "/" }}>Open this game</Link>}
+      {pinned && <GameLink id={id} door="wall" className="link">Open this game</GameLink>}
     </>
   );
 }

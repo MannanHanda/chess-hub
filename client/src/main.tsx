@@ -23,6 +23,7 @@ const queries: QueryClient = new QueryClient({
   defaultOptions: {
     queries: {
       staleTime: 30_000,
+      gcTime: 30 * 60_000, // long enough to play through a game and find the list as you left it
       // Trying again won't help if the server understood us and said no.
       retry: (failures, error) => !(error instanceof ApiError && error.status < 500) && failures < 2,
     },

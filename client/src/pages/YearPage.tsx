@@ -9,7 +9,7 @@ import { Icon } from "../components/Icon.tsx";
 import { percent, ResultBar } from "../components/Score.tsx";
 import { StyleCard } from "../components/StyleCard.tsx";
 import { Calendar, Climb, Discs, Hours, Squares } from "../components/YearPictures.tsx";
-import { formatCalendarDay, formatDate, formatHour, formatNumber, formatTime, plural, sourceNames, timeClassNames } from "../format.ts";
+import { formatCalendarDay, formatDate, formatHour, formatNumber, formatRating, formatTime, plural, sourceNames, timeClassNames } from "../format.ts";
 
 /** Flat colours, one per screen, so each one feels like turning a page. */
 type Tone = "ink" | "violet" | "lilac" | "plum";
@@ -74,14 +74,14 @@ function screensFor({ story, wins, stats, results }: { story: YearStory; wins: Y
     </> },
     lead !== undefined && { id: "rating", tone: "ink", body: <>
       <p className="story-lead">Your {timeClassNames[lead.timeClass].toLowerCase()} rating on {sourceNames[lead.source]} went from {lead.last.rating - lead.periodChange.value} to</p>
-      <h2 className="story-huge"><Count to={lead.last.rating} rating /></h2>
+      <h2 className="story-huge"><Count to={lead.last.rating} write={formatRating} /></h2>
       <Climb points={lead.points} peak={lead.peak} />
       <p>{lead.record ? "Your best ever" : over ? "Your best that year" : "Your best this year"} was {lead.peak.rating}, on {formatDate(lead.peak.at)}. {plural(lead.games, "rated game")}{small(lead.games)}.</p>
       {others.length > 0 && <ul className="story-ratings">{others.map((rating) => <li key={`${rating.accountId}/${rating.timeClass}`}>{timeClassNames[rating.timeClass]} on {sourceNames[rating.source]} <strong>{rating.last.rating - rating.periodChange.value} to {rating.last.rating}</strong></li>)}</ul>}
     </> },
     wins.length > 0 && { id: "best", tone: "lilac", body: <>
       <h2 className="story-big">{wins.length === 1 ? "The strongest player you beat" : "The strongest players you beat"}</h2>
-      <div className="best-wins">{wins.map((win) => <BestWin key={win.id} wins={[win]} from={`/year/${year}?screen=best`} />)}</div>
+      <div className="best-wins">{wins.map((win) => <BestWin key={win.id} wins={[win]} />)}</div>
     </> },
     (white !== null || black !== null) && { id: "openings", tone: "plum", body: <>
       <p className="story-lead">The openings you kept coming back to</p>

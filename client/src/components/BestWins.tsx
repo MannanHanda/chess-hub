@@ -1,10 +1,10 @@
 import type { GameSummary } from "@chess-hub/shared";
 import { replay } from "@chess-hub/shared/replay";
 import { useMemo } from "react";
-import { Link } from "react-router";
 import { useGame } from "../api.ts";
 import { endingNames, formatDate, sourceNames, timeClassNames } from "../format.ts";
 import { BoardView } from "./BoardView.tsx";
+import { GameLink } from "./GameLink.tsx";
 
 /** The strongest player beaten on each site. Two sites' ratings are different scales, so they never share a list. */
 export default function BestWins({ wins }: { wins: GameSummary[] }) {
@@ -18,7 +18,7 @@ export default function BestWins({ wins }: { wins: GameSummary[] }) {
 }
 
 /** One site's strongest win on its board, with the other time controls listed under it. */
-export function BestWin({ wins: [best, ...others], from = "/" }: { wins: GameSummary[]; from?: string }) {
+export function BestWin({ wins: [best, ...others] }: { wins: GameSummary[] }) {
   const { data } = useGame(String(best!.id));
   const end = useMemo(() => data && replay(data.moves.map((move) => move.san), data.initialFen), [data]);
   const fen = end?.fens.at(-1);
@@ -26,7 +26,7 @@ export function BestWin({ wins: [best, ...others], from = "/" }: { wins: GameSum
   const site = win.source;
   return (
     <article className="panel best-win">
-      <Link to={`/games/${win.id}`} state={{ from }} className="best-lead">
+      <GameLink id={win.id} door="best" className="best-lead">
         {fen ? <BoardView id={`best-${site}`} fen={fen} orientation={win.myColour} lastMove={end?.squares.at(-1)} /> : <span className="bone board-square" />}
         <span className="best-words">
           <span className="site">{sourceNames[site]}</span>
@@ -35,11 +35,11 @@ export function BestWin({ wins: [best, ...others], from = "/" }: { wins: GameSum
           <span className="quiet">Won by {endingNames[win.ending]}. {timeClassNames[win.timeClass]}, {formatDate(win.playedAt)}.</span>
           {win.myRating !== null && <span className="quiet">You were {win.myRating}.</span>}
         </span>
-      </Link>
+      </GameLink>
       {others.length > 0 && (
         <ul className="best-others">
           {others.map((other) => (
-            <li key={other.id}><Link to={`/games/${other.id}`} state={{ from }}><span>{timeClassNames[other.timeClass]}</span><span>{other.oppName}</span><strong className="num">{other.oppRating}</strong></Link></li>
+            <li key={other.id}><GameLink id={other.id} door="best"><span>{timeClassNames[other.timeClass]}</span><span>{other.oppName}</span><strong className="num">{other.oppRating}</strong></GameLink></li>
           ))}
         </ul>
       )}

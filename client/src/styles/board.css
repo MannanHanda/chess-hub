@@ -51,3 +51,11 @@
   .move-count { min-width: 4rem; }
   .move-list { max-height: 15rem; }
 }
+.moves-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+
+/* A game's board grows out of whatever was pressed to open it. gameDoor.ts gives both ends the name "game-board". */
+::view-transition { pointer-events: none; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 220ms; }
+::view-transition-group(game-board) { animation-duration: 420ms; animation-timing-function: cubic-bezier(0.3, 0, 0.1, 1); }
+::view-transition-image-pair(game-board) { overflow: hidden; border-radius: var(--round-m); }
+::view-transition-old(game-board), ::view-transition-new(game-board) { width: 100%; height: 100%; object-fit: cover; object-position: left; animation-duration: 180ms; }

@@ -1,13 +1,12 @@
 import type { GameSummary } from "@chess-hub/shared";
-import { Link, useLocation } from "react-router";
 import { endingNames, formatTime, resultWords, sourceNames, timeClassNames, timeControl } from "../format.ts";
+import { GameLink } from "./GameLink.tsx";
 
 /** One game as one big link. The opponent, result and opening matter most, so they lead. */
 export function GameRow({ game }: { game: GameSummary }) {
-  const { pathname, search } = useLocation();
   return (
     <li>
-      <Link to={`/games/${game.id}`} state={{ from: pathname + search }} className="game-row">
+      <GameLink id={game.id} door="row" className="game-row">
         <span className="game-mark" data-result={game.result ?? "none"} aria-hidden="true" />
         <span className="game-who">
           <span><span className="piece-colour" data-colour={game.myColour} title={`You played ${game.myColour}`} /> <strong>{game.oppName}</strong> <span className="quiet">{game.oppRating}</span></span>
@@ -21,7 +20,7 @@ export function GameRow({ game }: { game: GameSummary }) {
         <span className="game-time quiet">{timeClassNames[game.timeClass]} {timeControl(game)}{!game.rated && ", unrated"}</span>
         <span className="game-site"><span className="site">{sourceNames[game.source]}</span></span>
         <span className="game-rating"><strong className="num" title="Your rating"><span className="sr">Your rating </span>{game.myRating ?? "–"}</strong><span className="quiet num">{formatTime(game.playedAt)}</span></span>
-      </Link>
+      </GameLink>
     </li>
   );
 }

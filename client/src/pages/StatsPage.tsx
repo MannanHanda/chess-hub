@@ -5,6 +5,7 @@ import { Link } from "react-router";
 import { useAccounts, useStats } from "../api.ts";
 import { Bones, Empty, Segments } from "../components/Bits.tsx";
 import { HourChart, MoveTimeChart, RatingChart } from "../components/Charts.tsx";
+import { Count } from "../components/Count.tsx";
 import { FilterBar } from "../components/FilterBar.tsx";
 import { FindingCard } from "../components/FindingCard.tsx";
 import { RatingTile, ratingKey } from "../components/RatingTile.tsx";
@@ -74,14 +75,14 @@ function Summary({ stats: { overall, skipped } }: { stats: StatsReport }) {
   return (
     <section className="panel summary" aria-label="Overall score">
       <div>
-        <p className="big-number">{percent(overall.score ?? 0)}</p>
+        <p className="big-number"><Count to={overall.score ?? 0} name="score" write={percent} /></p>
         <p>score over {plural(overall.games, "game")}{smallSample(overall.games)}</p>
       </div>
       <div className="summary-split">
         <dl>
-          <div data-part="win"><dt>Won</dt><dd>{formatNumber(overall.wins)}</dd></div>
-          <div data-part="draw"><dt>Drew</dt><dd>{formatNumber(overall.draws)}</dd></div>
-          <div data-part="loss"><dt>Lost</dt><dd>{formatNumber(overall.losses)}</dd></div>
+          <div data-part="win"><dt>Won</dt><dd><Count to={overall.wins} name="won" /></dd></div>
+          <div data-part="draw"><dt>Drew</dt><dd><Count to={overall.draws} name="drew" /></dd></div>
+          <div data-part="loss"><dt>Lost</dt><dd><Count to={overall.losses} name="lost" /></dd></div>
         </dl>
         <ResultBar {...overall} />
         <p className="quiet">A win scores 1 and a draw scores half.{skipped > 0 && ` ${plural(skipped, "game")} left out: variants, or games with no result.`}</p>

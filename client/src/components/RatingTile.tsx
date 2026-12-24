@@ -1,5 +1,6 @@
 import type { RatingPoint, RatingProgress } from "@chess-hub/shared";
-import { signed, sourceNames, timeClassNames } from "../format.ts";
+import { formatRating, signed, sourceNames, timeClassNames } from "../format.ts";
+import { Count } from "./Count.tsx";
 
 export const ratingKey = (rating: RatingProgress) => `${rating.accountId}/${rating.timeClass}`;
 
@@ -25,7 +26,7 @@ export function RatingTile({ rating }: { rating: RatingProgress }) {
     <>
       <span className="tile-top"><strong>{timeClassNames[rating.timeClass]}</strong><span className="site">{sourceNames[rating.source]}</span></span>
       <span className="tile-value">
-        {rating.last.rating}
+        <Count to={rating.last.rating} from={rating.last.rating - rating.change} name={`rating-${ratingKey(rating)}`} write={formatRating} />
         <span className={rating.change > 0 ? "up" : rating.change < 0 ? "down" : "quiet"}>{signed(rating.change)}</span>
       </span>
       <Spark points={rating.points} />

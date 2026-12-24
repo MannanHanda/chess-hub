@@ -62,6 +62,9 @@ const calendarDay = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "nu
 /** "2026-06-22" becomes "Monday 22 June". */
 export const formatCalendarDay = (day: string) => calendarDay.format(Date.parse(day));
 
+/** Ratings are written without a comma. */
+export const formatRating = (value: number) => String(Math.round(value));
+
 export const resultWords = { win: "Won", draw: "Drew", loss: "Lost" } as const;
 export const outcome = (game: Pick<GameSummary, "result" | "ending">) =>
   game.result ? `${resultWords[game.result]} by ${endingNames[game.ending]}` : "No result";

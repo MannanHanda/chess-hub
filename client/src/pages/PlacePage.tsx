@@ -2,7 +2,7 @@ import { directionsUrl, googleMapsUrl, mayBeOutOfDate, sessionTimes, weekdayName
 import { Link, useParams } from "react-router";
 import { usePlaces } from "../api.ts";
 import { Bones, Empty } from "../components/Bits.tsx";
-import { Icon } from "../components/Icon.tsx";
+import { BackLink } from "../components/BackLink.tsx";
 import PlaceMap from "../components/places/PlaceMap.tsx";
 import { AddToCalendar } from "../components/places/AddToCalendar.tsx";
 import { fullDate, PlaceTags, ReportForm, usePlaceClock, WhenLine } from "../components/places/PlaceBits.tsx";
@@ -23,7 +23,7 @@ export default function PlacePage() {
     <main className="page">
       <title>{`${place.name} | Chess Hub`}</title>
       <div>
-        <Link className="link place-back" to="/places"><Icon name="back" /> All places</Link>
+        <BackLink to="/places">All places</BackLink>
         <header className="page-head"><div><h1>{place.name}</h1><PlaceTags place={place} today={now.day} /></div>
           {data.canEdit && <Link className="btn" to={`/places/manage/${place.id}`}>Edit</Link>}</header>
       </div>

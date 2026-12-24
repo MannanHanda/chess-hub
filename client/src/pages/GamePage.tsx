@@ -1,15 +1,18 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation, useParams, useSearchParams } from "react-router";
 import { useGame } from "../api.ts";
+import { BackLink } from "../components/BackLink.tsx";
 import { Bones, Empty } from "../components/Bits.tsx";
 import { GameBoard } from "../components/GameBoard.tsx";
 import { Icon } from "../components/Icon.tsx";
+import { useGameDoor } from "../gameDoor.ts";
 import { formatDate, outcome, sourceNames, timeClassNames, timeControl } from "../format.ts";
 
 export default function GamePage() {
   const { id = "" } = useParams();
   const { data: game, error } = useGame(id);
   const [params, setParams] = useSearchParams();
+  const { close } = useGameDoor();
   const { state } = useLocation(); // where "Back" goes, kept while the address changes
   const [position, setPosition] = useState(() => Number.parseInt(params.get("move") ?? "0", 10) || 0);
 
@@ -29,10 +32,10 @@ export default function GamePage() {
   if (!game) return <main className="page"><Bones heights={[60, 480]} label="Loading the game" /></main>;
 
   return (
-    <main className="page">
+    <main className="page game-page">
       <title>{`${game.myName} v ${game.oppName} | Chess Hub`}</title>
       <header className="game-head">
-        <Link to={from} className="back-link"><Icon name="back" /> Back</Link>
+        <BackLink to={from} onBack={() => void close()}>Back</BackLink>
         <h1>{game.myName} v {game.oppName}</h1>
         <p>
           <span className="outcome" data-result={game.result ?? "none"}>{outcome(game)}</span>

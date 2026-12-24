@@ -61,7 +61,7 @@ export function PlaceTags({ place, today }: { place: Place; today: string }) {
 export function PlaceCard({ place, now, selected, onSelect }: { place: Place; now: PlaceClock; selected?: boolean; onSelect?(id: number | null): void }) {
   return (
     <li id={`place-${place.id}`} className="place-card" data-selected={selected} onMouseEnter={() => onSelect?.(place.id)} onFocus={() => onSelect?.(place.id)}>
-      <Link to={`/places/${place.id}`} className="place-open">
+      <Link to={`/places/${place.id}`} state={{ from: "/places" }} className="place-open">
         <h3>{place.name}</h3>
         <WhenLine place={place} now={now} />
         <p className="quiet">{place.address}</p>

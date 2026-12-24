@@ -186,3 +186,15 @@ Each screen is left out when its fact is missing, such as a rival met fewer than
 
 **61. The year is worked out on the server and drawn in the browser.** (Asked for on 24 December 2026)
 `yearStory` in `shared/src/stats/year.ts` is one pure function with a test. The pictures (calendar, clock hours, discs, rating line) are small hand-written drawings, not the chart library, because each is one shape on one screen. Nothing new is stored, and nobody but you can open your year. The card at the end is the only part made to be shared.
+
+**62. The growing board uses the browser's own View Transitions.** (Asked for on 24 December 2026)
+The browser takes a picture before and after a page change, and slides between any two things that carry the same name. `client/src/gameDoor.ts` gives that name to what you pressed and then to the board, and swaps them to go back. It needs no package. The game is fetched first, for at most 0.4 seconds, so the board never grows into an empty space. Browsers without the feature, and people who ask for less motion, get an ordinary page change. The browser's own Back button returns to the right place but without the movement, because the page has already changed by the time we hear about it.
+
+**63. We remember how far down each page you were ourselves.** (Asked for on 24 December 2026)
+The browser tries to, but it does so before our lists have loaded, when the page is still too short. `client/src/scrollMemory.ts` keeps the place for each step in the history and keeps correcting for up to two seconds as the page grows, stopping the moment you scroll. Lists stay in memory for 30 minutes, so a long game doesn't lose your place in a long list. "Back" on a game now really goes back, where it used to add another step.
+
+**64. Move sounds are worked out in the browser, and off until turned on.** (Asked for on 24 December 2026)
+Each is a low tone and a very short burst of noise, made by `client/src/sound.ts`. There are no sound files, so there is nothing to download, no licence to check, and nothing copied from another chess site.
+
+**65. Numbers count once.** (Asked for on 24 December 2026)
+A number moves the first time it is seen and when it changes, never again on coming back, because a page that performs each time is tiring. Ratings start from the old rating, not from zero, so the movement means something. Screen readers are given only the final number.

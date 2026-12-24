@@ -1,5 +1,5 @@
-import { lazy, Suspense, useEffect, type ReactNode } from "react";
-import { Link, NavLink, Route, Routes, useLocation } from "react-router";
+import { lazy, Suspense, type ReactNode } from "react";
+import { Link, NavLink, Route, Routes } from "react-router";
 import { Bones, Empty, TileBoard } from "./components/Bits.tsx";
 import { Icon } from "./components/Icon.tsx";
 import { SignedIn } from "./components/SignIn.tsx";
@@ -9,10 +9,12 @@ import { GamesPage } from "./pages/GamesPage.tsx";
 import { HomePage } from "./pages/HomePage.tsx";
 import { OpenSourcePage } from "./pages/OpenSourcePage.tsx";
 import { useMe } from "./api.ts";
+import { loadGamePage } from "./gameDoor.ts";
+import { useScrollMemory } from "./scrollMemory.ts";
 import { useServerStatus } from "./useServerStatus.ts";
 
 // Loaded only when first opened, so the first page doesn't wait for the board and chart code.
-const GamePage = lazy(() => import("./pages/GamePage.tsx"));
+const GamePage = lazy(loadGamePage);
 const StyleCardPage = lazy(() => import("./pages/StyleCardPage.tsx"));
 const StatsPage = lazy(() => import("./pages/StatsPage.tsx"));
 const YearPage = lazy(() => import("./pages/YearPage.tsx"));
@@ -34,8 +36,7 @@ const FinePrint = () => <p className="fine-print">Not affiliated with Chess.com 
 export function App() {
   const status = useServerStatus();
   const signedIn = useMe().data?.signedIn ?? false;
-  const { pathname } = useLocation();
-  useEffect(() => { window.scrollTo({ top: 0, behavior: "instant" }); }, [pathname]);
+  useScrollMemory();
 
   return (
     <div className="shell">

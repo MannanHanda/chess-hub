@@ -3,7 +3,7 @@ import {
   accountListSchema, chatEventSchema, chatInfoSchema, dashboardListSchema, dashboardSchema, gameDetailSchema, gamePageSchema, meSchema, ownerReportSchema, placeListSchema, reportListSchema,
   type ChatEvent, type ChatRequest, type GameFilter, type LinkAccount, type NewDashboard, type NewReport, type PlaceInput, type StatsReport,
 } from "@chess-hub/shared";
-import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient, queryOptions } from "@tanstack/react-query";
 import { useEffect } from "react";
 import type { z } from "zod";
 
@@ -108,13 +108,12 @@ export const useWall = () => useQuery({ queryKey: ["home", "wall"], queryFn: () 
 export const useYear = (year: number) => useQuery({ queryKey: ["home", "year", year], queryFn: async () => (await call(`/home/year/${year}`)) as YearAnswer });
 export const useTournaments = () => useQuery({ queryKey: ["tournaments"], queryFn: () => read("/home/tournaments", tournamentsSchema), staleTime: 5 * 60_000 });
 
-export function useGame(id: string) {
-  return useQuery({
-    queryKey: ["game", id],
-    queryFn: () => read(`/games/${encodeURIComponent(id)}`, gameDetailSchema),
-    staleTime: Infinity, // a finished game never changes
-  });
-}
+export const gameQuery = (id: string) => queryOptions({
+  queryKey: ["game", id],
+  queryFn: () => read(`/games/${encodeURIComponent(id)}`, gameDetailSchema),
+  staleTime: Infinity, // a finished game never changes
+});
+export const useGame = (id: string) => useQuery(gameQuery(id));
 
 export const useChatInfo = () => useQuery({ queryKey: ["chat"], queryFn: () => read("/chat", chatInfoSchema) });
 

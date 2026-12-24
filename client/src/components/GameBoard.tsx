@@ -1,6 +1,7 @@
 import type { Colour, GameDetail } from "@chess-hub/shared";
 import { replay } from "@chess-hub/shared/replay";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { playMove, setSounds, useSounds } from "../sound.ts";
 import { BoardView } from "./BoardView.tsx";
 import { EnginePanel } from "./EnginePanel.tsx";
 import { Icon, type IconName } from "./Icon.tsx";
@@ -23,6 +24,7 @@ export function GameBoard({ game, position, onPosition, orientation = game.myCol
   const last = Math.max(0, played.fens.length - 1);
   const at = Math.min(Math.max(0, position), last);
   const [flipped, setFlipped] = useState(false);
+  const sounds = useSounds();
   const other: Colour = orientation === "white" ? "black" : "white";
   const bottom = flipped ? other : orientation;
   const top = flipped ? orientation : other;
@@ -34,7 +36,7 @@ export function GameBoard({ game, position, onPosition, orientation = game.myCol
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.ctrlKey || event.altKey || event.metaKey) return;
-      if (event.target instanceof HTMLElement && event.target.closest("input, select, textarea")) return;
+      if (event.target instanceof HTMLElement && event.target.closest("input:not([type='checkbox']), select, textarea")) return;
       const target = { ArrowLeft: latest.current - 1, ArrowRight: latest.current + 1, Home: 0, End: last }[event.key];
       if (target === undefined) return;
       event.preventDefault();
@@ -44,6 +46,14 @@ export function GameBoard({ game, position, onPosition, orientation = game.myCol
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [last, onPosition]);
+
+  const heard = useRef(at);
+  useEffect(() => {
+    const before = heard.current;
+    heard.current = at;
+    // Going forward sounds like the move. Going back, or to the start, is just a piece put down.
+    if (at !== before) playMove(at > before ? (game.moves[at - 1]?.san ?? "") : "");
+  }, [at, game]);
 
   const fen = played.fens[at];
   const move = played.squares[at - 1];
@@ -66,7 +76,10 @@ export function GameBoard({ game, position, onPosition, orientation = game.myCol
         <TimeStrip moves={game.moves.slice(0, last)} myColour={game.myColour} at={at} onPosition={onPosition} />
       </div>
       <div className="moves-column panel">
-        <h2>Moves</h2>
+        <div className="moves-head">
+          <h2>Moves</h2>
+          <label className="switch"><input type="checkbox" checked={sounds} onChange={(event) => setSounds(event.target.checked)} /> Sounds</label>
+        </div>
         <MoveList game={game} count={last} at={at} onPosition={onPosition} />
         {played.cutShort && <p className="notice">This board only knows standard chess, so it stops where the variant's rules differ.</p>}
         <EnginePanel fen={fen} />
