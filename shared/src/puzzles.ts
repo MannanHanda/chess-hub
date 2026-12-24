@@ -115,6 +115,23 @@ export function buildPuzzle(game: SearchedGame, { position, line, alsoGood }: Fi
   };
 }
 
+export interface Step { fen: string; lastMove?: { from: string; to: string }; san: string }
+
+/**
+ * Everything there is to step through once a puzzle is over: the game up to it, then how it might have gone.
+ * "puzzleAt" is where the puzzle itself sits. Until the game has arrived, only the opponent's last move comes before it.
+ */
+export function reviewSteps(puzzle: Puzzle, game: Pick<GameDetail, "moves" | "initialFen"> | undefined): { steps: Step[]; puzzleAt: number } {
+  const listed = (sans: string[], fen: string | null): Step[] => {
+    const { fens, squares } = replay(sans, fen);
+    return fens.map((one, index) => ({ fen: one, lastMove: squares[index - 1], san: sans[index - 1] ?? "" }));
+  };
+  const before = game
+    ? listed(game.moves.slice(0, puzzle.position).map((move) => move.san), game.initialFen)
+    : [{ fen: puzzle.setupFen, san: "" }, { fen: puzzle.fen, lastMove: puzzle.lastMove, san: "" }];
+  return { steps: [...before, ...listed(puzzle.line, puzzle.fen).slice(1)], puzzleAt: before.length - 1 };
+}
+
 /** Goes through one game with the engine. The engine is passed in, so tests can pretend to be it. Null means it was stopped before the end. */
 export async function findPuzzles(game: SearchedGame, ask: AskEngine): Promise<Find[] | null> {
   const finds: Find[] = [];

@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { buildPuzzle, DAY_MS, findPuzzles, isFair, nextTry, winChance, type AskEngine, type EngineLine } from "./puzzles.ts";
+import { buildPuzzle, DAY_MS, findPuzzles, isFair, nextTry, reviewSteps, winChance, type AskEngine, type EngineLine } from "./puzzles.ts";
 import { replay } from "./replay.ts";
 
 const line = (cp: number, ...moves: string[]): EngineLine => ({ cp, mate: null, moves });
@@ -43,6 +43,16 @@ test("a missed chance becomes a puzzle that points back at its game", async () =
   });
   expect(buildPuzzle({ ...game, myColour: "black" }, finds![0]!)).toBeNull();
   expect(buildPuzzle(game, { ...finds![0]!, position: 99 })).toBeNull();
+});
+
+test("a finished puzzle can be stepped through, back into its game", async () => {
+  const puzzle = buildPuzzle(game, (await find())![0]!)!;
+  const { steps, puzzleAt } = reviewSteps(puzzle, game);
+  expect(steps.map((step) => step.san)).toEqual(["", ...sans.slice(0, MISSED), "Qxf7#"]);
+  expect(steps[puzzleAt]).toEqual({ fen: puzzle.fen, lastMove: puzzle.lastMove, san: "h6" });
+  const early = reviewSteps(puzzle, undefined); // before the game has arrived
+  expect(early.steps.map((step) => step.fen)).toEqual([puzzle.setupFen, puzzle.fen, steps.at(-1)!.fen]);
+  expect(early.puzzleAt).toBe(1);
 });
 
 test("the opponent's mistakes, the opening and time trouble are left alone", async () => {

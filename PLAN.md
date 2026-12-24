@@ -344,6 +344,7 @@ Build it backwards: the pieces first, the AI last. That way everything visible w
   - [x] 5a. **Find and play.** The rules for a fair puzzle, the finder, and a page at `/puzzles`. Each puzzle opens its game at that move. *Mannan tried them and says they feel fair.*
   - [x] 5b. **Remember.** Save puzzles and results, check each game once, and bring puzzles back: missed ones after 3 days, solved ones after a few weeks.
   - [x] 5c. **Finish.** A Home card, sidebar and search links, the phone layout, and playing by keyboard.
+  - [x] 5d. **Go back and forth.** Once a puzzle is over, step through how it might have gone, and back through the game that led to it. *Asked for by Mannan.*
   - Done when: a new visitor gets a puzzle without setting anything up; every puzzle has one clearly best move and opens the right game at the right move; closing the page halfway loses no finished work; the board stays smooth while the engine searches; nobody can see another person's puzzles.
   - Left out for now: puzzles longer than one move, puzzle ratings, bullet games.
 

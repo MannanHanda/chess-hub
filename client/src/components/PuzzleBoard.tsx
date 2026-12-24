@@ -1,4 +1,4 @@
-import type { Puzzle } from "@chess-hub/shared/puzzles";
+import type { Puzzle, Step } from "@chess-hub/shared/puzzles";
 import { Chess, type Square } from "chess.js";
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { BoardView } from "./BoardView.tsx";
@@ -13,13 +13,14 @@ interface Props {
   fresh: boolean;
   /** Point at the piece to move. */
   hinted: boolean;
-  solved: boolean;
+  /** Once it is over: the position being looked at, which may be before or after the puzzle. */
+  review: Step | null;
   /** Says whether the move was the answer. "san" is its written name, such as "Nf3". */
   onTry(move: { from: string; to: string; san: string }): boolean;
 }
 
 /** One position to solve. Drag a piece, or press it and then where it goes. */
-export function PuzzleBoard({ puzzle, fresh, hinted, solved, onTry }: Props) {
+export function PuzzleBoard({ puzzle, fresh, hinted, review, onTry }: Props) {
   const [begun, setBegun] = useState(!fresh);
   const [chosen, setChosen] = useState<string | null>(null);
   useEffect(() => {
@@ -29,7 +30,6 @@ export function PuzzleBoard({ puzzle, fresh, hinted, solved, onTry }: Props) {
   }, [begun]);
 
   const chess = useMemo(() => new Chess(puzzle.fen), [puzzle]);
-  const solvedFen = useMemo(() => { const end = new Chess(puzzle.fen); end.move(puzzle.answer.san); return end.fen(); }, [puzzle]);
   const targets = chosen ? chess.moves({ square: chosen as Square, verbose: true }) : [];
   const attempt = (from: string, to: string) => {
     setChosen(null);
@@ -42,18 +42,18 @@ export function PuzzleBoard({ puzzle, fresh, hinted, solved, onTry }: Props) {
   };
 
   const marks: Record<string, CSSProperties> = {};
-  if (!solved && hinted) marks[puzzle.answer.from] = chosenMark;
-  if (!solved && chosen) {
+  if (!review && hinted) marks[puzzle.answer.from] = chosenMark;
+  if (!review && chosen) {
     marks[chosen] = chosenMark;
     for (const move of targets) marks[move.to] = move.captured ? canTake : canGo;
   }
-  const playable = begun && !solved;
+  const playable = begun && !review;
   return (
     <div className="puzzle-board" data-door={`puzzle-${puzzle.gameId}`} data-playable={playable}>
       <BoardView
         id="puzzle" labels orientation={puzzle.colour} marks={marks}
-        fen={solved ? solvedFen : begun ? puzzle.fen : puzzle.setupFen}
-        lastMove={solved ? puzzle.answer : begun ? puzzle.lastMove : undefined}
+        fen={review ? review.fen : begun ? puzzle.fen : puzzle.setupFen}
+        lastMove={review ? review.lastMove : begun ? puzzle.lastMove : undefined}
         onMove={playable ? attempt : undefined} onSquare={playable ? press : undefined}
       />
     </div>

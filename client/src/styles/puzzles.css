@@ -17,6 +17,10 @@
 .puzzle-words h2[data-done="found"] { color: var(--good); }
 .puzzle-message { animation: arrive var(--smooth); font-weight: 600; }
 .puzzle-after { display: grid; gap: var(--space-1); }
+.puzzle-line { display: flex; flex-wrap: wrap; gap: 2px; margin-left: calc(var(--space-2) * -1); }
+.puzzle-line button { min-height: 2rem; padding: 0 var(--space-2); border: 0; border-radius: var(--round-s); background: none; color: var(--ink); font-size: var(--text-m); font-weight: 540; transition: background var(--quick); }
+.puzzle-line button:hover { background: var(--hover); }
+.puzzle-line button[aria-current] { background: var(--accent); color: var(--on-accent); font-weight: 640; }
 .puzzle-buttons { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .puzzle-game { display: inline-flex; align-items: center; gap: var(--space-2); justify-self: start; min-height: 2.5rem; color: var(--ink-soft); font-size: var(--text-s); font-weight: 580; transition: color var(--quick); }
 .puzzle-game:hover { color: var(--ink); }
