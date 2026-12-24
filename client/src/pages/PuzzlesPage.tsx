@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router";
 import { gameQuery } from "../api.ts";
+import { ArrowTip } from "../components/ArrowTip.tsx";
 import { Bones, Empty } from "../components/Bits.tsx";
 import { GameLink } from "../components/GameLink.tsx";
 import { Icon } from "../components/Icon.tsx";
@@ -148,7 +149,7 @@ function Challenge({ current }: { current: Try }) {
           <Icon name="games" /> Open the game at this move
         </GameLink>
       </section>
-      <div ref={board} className="puzzle-place"><PuzzleBoard puzzle={puzzle} fresh={fresh} hinted={hinted} review={done ? review.step : null} onTry={attempt} /></div>
+      <div ref={board} className="puzzle-place"><PuzzleBoard puzzle={puzzle} fresh={fresh} hinted={hinted} review={done ? review.step : null} onTry={attempt} /><ArrowTip /></div>
     </div>
   );
 }

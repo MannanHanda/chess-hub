@@ -37,6 +37,8 @@
   --board-light: light-dark(#dedaf2, #cbc7e8);
   --board-dark: light-dark(#7a74c4, #6a66b4);
   --board-mark: #ff8fb39e;
+  --arrow: #0c8f75;
+  --arrow-second: #c92a5e;
 
   --font: "Schibsted Grotesk Variable", system-ui, sans-serif;
   --text-xs: 0.75rem;

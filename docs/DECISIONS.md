@@ -225,3 +225,6 @@ Missed, hinted or shown: 3 days. Found with at most one slip: 3 weeks, then 60 d
 
 **74. Each game is searched once, and saved puzzles don't need the engine.** (24 December 2026)
 A finished game is marked as searched in the same step that saves its puzzles, so closing the page loses at most the game being looked at. A saved puzzle opens in under half a second, against about 9 seconds for the first search. If the rules in `shared/src/puzzles.ts` change, a migration must empty `puzzle_checks` for old games to be searched again.
+
+**75. We draw arrows ourselves instead of using the board library's.** (Asked for on 24 December 2026)
+The library leaves a half-drawn arrow behind if you let go off the board, and forgets arrows as soon as the position changes. Ours (`client/src/useArrows.ts`) keeps each position's arrows, so they are still there when you step back to it. The library still paints them. They live only on the page and are not saved.

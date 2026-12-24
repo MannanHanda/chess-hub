@@ -51,7 +51,7 @@ export function PuzzleBoard({ puzzle, fresh, hinted, review, onTry }: Props) {
   return (
     <div className="puzzle-board" data-door={`puzzle-${puzzle.gameId}`} data-playable={playable}>
       <BoardView
-        id="puzzle" labels orientation={puzzle.colour} marks={marks}
+        id="puzzle" labels drawing orientation={puzzle.colour} marks={marks}
         fen={review ? review.fen : begun ? puzzle.fen : puzzle.setupFen}
         lastMove={review ? review.lastMove : begun ? puzzle.lastMove : undefined}
         onMove={playable ? attempt : undefined} onSquare={playable ? press : undefined}

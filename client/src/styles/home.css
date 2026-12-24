@@ -66,7 +66,7 @@
 .recap h2 { font-size: clamp(2.25rem, 1.6rem + 2.4vw, 3.5rem); font-weight: 740; letter-spacing: -0.04em; line-height: 1; }
 .recap-results { display: grid; gap: var(--space-2); }
 .recap-strip { display: flex; flex-wrap: wrap; gap: 3px; }
-.recap-strip li { animation: arrive var(--smooth) both; }
+.recap-strip li { animation: arrive var(--smooth) backwards; }
 .recap-strip a { display: block; width: 1.125rem; height: 1.125rem; border-radius: 4px; background: var(--wall-draw); transition: scale var(--quick); }
 .recap-strip a[data-result="win"], .wall-key [data-result="win"]::before { background: var(--chart-main); }
 .recap-strip a[data-result="loss"], .wall-key [data-result="loss"]::before { background: var(--wall-loss); }

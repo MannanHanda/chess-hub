@@ -103,6 +103,7 @@ progress::-moz-progress-bar { background: var(--accent); }
 
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
+/* Use this with "backwards", never "both": a finished "both" still holds the element, and shifts anything fixed inside it. */
 @keyframes arrive { from { opacity: 0; translate: 0 6px; } }
 @keyframes grow { from { scale: 0 1; } }
 

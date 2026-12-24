@@ -2,6 +2,7 @@ import type { Colour, GameDetail } from "@chess-hub/shared";
 import { replay } from "@chess-hub/shared/replay";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { playMove, setSounds, useSounds } from "../sound.ts";
+import { ArrowTip } from "./ArrowTip.tsx";
 import { BoardView } from "./BoardView.tsx";
 import { EnginePanel } from "./EnginePanel.tsx";
 import { Icon, type IconName } from "./Icon.tsx";
@@ -63,7 +64,7 @@ export function GameBoard({ game, position, onPosition, orientation = game.myCol
     <div className="game-board">
       <div className="board-column">
         <Player game={game} colour={top} at={at} />
-        <BoardView fen={fen} orientation={bottom} lastMove={move} labels />
+        <BoardView fen={fen} orientation={bottom} lastMove={move} labels drawing />
         <Player game={game} colour={bottom} at={at} />
         <div className="board-buttons">
           <Control name="start" label="Start of the game" onClick={() => onPosition(0)} disabled={at === 0} />
@@ -73,6 +74,7 @@ export function GameBoard({ game, position, onPosition, orientation = game.myCol
           <Control name="end" label="End of the game" onClick={() => onPosition(last)} disabled={at === last} />
           <Control name="flip" label="Flip the board" onClick={() => setFlipped(!flipped)} />
         </div>
+        <ArrowTip />
         <TimeStrip moves={game.moves.slice(0, last)} myColour={game.myColour} at={at} onPosition={onPosition} />
       </div>
       <div className="moves-column panel">
