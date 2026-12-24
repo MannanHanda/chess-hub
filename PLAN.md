@@ -605,7 +605,7 @@ Allow 0.1 either way for rounding. Keep the saved games in `fixtures/private/`, 
 
 Ideas go here instead of into the current phase.
 
-- Puzzles made from your own mistakes
+- **Next up:** puzzles made from your own mistakes. Find moments where you missed something and let you try again. Show Mannan a short plan first.
 - Club leaderboards
 - Cities beyond Glasgow
 - Phone app
