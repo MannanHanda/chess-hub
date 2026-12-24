@@ -1,6 +1,6 @@
 import type { Puzzle, Step } from "@chess-hub/shared/puzzles";
 import { Chess, type Move, type Square } from "chess.js";
-import { useEffect, useMemo, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { shade, spotOf } from "../squares.ts";
 import { BoardView } from "./BoardView.tsx";
 import { Icon } from "./Icon.tsx";
@@ -48,13 +48,15 @@ export function PuzzleBoard({ puzzle, fresh, hinted, review, verdict, onTry, onA
     onTry(legal);
     return true;
   };
-  // Pressing a piece only ever chooses it. If a second press let it go again, quick clicks would flicker.
+  // Pressing a piece shows its moves at once, in case it is about to be dragged. Clicking it again hides them.
+  const wasChosen = useRef(false);
   const press = (square: string) => {
     if (verdict) onAgain();
+    wasChosen.current = square === chosen;
     if (isMine(square)) setChosen(square);
   };
   const tap = (square: string) => {
-    if (isMine(square)) return;
+    if (isMine(square)) { if (wasChosen.current) setChosen(null); return; }
     if (!chosen || !attempt(chosen, square)) setChosen(null);
   };
 
