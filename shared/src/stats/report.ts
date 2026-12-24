@@ -3,6 +3,7 @@ import { afterResult, resultsByHour, type AfterResult, type HourRow } from "./ha
 import { lossSplit, type LossSplit } from "./losses.ts";
 import { openingTable, type OpeningRow } from "./openings.ts";
 import { ratingChanges, ratingProgress, type RatingProgress } from "./ratings.ts";
+import { playingStyle, type PlayingStyle } from "./style.ts";
 import { resultsByClock, timeUse, type ClockBand, type TimeUse } from "./time.ts";
 import { score, tally, type StatGame, type Tally } from "./types.ts";
 
@@ -17,6 +18,7 @@ export interface StatsReport {
   losses: LossSplit;
   time: { use: TimeUse[]; byClock: ClockBand[] };
   habits: { byHour: HourRow[]; after: AfterResult };
+  style: PlayingStyle;
 }
 
 interface Inputs {
@@ -49,5 +51,6 @@ export function buildReport({ history, chosen, periodStart, skipped }: Inputs): 
     losses: lossSplit(games),
     time: { use: timeUse(games), byClock },
     habits: { byHour: resultsByHour(games), after },
+    style: playingStyle(games, families),
   };
 }

@@ -94,3 +94,10 @@ summary { cursor: pointer; color: var(--accent); font-size: var(--text-s); font-
   .openings td:nth-child(-n + 3) { flex-basis: 100%; }
   .openings .number::before { content: attr(data-label) " "; color: var(--ink-soft); font-size: var(--text-xs); font-weight: 500; }
 }
+
+.style-card { display: grid; grid-template-columns: minmax(0, 30rem) minmax(0, 24rem); gap: var(--space-5); align-items: start; }
+.style-card-picture canvas { display: block; width: 100%; height: auto; border-radius: var(--round-l); outline: 1px solid var(--line-strong); box-shadow: var(--shadow-float); }
+.style-card-picture[data-stale="true"] { opacity: 0.6; }
+.style-card .panel { display: grid; justify-items: start; gap: var(--space-3); }
+.style-card-buttons { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+@media (max-width: 900px) { .style-card { grid-template-columns: minmax(0, 1fr); } }

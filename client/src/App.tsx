@@ -13,6 +13,7 @@ import { useServerStatus } from "./useServerStatus.ts";
 
 // Loaded only when first opened, so the first page doesn't wait for the board and chart code.
 const GamePage = lazy(() => import("./pages/GamePage.tsx"));
+const StyleCardPage = lazy(() => import("./pages/StyleCardPage.tsx"));
 const StatsPage = lazy(() => import("./pages/StatsPage.tsx"));
 const AskPage = lazy(() => import("./pages/AskPage.tsx"));
 const DashboardPage = lazy(() => import("./pages/DashboardPage.tsx"));
@@ -66,6 +67,7 @@ export function App() {
             <Route path="games" element={titled("Games | Chess Hub", mine(<GamesPage />))} />
             <Route path="games/:id" element={mine(<GamePage />)} />
             <Route path="stats" element={titled("Stats | Chess Hub", mine(<StatsPage />))} />
+            <Route path="stats/card" element={titled("Your style card | Chess Hub", mine(<StyleCardPage />))} />
             <Route path="ask" element={titled("Ask | Chess Hub", mine(<AskPage />))} />
             <Route path="places" element={titled("Places to play | Chess Hub", <PlacesPage />)} />
             <Route path="places/manage" element={titled("Manage places | Chess Hub", <ManagePlacesPage />)} />

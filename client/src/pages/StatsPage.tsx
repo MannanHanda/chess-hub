@@ -32,7 +32,7 @@ export default function StatsPage() {
   return (
     <main className="page">
       <header className="page-head">
-        <div><h1>Your stats</h1><p>Change a filter and everything follows it.</p></div>
+        <div><h1>Your stats</h1><p>Change a filter and everything follows it. <Link className="link" to="/stats/card">Make a card of your style</Link></p></div>
         {stats && stats.overall.games > 0 && (
           <nav className="jump" aria-label="On this page">
             {jumps(stats).map(([id, name]) => <button key={id} type="button" className="btn small bare" onClick={() => document.getElementById(id)?.scrollIntoView()}>{name}</button>)}

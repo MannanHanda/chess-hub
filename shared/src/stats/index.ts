@@ -5,4 +5,5 @@ export * from "./losses.ts";
 export * from "./time.ts";
 export * from "./habits.ts";
 export * from "./findings.ts";
+export * from "./style.ts";
 export * from "./report.ts";

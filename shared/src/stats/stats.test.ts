@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { afterResult, buildReport, gapStrength, leftAt20, openingTable, ratingChanges, ratingProgress, resultsByClock, resultsByHour, timeUse, type StatGame } from "./index.ts";
+import { afterResult, buildReport, gapStrength, leftAt20, openingTable, playingStyle, ratingChanges, ratingProgress, resultsByClock, resultsByHour, styleTitle, timeUse, type StatGame } from "./index.ts";
 
 const HOUR = 3_600_000;
 let nextId = 0;
@@ -94,4 +94,23 @@ test("no games at all is an ordinary answer, not a crash", () => {
   const report = buildReport({ history: [], chosen: new Set(), periodStart: null, skipped: 0 });
   expect(report.overall).toMatchObject({ games: 0, score: null });
   expect(report.findings).toEqual([]);
+});
+
+test("playing style is counted, and only named when it is most of the games", () => {
+  const styleOf = (games: StatGame[]) => playingStyle(games, openingTable(games, new Map(), "family"));
+  const evening = Array.from({ length: 12 }, () => game({ localHour: 20, ending: "checkmate" }));
+  const rest = [...Array.from({ length: 6 }, () => game({ localHour: 9, timeClass: "rapid", result: "loss" })),
+    ...Array.from({ length: 2 }, () => game({ timeClass: "daily", colour: "black", opening: "French Defense", ending: "abandoned" }))];
+  const style = styleOf([...evening, ...rest]);
+  expect(style).toMatchObject({
+    games: 20, speed: { timeClass: "blitz", games: 12, share: 0.6 }, part: { part: "evening", games: 12, of: 18 },
+    white: { name: "Italian Game", games: 18, of: 18 }, black: { name: "French Defense", games: 2 },
+    wins: { games: 14, checkmate: 12, resignation: 0, time: 0, other: 2 },
+  });
+  expect(styleTitle(style)).toBe("Evening blitz player");
+  expect(styleTitle(styleOf(evening))).toBe("Just getting started");
+  const mixed = [0, 1, 2].flatMap((kind) => Array.from({ length: 10 }, () => game({ localHour: [2, 9, 20][kind]!, timeClass: (["bullet", "blitz", "rapid"] as const)[kind]! })));
+  expect(styleTitle(styleOf(mixed))).toBe("All-speeds player");
+  expect(styleTitle(styleOf(Array.from({ length: 20 }, () => game({ timeClass: "daily" }))))).toBe("Daily player");
+  expect(styleTitle(styleOf([]))).toBe("Just getting started");
 });

@@ -605,7 +605,6 @@ Allow 0.1 either way for rounding. Keep the saved games in `fixtures/private/`, 
 
 Ideas go here instead of into the current phase.
 
-- Shareable card of your playing style
 - Puzzles made from your own mistakes
 - Club leaderboards
 - Cities beyond Glasgow

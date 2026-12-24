@@ -162,3 +162,9 @@ Every new version makes a backup too. Keeping the newest seven could have meant 
 
 **53. Google Maps is a link, not a map inside the page.** (Phase 6)
 Google's Maps links need no key and cost nothing, and on a phone they open the app people already use for directions. Embedding their map would need a key and would tell Google about every visitor. We send the venue's name and address, not our coordinates, so Google shows the venue with its opening hours. The cost is that a badly written address could find the wrong building, so check the link when confirming a place.
+
+**54. Holidays come from rules, not a list.** (Phase 6)
+Scotland's bank holidays follow fixed rules, so the code works them out and never needs updating. A test compares it with the official GOV.UK dates for 2025 to 2029. We add the days around Christmas and Easter, because clubs often stop then. The app says "maybe" and "check first", never "closed", because it doesn't know. One-off holidays, such as the World Cup one in 2026, are missed.
+
+**55. The style card is drawn in the browser.** (Asked for on 24 December 2026)
+The server sends counts and the browser draws the picture, so we never hold a picture of anyone. The title is made by a plain rule: a speed or time of day is named only when it is at least half of the games. Usernames are off until the player turns them on, because a shared picture can travel a long way and many players are children.
