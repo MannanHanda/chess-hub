@@ -1,6 +1,6 @@
 import {
-  nextDay, startOfDay,
-  type Wall, type GameDetail, type GameFilter, type GameMove, type GamePage, type GameSummary,
+  findOpenings, nextDay, startOfDay,
+  type FoundOpening, type SearchAnswer, type Wall, type GameDetail, type GameFilter, type GameMove, type GamePage, type GameSummary,
 } from "@chess-hub/shared";
 import type { Db } from "../db/connect.ts";
 import type { User } from "../http/user.ts";
@@ -8,6 +8,7 @@ import type { AccountRow } from "../accounts/repository.ts";
 import { OPENINGS_VERSION } from "../openings/names.ts";
 import type { ImportedGame } from "../sources/types.ts";
 
+const SEARCH_LIMIT = 6;
 type SummaryRow = Omit<GameSummary, "rated"> & { rated: number };
 
 const summaryColumns = `
@@ -31,6 +32,7 @@ export function filterSql(user: User, filter: GameFilter) {
   if (filter.opening) {
     add("(g.opening_name = @opening OR substr(g.opening_name, 1, length(@opening) + 1) = @opening || ':')", "opening", filter.opening);
   }
+  if (filter.opponent) add("g.opp_name = @opponent COLLATE NOCASE", "opponent", filter.opponent);
   if (filter.from) add("g.played_at >= @from", "from", startOfDay(filter.from, user.timezone));
   if (filter.to) add("g.played_at < @to", "to", startOfDay(nextDay(filter.to), user.timezone));
   if (filter.rated) where.push("g.rated = 1");
@@ -55,7 +57,7 @@ const sorts = {
   strongest_opponent: { only: bothRated, order: "g.opp_rating - g.my_rating DESC" },
 } as const;
 export const gameSorts = Object.keys(sorts) as [keyof typeof sorts, ...(keyof typeof sorts)[]];
-export interface GameSearch { opponent?: string; sort: keyof typeof sorts; limit: number }
+export interface GameSearch { sort: keyof typeof sorts; limit: number }
 
 export function createGameRepository(db: Db) {
   const insertGame = db.prepare(`
@@ -73,6 +75,14 @@ export function createGameRepository(db: Db) {
   const findMoves = db.prepare("SELECT ply, san, clock_ms AS clockMs, spent_ms AS spentMs FROM game_moves WHERE game_id = ? ORDER BY ply");
 
   const everyGame = db.prepare("SELECT id, result, played_at / 1000 AS at FROM games WHERE user_id = ? ORDER BY played_at, id");
+  const tally = "COUNT(*) AS games, COALESCE(SUM(result = 'win'), 0) AS wins, COALESCE(SUM(result = 'draw'), 0) AS draws, COALESCE(SUM(result = 'loss'), 0) AS losses";
+  // Names that start with what was typed come first, then whoever was played most.
+  const findOpponents = db.prepare(`
+    SELECT source, MAX(opp_name) AS name, ${tally} FROM games
+    WHERE user_id = @userId AND instr(lower(opp_name), lower(@typed)) > 0
+    GROUP BY source, opp_name COLLATE NOCASE
+    ORDER BY lower(opp_name) = lower(@typed) DESC, instr(lower(opp_name), lower(@typed)) = 1 DESC, games DESC, name LIMIT @limit`);
+  const everyOpening = db.prepare(`SELECT opening_name AS name, ${tally} FROM games WHERE user_id = ? AND opening_name IS NOT NULL GROUP BY opening_name`);
   const known = db.prepare("SELECT 1 FROM games WHERE account_id = ? AND source_game_id = ?");
 
   return {
@@ -114,16 +124,20 @@ export function createGameRepository(db: Db) {
     },
 
     /** The top few games in a chosen order, for the chat. */
-    search(user: User, filter: GameFilter, { opponent, sort, limit }: GameSearch): { games: GameSummary[]; total: number } {
-      const base = filterSql(user, filter);
-      const where = opponent ? `${base.where} AND g.opp_name = @opponent COLLATE NOCASE` : base.where;
-      const values = { ...base.values, ...(opponent && { opponent }) };
+    top(user: User, filter: GameFilter, { sort, limit }: GameSearch): { games: GameSummary[]; total: number } {
+      const { where, values } = filterSql(user, filter);
       const rows = db.prepare(`
         SELECT ${summaryColumns} FROM games g JOIN linked_accounts a ON a.id = g.account_id
         WHERE ${where} ${sorts[sort].only} ORDER BY ${sorts[sort].order}, g.played_at DESC, g.id DESC LIMIT @limit`,
       ).all({ ...values, limit }) as SummaryRow[];
       const total = db.prepare(`SELECT COUNT(*) FROM games g WHERE ${where}`).pluck().get(values) as number;
       return { games: rows.map((row) => ({ ...row, rated: row.rated === 1 })), total };
+    },
+
+    /** Opponents and openings that fit what is being typed. Counts match the game list's, variants included. */
+    search(user: User, typed: string): SearchAnswer {
+      const opponents = findOpponents.all({ userId: user.id, typed, limit: SEARCH_LIMIT }) as SearchAnswer["opponents"];
+      return { opponents, openings: findOpenings(typed, everyOpening.all(user.id) as FoundOpening[], SEARCH_LIMIT) };
     },
 
     /** A few games by number, in the order asked for. */

@@ -1,7 +1,8 @@
-import { lazy, Suspense, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
 import { Link, NavLink, Route, Routes } from "react-router";
 import { Bones, Empty, TileBoard } from "./components/Bits.tsx";
 import { Icon } from "./components/Icon.tsx";
+import { isSearchKey, Search, searchKeys } from "./components/Search.tsx";
 import { SignedIn } from "./components/SignIn.tsx";
 import { SyncStatus } from "./components/SyncStatus.tsx";
 import { ThemeButton } from "./components/ThemeButton.tsx";
@@ -37,11 +38,23 @@ export function App() {
   const status = useServerStatus();
   const signedIn = useMe().data?.signedIn ?? false;
   useScrollMemory();
+  const [searching, setSearching] = useState(false);
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (!signedIn || !isSearchKey(event)) return;
+      event.preventDefault(); // some browsers use this for their own search
+      setSearching(true);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [signedIn]);
 
   return (
     <div className="shell">
+      {searching && <Search onClose={() => setSearching(false)} />}
       <div className="sidebar">
         <Wordmark />
+        {signedIn && <button type="button" className="btn search-open" aria-keyshortcuts="Control+K Meta+K" onClick={() => setSearching(true)}><Icon name="search" /> Search <kbd>{searchKeys}</kbd></button>}
         <nav className="main-nav" aria-label="Main">
           <NavLink to="/" end><Icon name="home" /> Home</NavLink>
           <NavLink to="/ask"><Icon name="ask" /> Ask</NavLink>
@@ -57,7 +70,7 @@ export function App() {
         </div>
       </div>
       <div>
-        <div className="mobile-bar"><Wordmark /><span className="mobile-actions">{signedIn && <Link className="btn bare icon-only" to="/account" aria-label="Your account"><Icon name="person" /></Link>}<ThemeButton /></span></div>
+        <div className="mobile-bar"><Wordmark /><span className="mobile-actions">{signedIn && <button type="button" className="btn bare icon-only" aria-label="Search" onClick={() => setSearching(true)}><Icon name="search" /></button>}{signedIn && <Link className="btn bare icon-only" to="/account" aria-label="Your account"><Icon name="person" /></Link>}<ThemeButton /></span></div>
         {status === "disconnected" && (
           <div className="page" style={{ paddingBottom: 0 }}>
             <p className="notice bad" role="status">Can't reach the server. Start it with npm run dev, and this page will reconnect.</p>

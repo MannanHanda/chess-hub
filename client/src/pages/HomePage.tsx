@@ -8,6 +8,7 @@ import { FindingCard } from "../components/FindingCard.tsx";
 import { GameWall } from "../components/GameWall.tsx";
 import { Icon } from "../components/Icon.tsx";
 import { LinkForm } from "../components/LinkForm.tsx";
+import { NewBests } from "../components/NewBests.tsx";
 import { PlayNext } from "../components/PlayNext.tsx";
 import { Recap } from "../components/Recap.tsx";
 import { RatingTile, ratingKey } from "../components/RatingTile.tsx";
@@ -88,6 +89,9 @@ function Dashboard({ accounts }: { accounts: Account[] }) {
         </section>
       )}
       {home.error && <p className="notice bad" role="alert">{home.error.message}</p>}
+
+      {/* Half a history could make an ordinary rating look like a best, so wait for the import to finish. */}
+      {home.data?.recap && !accounts.some(isBusy) && <NewBests accountId={accounts[0]!.id} ratings={home.data.recap.ratings} />}
 
       <div className="home-grid">
         {home.data?.recap ? <Recap recap={home.data.recap} /> : home.isPending && <Bones heights={[330]} label="Finding what's new" />}

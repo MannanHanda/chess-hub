@@ -35,8 +35,9 @@ export function FilterBar() {
   const classes: TimeClass[] = onLichess ? ["ultrabullet", "bullet", "blitz", "rapid", "classical", "daily"] : ["bullet", "blitz", "rapid", "daily"];
   const sites = new Set(accounts.map((account) => account.source));
 
-  // These have no control of their own. They arrive by clicking a chart, and can be taken off here.
-  const possible: [key: "result" | "ending" | "hour", name: string | undefined][] = [
+  // These have no control of their own. They arrive from a chart or the search, and can be taken off here.
+  const possible: [key: "opponent" | "result" | "ending" | "hour", name: string | undefined][] = [
+    ["opponent", filter.opponent && `Against ${filter.opponent}`],
     ["result", filter.result && resultWords[filter.result]], ["ending", filter.ending && `By ${endingNames[filter.ending]}`],
     ["hour", filter.hour && `${filter.hour}:00 to ${filter.hour}:59`],
   ];
@@ -80,7 +81,7 @@ export function FilterBar() {
         {active.length > 0 && (
           <button type="button" className="btn small bare" onClick={() => {
             setPicking(false);
-            change({ source: undefined, timeClass: undefined, colour: undefined, opening: undefined, from: undefined, to: undefined, rated: undefined, result: undefined, ending: undefined, hour: undefined });
+            change({ source: undefined, timeClass: undefined, colour: undefined, opening: undefined, opponent: undefined, from: undefined, to: undefined, rated: undefined, result: undefined, ending: undefined, hour: undefined });
           }}>Clear</button>
         )}
       </div>

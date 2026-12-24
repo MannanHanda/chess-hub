@@ -81,6 +81,8 @@ To check every saved game replays legally: `npx tsx server/src/testing/replay-al
 
 All charts are in `components/Charts.tsx`. The rating chart accepts exactly one rating, so two sites can't end up on one chart by accident.
 
+Search opens over any page with Ctrl+K. `client/src/components/Search.tsx` draws it, and `GET /api/games/search?q=` answers from `search` in `server/src/games/repository.ts`. A result is only a link with a filter in it, such as `/games?opponent=`, so the pages it opens needed no changes. `client/src/celebrate.ts` decides when a new best rating is news.
+
 Moving between pages has three helpers. `GameLink.tsx` is how every page links to a game, `gameDoor.ts` makes the board grow out of it, and `scrollMemory.ts` puts you back where you were. A new link to a game should use `GameLink`, with a `door` name that is unique to that spot on the page.
 
 ## Home

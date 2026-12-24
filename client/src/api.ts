@@ -1,5 +1,5 @@
 import {
-  tournamentsSchema, wallSchema, type Home, type YearAnswer,
+  searchAnswerSchema, tournamentsSchema, wallSchema, type Home, type YearAnswer,
   accountListSchema, chatEventSchema, chatInfoSchema, dashboardListSchema, dashboardSchema, gameDetailSchema, gamePageSchema, meSchema, ownerReportSchema, placeListSchema, reportListSchema,
   type ChatEvent, type ChatRequest, type GameFilter, type LinkAccount, type NewDashboard, type NewReport, type PlaceInput, type StatsReport,
 } from "@chess-hub/shared";
@@ -25,8 +25,8 @@ async function call(path: string, init?: RequestInit): Promise<unknown> {
   return body;
 }
 
-export async function read<Schema extends z.ZodType>(path: string, schema: Schema): Promise<z.infer<Schema>> {
-  return schema.parse(await call(path));
+export async function read<Schema extends z.ZodType>(path: string, schema: Schema, init?: RequestInit): Promise<z.infer<Schema>> {
+  return schema.parse(await call(path, init));
 }
 
 const send = (path: string, method: string, body?: unknown) =>
@@ -89,6 +89,12 @@ export function useGames(filter: GameFilter) {
     placeholderData: keepPreviousData,
   });
 }
+
+/** Kept under "games", so new games refresh it. The last answer stays up while the next one is fetched. */
+export const useSearch = (typed: string) => useQuery({
+  queryKey: ["games", "search", typed], enabled: typed !== "", placeholderData: keepPreviousData,
+  queryFn: ({ signal }) => read(`/games/search?${filterQuery({ q: typed })}`, searchAnswerSchema, { signal }),
+});
 
 export function useStats(filter: GameFilter) {
   return useQuery({

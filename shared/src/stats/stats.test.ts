@@ -122,7 +122,7 @@ test("a recap covers only what is new, and says when a rating is a new best", ()
   expect(recap([...fresh, ...old], since)).toMatchObject({
     games: 3, wins: 2, losses: 1, results: [{ result: "win" }, { result: "loss" }, { result: "win" }],
     // The first rapid games have nothing to be compared with, so they can't be a peak.
-    ratings: [{ timeClass: "blitz", before: 1500, after: 1505, peak: 1510 }, { timeClass: "rapid", before: null, after: 900, peak: null }],
+    ratings: [{ timeClass: "blitz", before: 1500, after: 1505, peak: { rating: 1510, before: 1500, gameId: fresh[0]!.id } }, { timeClass: "rapid", before: null, after: 900, peak: null }],
   });
   expect(recap(old, since)).toBeNull();
 });

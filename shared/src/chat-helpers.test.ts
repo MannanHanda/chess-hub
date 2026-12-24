@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { localDay, matchOpening, periodRange, resultsByPartOfDay } from "./index.ts";
+import { findOpenings, localDay, matchOpening, periodRange, resultsByPartOfDay } from "./index.ts";
 
 test("named periods, with weeks starting on Monday", () => {
   const today = "2026-12-23"; // a Wednesday
@@ -26,6 +26,21 @@ test("opening names as people write them", () => {
   for (const [asked, name] of Object.entries(cases)) expect(matchOpening(asked, played), asked).toBe(name);
   expect(matchOpening("Grünfeld Defence", played)).toBeNull();
   expect(matchOpening("", played)).toBeNull();
+});
+
+test("a few letters find openings, whole ones before their variations", () => {
+  const line = (name: string, games: number) => ({ name, games, wins: games, draws: 0, losses: 0 });
+  const lines = [line("Sicilian Defense: Najdorf Variation", 5), line("Sicilian Defense", 2), line("Sicilian Defense: Open", 9), line("King's Indian Attack", 3), line("Ruy Lopez: Morphy Defense", 4)];
+  const names = (typed: string, limit = 9) => findOpenings(typed, lines, limit).map(({ name }) => name);
+  expect(findOpenings("sicil", lines, 1)).toEqual([line("Sicilian Defense", 16)]);
+  expect(names("Sicilian Defence")).toEqual(["Sicilian Defense", "Sicilian Defense: Open", "Sicilian Defense: Najdorf Variation"]);
+  expect(names("naj sic")).toEqual(["Sicilian Defense: Najdorf Variation"]);
+  expect(names("kings ind")).toEqual(["King's Indian Attack"]);
+  expect(names("spanish")).toEqual(["Ruy Lopez", "Ruy Lopez: Morphy Defense"]);
+  expect(names("de")).toEqual([]);
+  expect(names("defense")).toHaveLength(4);
+  expect(names("zzz")).toEqual([]);
+  expect(names("!")).toEqual([]);
 });
 
 test("hours gather into parts of the day without losing a game", () => {

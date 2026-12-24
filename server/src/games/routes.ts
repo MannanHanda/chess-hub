@@ -1,4 +1,4 @@
-import { gameFilterSchema } from "@chess-hub/shared";
+import { gameFilterSchema, searchQuerySchema } from "@chess-hub/shared";
 import { Router } from "express";
 import { z } from "zod";
 import { AppError } from "../http/errors.ts";
@@ -14,6 +14,8 @@ export function gameRoutes({ games }: { games: GameRepository }) {
     const { cursor, ...filter } = pageSchema.parse(request.query);
     response.json(games.page(currentUser(request), filter, cursor));
   });
+
+  router.get("/search", (request, response) => void response.json(games.search(currentUser(request), searchQuerySchema.parse(request.query).q)));
 
   router.get("/:id", (request, response) => {
     const id = z.coerce.number().int().safeParse(request.params.id);

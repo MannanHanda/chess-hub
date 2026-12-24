@@ -1,4 +1,4 @@
-import { onlineEventSchema, wallSchema, type StatGame } from "@chess-hub/shared";
+import { onlineEventSchema, searchAnswerSchema, wallSchema, type StatGame } from "@chess-hub/shared";
 import { afterEach, expect, test } from "vitest";
 import { fakeSignIn, startTestServer } from "../testing/test-server.ts";
 import { suitable } from "../tournaments/lichess-arenas.ts";
@@ -59,6 +59,17 @@ test("the wall and the recap belong to one person", async () => {
   expect(await get("/api/home", "bob")).toEqual({ recap: null, newestAt: null, wins: [] });
   expect(await get("/api/home/year/2026", "ann")).toMatchObject({ story: { overall: { games: 2 } }, wins: [{ oppName: "Early" }] });
   expect(await get("/api/home/year/2026", "bob")).toEqual({ story: null, wins: [] });
+  // Searching finds only your own opponents, and its counts are the game list's.
+  const search = async (typed: string, name: string) => searchAnswerSchema.parse(await get(`/api/games/search?q=${encodeURIComponent(typed)}`, name));
+  add.run("4", NOW - 30 * HOUR, "standard", "EARLY", 1900, "draw");
+  add.run("5", NOW - 29 * HOUR, "standard", "Pearl_y", 1900, "loss");
+  server.db.prepare("UPDATE linked_accounts SET data_version = data_version + 1").run();
+  expect((await search("earl", "ann")).opponents).toMatchObject([{ source: "chesscom", games: 2, wins: 1, draws: 1, losses: 0 }, { name: "Pearl_y", games: 1 }]);
+  expect((await search("_", "ann")).opponents).toMatchObject([{ name: "Pearl_y" }]);
+  expect(await search("earl", "bob")).toEqual({ opponents: [], openings: [] });
+  expect(await get("/api/games?opponent=early", "ann")).toMatchObject({ total: 2 });
+  expect(await get("/api/stats?opponent=early", "ann")).toMatchObject({ overall: { games: 2 } });
+  expect((await server.call("/api/games/search?q=%20", "GET", undefined, "person=ann")).status).toBe(400);
   expect((await server.call("/api/home/year/soon", "GET", undefined, "person=ann")).status).toBe(400);
   expect((await server.call("/api/home/wall")).status).toBe(401);
 });

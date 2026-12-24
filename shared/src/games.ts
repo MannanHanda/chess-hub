@@ -27,6 +27,8 @@ export const gameFilterSchema = z.object({
   timeClass: timeClassSchema.optional(),
   colour: colourSchema.optional(),
   opening: z.string().max(200).optional(),
+  /** A username, in any mix of capitals. The same name on two sites may be two people, so add a site to be sure. */
+  opponent: z.string().max(100).optional(),
   from: day.optional(),
   to: day.optional(),
   rated: z.literal("true").optional(),

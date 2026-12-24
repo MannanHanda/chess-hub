@@ -11,8 +11,8 @@ export interface RatingMove {
   /** The rating going in. Null when these were the first rated games there. */
   before: number | null;
   after: number;
-  /** A new highest rating reached in these games. Null if there wasn't one. */
-  peak: number | null;
+  /** A new highest rating reached in these games, the old one, and the game that did it. Null if there wasn't one. */
+  peak: { rating: number; before: number; gameId: number } | null;
 }
 
 export interface Recap extends Tally {
@@ -36,9 +36,11 @@ export function recap(history: readonly StatGame[], since: number): Recap | null
     const during = ordered.slice(before.length);
     const last = during.at(-1);
     if (!last) return [];
-    const highest = (list: StatGame[]) => list.reduce((most, game) => Math.max(most, game.rating!), 0);
+    const highest = (list: StatGame[]) => list.reduce((top, game) => (game.rating! > top.rating! ? game : top));
+    const top = highest(during);
+    const oldTop = before.length >= SMALL_SAMPLE ? highest(before).rating! : null;
     // A new account beats its own best every few games, so a peak only counts once there is some history.
-    const peak = before.length >= SMALL_SAMPLE && highest(during) > highest(before) ? highest(during) : null;
+    const peak = oldTop !== null && top.rating! > oldTop ? { rating: top.rating!, before: oldTop, gameId: top.id } : null;
     return [{ source: last.source, timeClass: last.timeClass, games: during.length, before: before.at(-1)?.rating ?? null, after: last.rating!, peak }];
   }).sort((a, b) => b.games - a.games);
 

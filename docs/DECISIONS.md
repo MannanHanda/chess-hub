@@ -198,3 +198,12 @@ Each is a low tone and a very short burst of noise, made by `client/src/sound.ts
 
 **65. Numbers count once.** (Asked for on 24 December 2026)
 A number moves the first time it is seen and when it changes, never again on coming back, because a page that performs each time is tiring. Ratings start from the old rating, not from zero, so the movement means something. Screen readers are given only the final number.
+
+**66. The search asks the server, and an index makes it quick.** (Asked for on 24 December 2026)
+One player here has faced 12,436 different people, too many to send to the browser. The first version took 44 ms a search, because the database opened every game, moves and all, to read one name. An index is a sorted list the database keeps on the side. `games_by_opponent` holds the name and result too, so the answer comes from the index alone, in about 2 ms. Adding the result to `games_by_opening` took that from about 80 ms to 2. The cost is a little disk space and a little more work when saving a game.
+
+**67. Searching for a person means your own games against them.** (Asked for on 24 December 2026)
+Results are only usernames from your own games, with the site beside each. The same name on two sites is listed twice, because it may be two people. Openings lead when you have played the best match more than the best opponent, since Enter opens the first result.
+
+**68. A new best rating is celebrated once.** (Asked for on 24 December 2026)
+It counts only after 20 earlier rated games in that time control, and never while games are still being imported, because half a history can make an ordinary rating look like a best. The browser remembers what it has celebrated, so our server stores nothing new. We say nothing when a rating falls. People who ask for less motion get the news without the flying squares.

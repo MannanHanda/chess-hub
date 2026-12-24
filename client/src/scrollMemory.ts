@@ -23,7 +23,7 @@ export function useScrollMemory() {
   const { pathname, key } = useLocation();
   const step = stepName(key, pathname);
   const how = useNavigationType();
-  const now = useRef({ step, how, settling: false });
+  const now = useRef({ step, settling: false });
   const lastPath = useRef<string | null>(null);
 
   useLayoutEffect(() => {
@@ -38,13 +38,15 @@ export function useScrollMemory() {
   // Changing a filter or a move is a new step on the same page, so it starts where the last one was.
   useLayoutEffect(() => {
     now.current.step = step;
-    now.current.how = how;
-    if (!places.has(step)) places.set(step, lastPath.current === pathname ? window.scrollY : 0);
+    // Swapping the address, as a filter does, stays where it is. Opening a page, even the same one, does not.
+    if (!places.has(step)) places.set(step, how === "REPLACE" && lastPath.current === pathname ? window.scrollY : 0);
   }, [step, how, pathname]);
 
   useLayoutEffect(() => {
+    const samePage = lastPath.current === pathname;
     lastPath.current = pathname;
-    const place = now.current.how === "POP" ? (places.get(now.current.step) ?? 0) : 0;
+    if (how === "REPLACE" && samePage) return;
+    const place = how === "POP" ? (places.get(step) ?? 0) : 0;
     const put = () => window.scrollTo({ top: place, behavior: "instant" });
     const reachable = () => document.documentElement.scrollHeight - window.innerHeight >= place;
     put();
@@ -66,5 +68,5 @@ export function useScrollMemory() {
     const onScroll = () => { if (reachable() && Math.abs(window.scrollY - place) > 2) { stop(); places.set(now.current.step, window.scrollY); } };
     window.addEventListener("scroll", onScroll, { passive: true });
     return stop;
-  }, [pathname]);
+  }, [step, how, pathname]);
 }

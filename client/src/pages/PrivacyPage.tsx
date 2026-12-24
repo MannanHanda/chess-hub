@@ -12,7 +12,7 @@ export default function PrivacyPage() {
           <li><strong>Dashboards you save.</strong></li>
           <li><strong>Questions you ask the chat,</strong> for 90 days. The person who runs Chess Hub can read them, without your name beside them, to see what people want. So don't put anything private in one.</li>
           <li><strong>Which days you visited,</strong> for 180 days, to see whether people come back.</li>
-          <li><strong>One cookie</strong> that keeps you signed in, and one for a few minutes while you sign in. There are no adverts and no tracking. Your browser also remembers your theme, whether move sounds are on, how far down a page you were, and when you last opened Home, so it can show what's new. None of these are sent anywhere else.</li>
+          <li><strong>One cookie</strong> that keeps you signed in, and one for a few minutes while you sign in. There are no adverts and no tracking. Your browser also remembers your theme, whether move sounds are on, how far down a page you were, which best ratings it has celebrated, and when you last opened Home, so it can show what's new. None of these are sent anywhere else.</li>
         </ul>
       </section>
       <section className="panel stack">

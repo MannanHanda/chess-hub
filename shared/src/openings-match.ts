@@ -1,3 +1,6 @@
+import type { FoundOpening } from "./search.ts";
+import { openingFamily } from "./stats/openings.ts";
+
 /** Lower case, British spelling to the list's American one, no accents or possessives. */
 const words = (text: string) =>
   text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
@@ -30,4 +33,28 @@ export function matchOpening(asked: string, played: readonly string[]): string |
     if (!best || extra < best.extra) best = { name, extra };
   }
   return best?.name ?? null;
+}
+
+/**
+ * Openings that fit a few letters, for a search box: "sic naj" finds the Najdorf. Whole openings come
+ * before their variations, and more played ones come first.
+ */
+export function findOpenings(typed: string, played: readonly FoundOpening[], limit: number): FoundOpening[] {
+  const wanted = words(typed.toLowerCase().replace(/defenc$/, "defens")).flatMap((word) => (otherNames[word] ?? word).split(" "));
+  const optional = (word: string) => [...filler].some((one) => one.startsWith(word));
+  // "de" shouldn't find every opening called a Defense, but "defense" typed in full may.
+  const onlyFiller = wanted.every((word) => filler.has(word));
+  const fits = (name: string) => {
+    const has = words(name).filter((word) => onlyFiller || !filler.has(word));
+    const found = wanted.filter((word) => has.some((one) => one.startsWith(word) || one.startsWith(singular(word))));
+    return found.length > 0 && wanted.every((word) => found.includes(word) || optional(word));
+  };
+  const families = new Map<string, FoundOpening>();
+  for (const line of played) {
+    const name = openingFamily(line.name);
+    const sum = families.get(name) ?? { name, games: 0, wins: 0, draws: 0, losses: 0 };
+    families.set(name, { name, games: sum.games + line.games, wins: sum.wins + line.wins, draws: sum.draws + line.draws, losses: sum.losses + line.losses });
+  }
+  const best = (list: FoundOpening[]) => list.filter(({ name }) => fits(name)).sort((a, b) => b.games - a.games);
+  return [...best([...families.values()]), ...best(played.filter(({ name }) => openingFamily(name) !== name))].slice(0, limit);
 }

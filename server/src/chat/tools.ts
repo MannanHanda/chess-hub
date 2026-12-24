@@ -312,9 +312,9 @@ export const dataTools = {
     }),
     run(context, user, input) {
       const { filter: base, label, about } = setup(context, user, input);
-      const filter: GameFilter = { ...base, ...(input.result !== "any" && { result: input.result }), ...(input.ending !== "any" && { ending: input.ending }) };
-      const { games, total } = context.games.search(user, filter, {
-        ...(input.opponent.trim() && { opponent: input.opponent.trim() }), sort: input.sort, limit: Math.min(10, Math.max(1, Math.round(input.limit))),
+      const filter: GameFilter = { ...base, ...(input.result !== "any" && { result: input.result }), ...(input.ending !== "any" && { ending: input.ending }), ...(input.opponent.trim() && { opponent: input.opponent.trim() }) };
+      const { games, total } = context.games.top(user, filter, {
+        sort: input.sort, limit: Math.min(10, Math.max(1, Math.round(input.limit))),
       });
       const first = games[0];
       if (!first) return none(about);

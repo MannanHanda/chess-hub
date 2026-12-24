@@ -31,7 +31,7 @@ export function Recap({ recap }: { recap: NonNullable<Home["recap"]> }) {
                 {move.before !== null && <><span className="quiet">{move.before}</span> <Icon name="arrow" /> </>}<strong><Count to={move.after} from={move.before ?? move.after} name={`recap-${move.source}-${move.timeClass}`} write={formatRating} /></strong>{" "}
                 {move.before !== null && <span className={move.after > move.before ? "up" : move.after < move.before ? "down" : "quiet"}>{signed(move.after - move.before)}</span>}
               </span>
-              {move.peak !== null && <span className="new-best"><Icon name="star" /> New best, {move.peak}</span>}
+              {move.peak !== null && <span className="new-best"><Icon name="star" /> New best, {move.peak.rating}</span>}
             </li>
           ))}
         </ul>
