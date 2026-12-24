@@ -43,3 +43,13 @@ export function replay(moves: readonly string[], initialFen: string | null, fewe
   else if (chess.isDrawByFiftyMoves()) result.draw = "fifty_move";
   return result;
 }
+
+/** Turns the engine's "e2e4 e7e5" into normal move names, stopping at anything that isn't a legal move. */
+export function sanLine(fen: string, moves: readonly string[]): string[] {
+  const chess = new Chess(fen);
+  const names: string[] = [];
+  try {
+    for (const move of moves) names.push(chess.move({ from: move.slice(0, 2), to: move.slice(2, 4), promotion: move[4] }).san);
+  } catch { /* keep what was legal */ }
+  return names;
+}

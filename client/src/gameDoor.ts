@@ -8,6 +8,8 @@ const BOARD = ".game-page .board-square";
 /** Longer than this and it is better to show the page loading than to look stuck. */
 const PATIENCE_MS = 400;
 
+/** A game's page, opened after so many moves if given. */
+export const gameAddress = (id: number, move?: number) => `/games/${id}${move === undefined ? "" : `?move=${move}`}`;
 export const loadGamePage = () => import("./pages/GamePage.tsx");
 
 /** What was pressed to open the game now showing, so the board can shrink back into it. */
@@ -60,9 +62,9 @@ export function useGameDoor() {
   const queries = useQueryClient();
   const prepare = (id: number) => Promise.all([loadGamePage(), queries.prefetchQuery(gameQuery(String(id)))]);
 
-  const open = async (id: number, from: string, pressed: HTMLElement | null) => {
+  const open = async (id: number, from: string, pressed: HTMLElement | null, move?: number) => {
     if (moving) return;
-    const go = () => void navigate(`/games/${id}`, { state: { from } });
+    const go = () => void navigate(gameAddress(id, move), { state: { from } });
     opener = pressed?.closest<HTMLElement>("[data-door]")?.dataset.door ?? null;
     if (!canGrow()) { go(); return; }
     moving = true;

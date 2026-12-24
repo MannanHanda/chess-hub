@@ -207,3 +207,12 @@ Results are only usernames from your own games, with the site beside each. The s
 
 **68. A new best rating is celebrated once.** (Asked for on 24 December 2026)
 It counts only after 20 earlier rated games in that time control, and never while games are still being imported, because half a history can make an ordinary rating look like a best. The browser remembers what it has celebrated, so our server stores nothing new. We say nothing when a rating falls. People who ask for less motion get the news without the flying squares.
+
+**69. A puzzle needs one move that is clearly best.** (Asked for on 24 December 2026)
+The engine glances at every move you made, then looks properly at the few that lost real winning chances. A moment is kept only if the best move is at least 20 points out of 100 better than the second best, so there is one right answer. A pawn matters less when you are far ahead, so we compare chances of winning, not pawns. We skip bullet, the first four moves, moves made with under 20 seconds left, and a second mistake within ten half-moves of the first. In a check of 26 recent games this gave about one puzzle every four games.
+
+**70. The player's own browser does the searching.** (Asked for on 24 December 2026)
+An engine keeps a processor flat out for seconds per game. On our server, a few people at once would need a bigger machine. In the browser it costs us nothing and the games stay where they are. The price is that a slow phone finds puzzles slowly, so it stops once four are waiting.
+
+**71. A dropped piece lands where the pointer let go.** (24 December 2026)
+The board library reports the square from its last redraw, so quick drags were sometimes lost: 2 of 9 in a test. `BoardView.tsx` now reads the square under the pointer itself. The same test then caught 12 of 12.

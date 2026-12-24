@@ -59,6 +59,9 @@ test("the wall and the recap belong to one person", async () => {
   expect(await get("/api/home", "bob")).toEqual({ recap: null, newestAt: null, wins: [] });
   expect(await get("/api/home/year/2026", "ann")).toMatchObject({ story: { overall: { games: 2 } }, wins: [{ oppName: "Early" }] });
   expect(await get("/api/home/year/2026", "bob")).toEqual({ story: null, wins: [] });
+  // Puzzles come only from your own standard games, newest first.
+  expect((await get("/api/puzzles/games", "ann")).ids).toEqual([3, 1]);
+  expect((await get("/api/puzzles/games", "bob")).ids).toEqual([]);
   // Searching finds only your own opponents, and its counts are the game list's.
   const search = async (typed: string, name: string) => searchAnswerSchema.parse(await get(`/api/games/search?q=${encodeURIComponent(typed)}`, name));
   add.run("4", NOW - 30 * HOUR, "standard", "EARLY", 1900, "draw");

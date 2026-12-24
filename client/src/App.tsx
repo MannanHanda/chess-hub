@@ -18,6 +18,7 @@ import { useServerStatus } from "./useServerStatus.ts";
 const GamePage = lazy(loadGamePage);
 const StyleCardPage = lazy(() => import("./pages/StyleCardPage.tsx"));
 const StatsPage = lazy(() => import("./pages/StatsPage.tsx"));
+const PuzzlesPage = lazy(() => import("./pages/PuzzlesPage.tsx"));
 const YearPage = lazy(() => import("./pages/YearPage.tsx"));
 const AskPage = lazy(() => import("./pages/AskPage.tsx"));
 const DashboardPage = lazy(() => import("./pages/DashboardPage.tsx"));
@@ -81,6 +82,7 @@ export function App() {
             <Route index element={titled("Chess Hub", <HomePage />)} />
             <Route path="games" element={titled("Games | Chess Hub", mine(<GamesPage />))} />
             <Route path="games/:id" element={mine(<GamePage />)} />
+            <Route path="puzzles" element={titled("Second chances | Chess Hub", mine(<PuzzlesPage />))} />
             <Route path="stats" element={titled("Stats | Chess Hub", mine(<StatsPage />))} />
             <Route path="stats/card" element={titled("Your style card | Chess Hub", mine(<StyleCardPage />))} />
             <Route path="year/:year" element={mine(<YearPage />)} />
