@@ -1,6 +1,6 @@
 import { SMALL_SAMPLE, type GameFilter, type Piece, type PieceData, type PieceType } from "@chess-hub/shared";
 import { replay } from "@chess-hub/shared/replay";
-import { lazy, Suspense, useMemo, useState, type ComponentType } from "react";
+import { useMemo, useState, type ComponentType } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import { filterQuery } from "../../api.ts";
 import { endingNames, formatDate, formatNumber, outcome, plural, signed, sourceNames, timeClassNames } from "../../format.ts";
@@ -13,9 +13,10 @@ import { PlaceCard, usePlaceClock } from "../places/PlaceBits.tsx";
 import { ratingKey } from "../RatingTile.tsx";
 import { Score } from "../Score.tsx";
 import { Bars, OpeningTable, WinsDrawsLosses } from "../StatBits.tsx";
+import { later } from "../../later.tsx";
 
 // The map code is only fetched when an answer has a map in it.
-const PlaceMap = lazy(() => import("../places/PlaceMap.tsx"));
+const PlaceMap = later(() => import("../places/PlaceMap.tsx"), <div className="place-map" />);
 
 const gamesPath = (filter: GameFilter) => `/games?${filterQuery(filter)}`;
 
@@ -164,7 +165,7 @@ function MapPiece({ places }: PieceData["map"]) {
   const [selected, setSelected] = useState<number | null>(null);
   return (
     <>
-      <Suspense fallback={<div className="place-map" />}><PlaceMap places={places} selected={selected} onSelect={setSelected} /></Suspense>
+      <PlaceMap places={places} selected={selected} onSelect={setSelected} />
       <ul className="piece-places">{places.map((place) => <PlaceCard key={place.id} place={place} now={now} selected={place.id === selected} onSelect={setSelected} />)}</ul>
     </>
   );

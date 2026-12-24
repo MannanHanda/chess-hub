@@ -1,6 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router";
 import { gameQuery } from "./api.ts";
+import { GamePage } from "./pages.tsx";
 
 /** The browser slides between two things that carry the same name, before and after a page change. */
 const NAME = "game-board";
@@ -10,7 +11,7 @@ const PATIENCE_MS = 400;
 
 /** A game's page, opened after so many moves if given. */
 export const gameAddress = (id: number, move?: number) => `/games/${id}${move === undefined ? "" : `?move=${move}`}`;
-export const loadGamePage = () => import("./pages/GamePage.tsx");
+export const loadGamePage = GamePage.load;
 
 /** What was pressed to open the game now showing, so the board can shrink back into it. */
 let opener: string | null = null;

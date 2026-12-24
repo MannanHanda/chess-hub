@@ -228,3 +228,9 @@ A finished game is marked as searched in the same step that saves its puzzles, s
 
 **75. We draw arrows ourselves instead of using the board library's.** (Asked for on 24 December 2026)
 The library leaves a half-drawn arrow behind if you let go off the board, and forgets arrows as soon as the position changes. Ours (`client/src/useArrows.ts`) keeps each position's arrows, so they are still there when you step back to it. We paint them too (`client/src/components/ArrowLayer.tsx`), because the library's were thick and covered the pieces. Ours are quiet shades of the board's own lilac and pink, and stop just short of the piece they point at. A marked square glows softly from its edges, because a plain fill looked like an ordinary dark square. They live only on the page and are not saved.
+
+**76. Our own `later` instead of React's `lazy`.** (24 December 2026)
+Pages are fetched when first opened. React's `lazy` keeps its placeholder up for at least 300 ms, to avoid a flicker, even when the code arrives in 10. Measured on the built app: a game page went from about 415 ms to 120, Stats from 510 to 205, and Home with a processor slowed four times from 2.1 seconds to 1.2. `client/src/later.tsx` is about 25 lines.
+
+**77. Two indexes for what every page waits for.** (24 December 2026)
+Counting variant games read all 13,456 rows to find 39, on every page. A small index of only the variants took that from 58 ms to under 0.1. The wall of games went from about 60 ms to 6 once the result was in its index. Measured on a laptop. The server will be slower, so it matters more there.

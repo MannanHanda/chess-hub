@@ -1,5 +1,5 @@
 import { localDay, SMALL_SAMPLE, wallYears, yearToLookBackOn, type Account, type Wall } from "@chess-hub/shared";
-import { lazy, Suspense, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { filterQuery, useAccounts, useGames, useHome, useMe, useStats, useWall } from "../api.ts";
 import { AccountList } from "../components/AccountList.tsx";
@@ -16,11 +16,12 @@ import { SignInButton } from "../components/SignIn.tsx";
 import { ImportProgress, isBusy } from "../components/SyncStatus.tsx";
 import { plural } from "../format.ts";
 import { rememberVisit, sinceLastVisit } from "../lastVisit.ts";
+import { later } from "../later.tsx";
 
-const BestWins = lazy(() => import("../components/BestWins.tsx"));
-const LatestGame = lazy(() => import("../components/LatestGame.tsx"));
-const PuzzleCard = lazy(() => import("../components/PuzzleCard.tsx"));
-const Showcase = lazy(() => import("../components/Showcase.tsx"));
+const BestWins = later(() => import("../components/BestWins.tsx"), <Bones heights={[240]} />);
+const LatestGame = later(() => import("../components/LatestGame.tsx"), <span className="bone" style={{ minHeight: 330 }} />);
+const PuzzleCard = later(() => import("../components/PuzzleCard.tsx"), null);
+const Showcase = later(() => import("../components/Showcase.tsx"), <span className="bone board-square" />);
 
 export function HomePage() {
   const me = useMe();
@@ -52,7 +53,7 @@ function Welcome({ signedOut = false }: { signedOut?: boolean }) {
         <LinkForm />
         {signedOut && <p className="been-here">Been here before? <SignInButton /></p>}
       </div>
-      <Suspense fallback={<span className="bone board-square" />}><Showcase /></Suspense>
+      <Showcase />
     </main>
   );
 }
@@ -96,10 +97,10 @@ function Dashboard({ accounts }: { accounts: Account[] }) {
 
       <div className="home-grid">
         {home.data?.recap ? <Recap recap={home.data.recap} /> : home.isPending && <Bones heights={[330]} label="Finding what's new" />}
-        {latest ? <Suspense fallback={<span className="bone" style={{ minHeight: 330 }} />}><LatestGame game={latest} /></Suspense> : games.isPending && <Bones heights={[330]} />}
+        {latest ? <LatestGame game={latest} /> : games.isPending && <Bones heights={[330]} />}
       </div>
 
-      {total > 0 && <Suspense fallback={null}><PuzzleCard /></Suspense>}
+      {total > 0 && <PuzzleCard />}
 
       {wall.data && <YearLink wall={wall.data} />}
       {wall.data ? wall.data.ids.length > 0 && <GameWall wall={wall.data} /> : wall.isPending && <Bones heights={[420]} label="Laying out your games" />}
@@ -118,7 +119,7 @@ function Dashboard({ accounts }: { accounts: Account[] }) {
         </section>
       )}
 
-      {home.data && home.data.wins.length > 0 && <Suspense fallback={<Bones heights={[240]} />}><BestWins wins={home.data.wins} /></Suspense>}
+      {home.data && home.data.wins.length > 0 && <BestWins wins={home.data.wins} />}
 
       <PlayNext />
 

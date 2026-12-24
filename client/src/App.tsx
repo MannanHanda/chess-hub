@@ -1,6 +1,6 @@
-import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Link, NavLink, Route, Routes } from "react-router";
-import { Bones, Empty, TileBoard } from "./components/Bits.tsx";
+import { Empty, TileBoard } from "./components/Bits.tsx";
 import { Icon } from "./components/Icon.tsx";
 import { isSearchKey, Search, searchKeys } from "./components/Search.tsx";
 import { SignedIn } from "./components/SignIn.tsx";
@@ -10,25 +10,12 @@ import { GamesPage } from "./pages/GamesPage.tsx";
 import { HomePage } from "./pages/HomePage.tsx";
 import { OpenSourcePage } from "./pages/OpenSourcePage.tsx";
 import { useMe } from "./api.ts";
-import { loadGamePage } from "./gameDoor.ts";
+import {
+  GamePage, StyleCardPage, StatsPage, PuzzlesPage, YearPage, AskPage, DashboardPage,
+  PlacesPage, PlacePage, ManagePlacesPage, AccountPage, PrivacyPage, OwnerPage, DevPiecesPage,
+} from "./pages.tsx";
 import { useScrollMemory } from "./scrollMemory.ts";
 import { useServerStatus } from "./useServerStatus.ts";
-
-// Loaded only when first opened, so the first page doesn't wait for the board and chart code.
-const GamePage = lazy(loadGamePage);
-const StyleCardPage = lazy(() => import("./pages/StyleCardPage.tsx"));
-const StatsPage = lazy(() => import("./pages/StatsPage.tsx"));
-const PuzzlesPage = lazy(() => import("./pages/PuzzlesPage.tsx"));
-const YearPage = lazy(() => import("./pages/YearPage.tsx"));
-const AskPage = lazy(() => import("./pages/AskPage.tsx"));
-const DashboardPage = lazy(() => import("./pages/DashboardPage.tsx"));
-const PlacesPage = lazy(() => import("./pages/PlacesPage.tsx"));
-const PlacePage = lazy(() => import("./pages/PlacePage.tsx"));
-const ManagePlacesPage = lazy(() => import("./pages/ManagePlacesPage.tsx"));
-const AccountPage = lazy(() => import("./pages/AccountPage.tsx"));
-const PrivacyPage = lazy(() => import("./pages/PrivacyPage.tsx"));
-const OwnerPage = lazy(() => import("./pages/OwnerPage.tsx"));
-const DevPiecesPage = lazy(() => import("./pages/DevPiecesPage.tsx"));
 
 const mine = (page: ReactNode) => <SignedIn>{page}</SignedIn>;
 const titled = (title: string, page: ReactNode) => <><title>{title}</title>{page}</>;
@@ -78,29 +65,27 @@ export function App() {
             <p className="notice bad" role="status">Can't reach the server. Start it with npm run dev, and this page will reconnect.</p>
           </div>
         )}
-        <Suspense fallback={<main className="page"><Bones heights={[40, 120, 320]} /></main>}>
-          <Routes>
-            <Route index element={titled("Chess Hub", <HomePage />)} />
-            <Route path="games" element={titled("Games | Chess Hub", mine(<GamesPage />))} />
-            <Route path="games/:id" element={mine(<GamePage />)} />
-            <Route path="puzzles" element={titled("Second chances | Chess Hub", mine(<PuzzlesPage />))} />
-            <Route path="stats" element={titled("Stats | Chess Hub", mine(<StatsPage />))} />
-            <Route path="stats/card" element={titled("Your style card | Chess Hub", mine(<StyleCardPage />))} />
-            <Route path="year/:year" element={mine(<YearPage />)} />
-            <Route path="ask" element={titled("Ask | Chess Hub", mine(<AskPage />))} />
-            <Route path="places" element={titled("Places to play | Chess Hub", <PlacesPage />)} />
-            <Route path="places/manage" element={titled("Manage places | Chess Hub", <ManagePlacesPage />)} />
-            <Route path="places/manage/:id" element={<ManagePlacesPage />} />
-            <Route path="places/:id" element={<PlacePage />} />
-            <Route path="dashboards/:id" element={mine(<DashboardPage />)} />
-            {import.meta.env.DEV && <Route path="dev/pieces" element={titled("Pieces | Chess Hub", <DevPiecesPage />)} />}
-            <Route path="account" element={titled("Your account | Chess Hub", mine(<AccountPage />))} />
-            <Route path="owner" element={titled("How it's going | Chess Hub", mine(<OwnerPage />))} />
-            <Route path="privacy" element={titled("Privacy | Chess Hub", <PrivacyPage />)} />
-            <Route path="open-source" element={titled("Open source | Chess Hub", <OpenSourcePage />)} />
-            <Route path="*" element={titled("Not found | Chess Hub", <main className="page"><Empty title="There's nothing at this address" action={<Link className="btn" to="/">Go home</Link>} /></main>)} />
-          </Routes>
-        </Suspense>
+        <Routes>
+          <Route index element={titled("Chess Hub", <HomePage />)} />
+          <Route path="games" element={titled("Games | Chess Hub", mine(<GamesPage />))} />
+          <Route path="games/:id" element={mine(<GamePage />)} />
+          <Route path="puzzles" element={titled("Second chances | Chess Hub", mine(<PuzzlesPage />))} />
+          <Route path="stats" element={titled("Stats | Chess Hub", mine(<StatsPage />))} />
+          <Route path="stats/card" element={titled("Your style card | Chess Hub", mine(<StyleCardPage />))} />
+          <Route path="year/:year" element={mine(<YearPage />)} />
+          <Route path="ask" element={titled("Ask | Chess Hub", mine(<AskPage />))} />
+          <Route path="places" element={titled("Places to play | Chess Hub", <PlacesPage />)} />
+          <Route path="places/manage" element={titled("Manage places | Chess Hub", <ManagePlacesPage />)} />
+          <Route path="places/manage/:id" element={<ManagePlacesPage />} />
+          <Route path="places/:id" element={<PlacePage />} />
+          <Route path="dashboards/:id" element={mine(<DashboardPage />)} />
+          {import.meta.env.DEV && <Route path="dev/pieces" element={titled("Pieces | Chess Hub", <DevPiecesPage />)} />}
+          <Route path="account" element={titled("Your account | Chess Hub", mine(<AccountPage />))} />
+          <Route path="owner" element={titled("How it's going | Chess Hub", mine(<OwnerPage />))} />
+          <Route path="privacy" element={titled("Privacy | Chess Hub", <PrivacyPage />)} />
+          <Route path="open-source" element={titled("Open source | Chess Hub", <OpenSourcePage />)} />
+          <Route path="*" element={titled("Not found | Chess Hub", <main className="page"><Empty title="There's nothing at this address" action={<Link className="btn" to="/">Go home</Link>} /></main>)} />
+        </Routes>
         <footer className="mobile-foot"><FinePrint /></footer>
       </div>
     </div>
