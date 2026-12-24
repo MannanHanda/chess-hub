@@ -1,18 +1,14 @@
 import { SMALL_SAMPLE, wallYears, type Wall, type WallYear } from "@chess-hub/shared";
-import { useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEvent } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEvent } from "react";
 import { Link } from "react-router";
-import { useQueryClient } from "@tanstack/react-query";
-import { wallBlock } from "../api.ts";
 import { useGameDoor } from "../gameDoor.ts";
 import { Count } from "./Count.tsx";
 import { WallPanel } from "./WallPanel.tsx";
 import { formatNumber, plural } from "../format.ts";
-import { blocksAround, gameAt, GUTTER, layout, place } from "../wallLayout.ts";
+import { gameAt, GUTTER, layout, place } from "../wallLayout.ts";
 
 const paints = { w: "--chart-main", l: "--wall-loss", d: "--wall-draw", "-": "--line" } as const;
 const REVEAL_MS = 900;
-/** The panel waits until the pointer has stayed on one square this long, so sweeping across the wall doesn't make it flicker. */
-const REST_MS = 150;
 
 /** The game last looked at, so coming back from it doesn't lose the place. */
 let looked: { id: number; held: boolean } | null = null;
@@ -30,11 +26,9 @@ export function GameWall({ wall }: { wall: Wall }) {
   const [picked, setPicked] = useState(() => { const place = looked === null ? -1 : wall.ids.indexOf(looked.id); return place < 0 ? wall.ids.length - 1 : place; });
   /** A held game stays, however the pointer moves. */
   const [held, setHeld] = useState(looked?.held ?? false);
-  /** The square under the pointer, outlined faintly. */
+  /** The square under the pointer. While a game is held it gets a faint outline, to show what a click would hold next. */
   const [over, setOver] = useState<number | null>(null);
-  const rest = useRef(0);
   useEffect(() => { looked = { id: wall.ids[picked]!, held }; }, [wall, picked, held]);
-  const queries = useQueryClient();
   const panel = useRef<HTMLElement>(null);
   const door = useGameDoor();
   const years = useMemo(() => wallYears(wall, Intl.DateTimeFormat().resolvedOptions().timeZone), [wall]);
@@ -42,8 +36,6 @@ export function GameWall({ wall }: { wall: Wall }) {
   const plan = useMemo(() => layout(years, width), [years, width]);
   const { size, columns, bands, height } = plan;
   const outline = ({ left, top }: { left: number; top: number }) => ({ left: left - 2, top: top - 2, width: size + 3, height: size + 3 });
-  // With an arrow key held down, the outline keeps up and the panel may fall a frame behind.
-  const calm = useDeferredValue(picked);
 
   // Measured before the first paint, so the page has its full height at once and going back lands in the right place.
   useLayoutEffect(() => setWidth(box.current!.clientWidth), []);
@@ -112,31 +104,23 @@ export function GameWall({ wall }: { wall: Wall }) {
     return () => { seen.disconnect(); cancelAnimationFrame(frame); };
   }, [wall, count, width, columns, size, bands, height, theme, year]);
 
-  useEffect(() => () => clearTimeout(rest.current), []);
-  /** Back to how the wall started: nothing held, and the newest game in the panel. */
-  const letGo = useCallback(() => { clearTimeout(rest.current); setHeld(false); setPicked(count - 1); }, [count]);
   useEffect(() => {
     if (!held) return;
-    const onEscape = (event: globalThis.KeyboardEvent) => { if (event.key === "Escape") letGo(); };
+    const onEscape = (event: globalThis.KeyboardEvent) => { if (event.key === "Escape") setHeld(false); };
     window.addEventListener("keydown", onEscape);
     return () => window.removeEventListener("keydown", onEscape);
-  }, [held, letGo]);
+  }, [held]);
 
   const spot = (event: MouseEvent) => {
     const edge = canvas.current!.getBoundingClientRect();
     return gameAt(plan, event.clientX - edge.left, event.clientY - edge.top);
   };
-  const pick = (index: number) => { clearTimeout(rest.current); setPicked(index); };
-  const hold = (index: number) => { pick(index); setHeld(true); };
+  const hold = (index: number) => { setPicked(index); setHeld(true); };
   const onMove = (event: PointerEvent) => {
     const index = spot(event);
     if (event.pointerType !== "mouse" || index === over) return;
     setOver(index);
-    clearTimeout(rest.current);
-    if (index === null) return;
-    // Fetched while the pointer is still moving, so the game is here by the time it stops.
-    void queries.prefetchQuery(wallBlock(blocksAround(plan, index)[0]!.map((one) => wall.ids[one]!)));
-    if (!held) rest.current = window.setTimeout(() => pick(index), REST_MS);
+    if (index !== null && !held) setPicked(index);
   };
   const open = (index: number) => { hold(index); void door.open(wall.ids[index]!, "/", panel.current!.querySelector<HTMLElement>(".board-square")); };
   const onKeyDown = (event: KeyboardEvent) => {
@@ -154,7 +138,7 @@ export function GameWall({ wall }: { wall: Wall }) {
       <div className="panel-head">
         <div>
           <h2><Count to={count} name="wall" /> {count === 1 ? "game" : "games"}, one square each</h2>
-          <p className="quiet">{year ? `${formatNumber(year.games)} of them in ${year.year}. Press the year again to see them all.` : "Rest on a square to see how that game ended, and press to hold it. Press a year to light it up."}{year && year.games >= SMALL_SAMPLE && <> <Link className="link" to={`/year/${year.year}`}>Look back on {year.year}</Link></>}</p>
+          <p className="quiet">{year ? `${formatNumber(year.games)} of them in ${year.year}. Press the year again to see them all.` : "Point at a square to see how that game ended, and press to hold it. Press a year to light it up."}{year && year.games >= SMALL_SAMPLE && <> <Link className="link" to={`/year/${year.year}`}>Look back on {year.year}</Link></>}</p>
         </div>
         <ul className="wall-key">
           <li data-result="win">{formatNumber(shown.wins)} won</li>
@@ -175,15 +159,15 @@ export function GameWall({ wall }: { wall: Wall }) {
             <canvas
               ref={canvas} style={{ width: columns * size, height }} aria-hidden="true"
               onPointerMove={onMove}
-              onPointerLeave={() => { clearTimeout(rest.current); setOver(null); }}
+              onPointerLeave={() => setOver(null)}
               // The second click of a double click may land a square away, so it opens the game the first one held.
-              onClick={(event) => { const index = spot(event); if (event.detail === 2) open(picked); else if (index !== null) hold(index); else if (held) letGo(); }}
+              onClick={(event) => { const index = spot(event); if (event.detail === 2) open(picked); else if (index === null) setHeld(false); else hold(index); }}
             />
-            {over !== null && <span className="wall-over" style={outline(place(plan, Math.min(over, count - 1)))} />}
+            {held && over !== null && <span className="wall-over" style={outline(place(plan, Math.min(over, count - 1)))} />}
             <span className="wall-mark" data-held={held} style={outline(place(plan, Math.min(picked, count - 1)))} />
           </div>
         </div>
-        <WallPanel ref={panel} wall={wall} plan={plan} index={Math.min(calm, count - 1)} held={held} onPick={hold} onLetGo={letGo} />
+        <WallPanel ref={panel} wall={wall} plan={plan} index={Math.min(picked, count - 1)} held={held} onPick={hold} onLetGo={() => setHeld(false)} />
       </div>
     </section>
   );

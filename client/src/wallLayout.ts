@@ -59,6 +59,14 @@ export function gamesNear({ columns, bands }: Layout, index: number): (number | 
 }
 
 const BLOCK = { across: 40, deep: 8 };
+/** The first game of the block a game is in. It stands for the whole block. */
+export function blockStart({ columns, bands }: Layout, index: number): number {
+  const band = bands.find((one) => index < one.to)!;
+  const nth = index - band.from;
+  const column = nth % columns;
+  const row = Math.floor(nth / columns);
+  return band.from + (row - (row % BLOCK.deep)) * columns + column - (column % BLOCK.across);
+}
 /**
  * The wall is fetched in blocks. This gives the block a game is in and the ones beside it, so that
  * wherever the pointer goes next is already here. A block's first game names it.

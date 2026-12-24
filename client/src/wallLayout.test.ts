@@ -1,6 +1,6 @@
 import { WALL_GAMES_LIMIT } from "@chess-hub/shared";
 import { expect, test } from "vitest";
-import { blocksAround, gameAt, gamesNear, layout, place } from "./wallLayout.ts";
+import { blocksAround, blockStart, gameAt, gamesNear, layout, place } from "./wallLayout.ts";
 
 const year = (name: number, from: number, to: number) => ({ year: name, from, to, games: to - from, wins: 0, draws: 0, losses: 0 });
 const plan = layout([year(2025, 0, 5000), year(2026, 5000, 13000)], 1000);
@@ -28,6 +28,8 @@ test("every game is in the first block fetched for it, and blocks stay within wh
   for (const index of [0, 777, 4999, 5000, 12999]) {
     const blocks = blocksAround(plan, index);
     expect(blocks[0]).toContain(index);
+    expect(blocks[0]![0]).toBe(blockStart(plan, index));
+    expect(blocksAround(plan, blockStart(plan, index))).toEqual(blocks);
     expect(new Set(blocks.flat()).size).toBe(blocks.flat().length);
     expect(Math.max(...blocks.map((block) => block.length))).toBeLessThanOrEqual(WALL_GAMES_LIMIT);
   }
