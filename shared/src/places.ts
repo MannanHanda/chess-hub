@@ -64,7 +64,7 @@ const daysBetween = (from: string, to: string) => Math.round((Date.parse(to) - D
 export const weekdayOf = (day: string) => new Date(`${day}T00:00:00Z`).getUTCDay() || 7;
 
 /** When a session ends, in minutes. Open-ended ones run to midnight, and some run past it. */
-function endOf(session: PlaceSession): number {
+export function endOf(session: PlaceSession): number {
   if (session.end === null) return 1440;
   const end = minutes(session.end);
   return end <= minutes(session.start) ? end + 1440 : end;

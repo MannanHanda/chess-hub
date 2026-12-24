@@ -112,3 +112,18 @@ test("the chat is told when a night falls on a holiday", async () => {
   expect(await ask("2026-12-28")).toContain('"holiday_so_may_be_off":"Christmas and New Year"');
   expect(await ask("2027-01-11")).not.toContain('holiday_so_may_be_off":');
 });
+
+test("anyone can get a live night for their calendar, but not a draft", async () => {
+  server = await startTestServer({ signIn: fakeSignIn, ownerEmail: "ann@example.com" });
+  const places = createPlaceRepository(server.db, at("2026-12-24"));
+  const live = places.save(input());
+  const draft = places.save(input({ status: "draft", confirmed: false }));
+  const night = "calendar.ics?weekday=1&start=19:15";
+  const answer = await server.call(`/api/places/${live}/${night}&repeat=weekly`);
+  expect(answer.status).toBe(200);
+  expect(answer.headers.get("content-type")).toContain("text/calendar");
+  expect((await server.call(`/api/places/${draft}/${night}`)).status).toBe(404);
+  expect((await server.call(`/api/places/${draft}/${night}`, "GET", undefined, "person=ann")).status).toBe(200);
+  expect((await server.call(`/api/places/${live}/calendar.ics?weekday=2&start=19:15`)).status).toBe(404);
+  expect((await server.call(`/api/places/${live}/calendar.ics`)).status).toBe(400);
+});

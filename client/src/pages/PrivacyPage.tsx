@@ -24,7 +24,7 @@ export default function PrivacyPage() {
           <li><strong>Anthropic</strong> runs the AI in the chat. It gets your question, the stats that answer it, and any usernames in games it looks up. It doesn't get your name or email from us.</li>
           <li><strong>YouTube</strong> is sent a topic when you ask for a video, and sees you if you play one.</li>
           <li><strong>OpenFreeMap</strong> sends the map, so it sees your internet address when you open one.</li>
-          <li><strong>Google Maps</strong> only hears from you if you press one of its links. It opens on Google's own site, with the place's address.</li>
+          <li><strong>Google Maps and Google Calendar</strong> only hear from you if you press one of their links. They open on Google's own site, with the place's details.</li>
         </ul>
         <p>We never sell or share your data with anyone else.</p>
       </section>

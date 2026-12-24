@@ -88,7 +88,7 @@ export function createApp({ db, sources, lichessClient, appOrigin, claude, chatS
   app.use("/api/stats", statsRoutes({ stats }));
   app.post("/api/chat", limits.chat);
   app.use("/api/chat", chatRoutes({ chat, stats, now }));
-  app.use("/api/places", placeRoutes({ places, limits }));
+  app.use("/api/places", placeRoutes({ places, limits, appOrigin, now }));
   app.use("/api/dashboards", dashboardRoutes({ db, tools }));
   app.use("/api/owner", ownerRoutes({ db, backupFolder, now }));
 

@@ -74,9 +74,11 @@ export function identify({ db, signIn, ownerEmail, now }: Options): RequestHandl
 
 /** Everything needs a signed-in user unless it is listed here, so a forgotten check fails safe. */
 const open = ["GET /me", "GET /places", "POST /places/reports"];
+const openCalendar = /^GET \/places\/\d+\/calendar\.ics$/; // the same live places anyone can already read
 export const requireSignIn: RequestHandler = (request, _response, next) => {
   const path = request.path.replace(/\/+$/, "").toLowerCase();
-  if (!open.includes(`${request.method} ${path}`)) currentUser(request);
+  const asked = `${request.method} ${path}`;
+  if (!open.includes(asked) && !openCalendar.test(asked)) currentUser(request);
   next();
 };
 export const requireOwner: RequestHandler = (request, _response, next) => {

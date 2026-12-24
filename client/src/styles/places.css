@@ -50,6 +50,9 @@
 .place-where { grid-column: 1 / -1; }
 .nights { display: grid; gap: var(--space-2); }
 .nights li { display: flex; flex-wrap: wrap; gap: 0 var(--space-2); align-items: baseline; }
+.to-calendar { flex-basis: 100%; font-size: var(--text-s); }
+.to-calendar summary { width: fit-content; padding: var(--space-2) 0; cursor: pointer; }
+.to-calendar p { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-2); }
 .place-facts { display: grid; gap: var(--space-3); }
 .place-facts dt { color: var(--ink-soft); font-size: var(--text-s); }
 .place-facts dd .quiet { display: block; }

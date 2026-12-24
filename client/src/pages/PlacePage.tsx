@@ -4,6 +4,7 @@ import { usePlaces } from "../api.ts";
 import { Bones, Empty } from "../components/Bits.tsx";
 import { Icon } from "../components/Icon.tsx";
 import PlaceMap from "../components/places/PlaceMap.tsx";
+import { AddToCalendar } from "../components/places/AddToCalendar.tsx";
 import { fullDate, PlaceTags, ReportForm, usePlaceClock, WhenLine } from "../components/places/PlaceBits.tsx";
 
 const yesNo = (value: boolean | null, yes: string, no: string) => (value === null ? "Not known yet" : value ? yes : no);
@@ -35,7 +36,8 @@ export default function PlacePage() {
           {place.sessions.length > 0 && (
             <ul className="nights">{place.sessions.map((session) => (
               <li key={`${session.weekday}${session.start}`}><strong>{weekdayNames[session.weekday]}s</strong> <span>{sessionTimes(session)}</span>
-                <span className="quiet">{[session.level, session.cost, session.termTimeOnly && "term time only"].filter(Boolean).join(", ") || "Cost not known yet"}</span></li>
+                <span className="quiet">{[session.level, session.cost, session.termTimeOnly && "term time only"].filter(Boolean).join(", ") || "Cost not known yet"}</span>
+                <AddToCalendar place={place} session={session} now={now} /></li>
             ))}</ul>
           )}
           {closures.length > 0 && <><h3>Closed</h3><ul className="nights">{closures.map((closure) => <li key={closure.from}>{closure.from === closure.to ? fullDate(closure.from) : `${fullDate(closure.from)} to ${fullDate(closure.to)}`} <span className="quiet">{closure.reason}</span></li>)}</ul></>}

@@ -10,4 +10,5 @@ export * from "./suggestions.ts";
 export * from "./periods.ts";
 export * from "./places.ts";
 export * from "./holidays.ts";
+export * from "./calendar.ts";
 export * from "./me.ts";
