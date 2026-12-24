@@ -1,6 +1,6 @@
 import { Chess } from "chess.js";
 import { z } from "zod";
-import type { Colour, GameDetail } from "./games.ts";
+import type { Colour, GameDetail, TimeClass } from "./games.ts";
 import { replay, sanLine } from "./replay.ts";
 
 /** The games worth checking, newest first. */
@@ -27,6 +27,45 @@ export interface Puzzle {
   line: string[];
   /** The second best move, if it was good too. Worth a kinder message than "no". */
   alsoGood: { from: string; to: string } | null;
+}
+
+const engineMove = z.string().regex(/^[a-h][1-8][a-h][1-8][qrbn]?$/);
+/** What the search hands over. Everything else about a puzzle is worked out again from the game. */
+const findSchema = z.object({
+  position: z.number().int().min(1).max(1000),
+  /** The best move and what would probably follow, in the engine's own spelling: "e2e4". */
+  line: z.array(engineMove).min(1).max(5),
+  alsoGood: engineMove.nullable(),
+});
+export type Find = z.infer<typeof findSchema>;
+export const checkedGameSchema = z.object({ gameId: z.number().int(), finds: z.array(findSchema).max(20) });
+
+export interface SavedPuzzle {
+  id: number;
+  puzzle: Puzzle;
+  oppName: string;
+  timeClass: TimeClass;
+  playedAt: number;
+  /** They have tried this one before. */
+  again: boolean;
+}
+export interface PuzzleList { puzzles: SavedPuzzle[]; ready: number; total: number }
+
+export const tryResultSchema = z.object({ found: z.boolean(), hinted: z.boolean(), wrong: z.number().int().min(0).max(1000) });
+export type TryResult = z.infer<typeof tryResultSchema>;
+
+export const DAY_MS = 86_400_000;
+const SOON = 3 * DAY_MS;
+/** Each time it is found without help it waits longer. After the last one it is known, and stays away. */
+const LATER = [21 * DAY_MS, 60 * DAY_MS];
+/** One slip is allowed. */
+const SLIPS = 1;
+
+/** Decides when a puzzle comes back. Null means never. */
+export function nextTry({ found, hinted, wrong }: TryResult, foundInRow: number, now: number): { foundInRow: number; dueAt: number | null } {
+  if (!found || hinted || wrong > SLIPS) return { foundInRow: 0, dueAt: now + SOON };
+  const wait = LATER[foundInRow];
+  return { foundInRow: foundInRow + 1, dueAt: wait === undefined ? null : now + wait };
 }
 
 // How far the engine looks, in positions: a quick glance at every move, and a proper look at the few that matter.
@@ -60,8 +99,25 @@ export function isFair([best, second]: EngineLine[], playedMove: string): boolea
 
 const squaresOf = (move: string) => ({ from: move.slice(0, 2), to: move.slice(2, 4) });
 
-/** Goes through one game and hands over each puzzle as it is found. The engine is passed in, so tests can pretend to be it. */
-export async function findPuzzles(game: Pick<GameDetail, "id" | "myColour" | "moves" | "initialFen">, ask: AskEngine, onFound: (puzzle: Puzzle) => void): Promise<void> {
+type SearchedGame = Pick<GameDetail, "id" | "myColour" | "moves" | "initialFen">;
+
+/** Makes the puzzle from the game and what the search found. Null if the two don't fit together. */
+export function buildPuzzle(game: SearchedGame, { position, line, alsoGood }: Find): Puzzle | null {
+  const { fens, squares } = replay(game.moves.slice(0, position + 1).map((move) => move.san), game.initialFen);
+  const fen = fens[position];
+  const [setupFen, lastMove, played] = [fens[position - 1], squares[position - 1], game.moves[position]];
+  if (!fen || !setupFen || !lastMove || !played || fen.split(" ")[1] !== game.myColour[0]) return null;
+  const names = sanLine(fen, line);
+  if (!names[0]) return null;
+  return {
+    gameId: game.id, position, setupFen, lastMove, fen, colour: game.myColour, played: played.san,
+    answer: { ...squaresOf(line[0]!), san: names[0] }, line: names, alsoGood: alsoGood === null ? null : squaresOf(alsoGood),
+  };
+}
+
+/** Goes through one game with the engine. The engine is passed in, so tests can pretend to be it. Null means it was stopped before the end. */
+export async function findPuzzles(game: SearchedGame, ask: AskEngine): Promise<Find[] | null> {
+  const finds: Find[] = [];
   const { fens, squares } = replay(game.moves.map((move) => move.san), game.initialFen);
   let lastFound = -APART;
   for (let at = SKIP_OPENING; at < squares.length; at++) {
@@ -73,28 +129,23 @@ export async function findPuzzles(game: Pick<GameDetail, "id" | "myColour" | "mo
     if (after.isCheckmate()) continue;
 
     const [before] = await ask(fen, { nodes: GLANCE, lines: 1 });
-    if (!before) return;
+    if (!before) return null;
     if (winChance(before) < STILL_IN_IT) continue;
     let left = 50; // the engine can't look at a finished game, and one that ended here is a draw
     if (!after.isGameOver()) {
       const [reply] = await ask(fens[at + 1]!, { nodes: GLANCE, lines: 1 });
-      if (!reply) return;
+      if (!reply) return null;
       left = 100 - winChance(reply);
     }
     if (winChance(before) - left < REAL_DROP) continue;
 
     const lines = await ask(fen, { nodes: PROPER_LOOK, lines: 2 });
-    if (lines.length === 0) return;
+    if (lines.length === 0) return null;
     const promoted = /=([QRBN])/.exec(move.san)?.[1]?.toLowerCase() ?? "";
     if (!isFair(lines, squares[at]!.from + squares[at]!.to + promoted)) continue;
     const [best, second] = lines as [EngineLine, EngineLine];
-    const line = sanLine(fen, best.moves.slice(0, 5));
-    if (!line[0]) continue;
     lastFound = at;
-    onFound({
-      gameId: game.id, position: at, setupFen: fens[at - 1]!, lastMove: squares[at - 1]!, fen, colour: game.myColour, played: move.san,
-      answer: { ...squaresOf(best.moves[0]!), san: line[0] }, line,
-      alsoGood: winChance(second) >= STILL_GOOD && second.moves[0] ? squaresOf(second.moves[0]) : null,
-    });
+    finds.push({ position: at, line: best.moves.slice(0, 5), alsoGood: winChance(second) >= STILL_GOOD ? (second.moves[0] ?? null) : null });
   }
+  return finds;
 }

@@ -5,11 +5,18 @@
 .puzzle { display: grid; grid-template-columns: minmax(18rem, min(40rem, 100dvh - 13rem)) minmax(16rem, 24rem); gap: var(--space-5); align-items: start; }
 .puzzle-board[data-playable="true"] { cursor: pointer; touch-action: none; }
 .puzzle-board { user-select: none; }
+.puzzle-place { order: -1; min-width: 0; }
 .puzzle-side { display: grid; gap: var(--space-4); }
-.puzzle-words { display: grid; gap: var(--space-2); align-content: start; min-height: 7.5rem; }
+.type-move { display: grid; gap: var(--space-2); font-size: var(--text-s); }
+.type-move label { color: var(--ink-soft); }
+.type-line { display: flex; gap: var(--space-2); }
+.type-line input { width: 7rem; min-width: 0; }
+.puzzle-card .tile-board { border-radius: var(--round-m); }
+.puzzle-words { display: grid; gap: var(--space-2); align-content: start; min-height: 5rem; }
 .puzzle-words h2 { display: flex; align-items: center; gap: var(--space-2); font-size: var(--text-xl); }
 .puzzle-words h2[data-done="found"] { color: var(--good); }
 .puzzle-message { animation: arrive var(--smooth); font-weight: 600; }
+.puzzle-after { display: grid; gap: var(--space-1); }
 .puzzle-buttons { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .puzzle-game { display: inline-flex; align-items: center; gap: var(--space-2); justify-self: start; min-height: 2.5rem; color: var(--ink-soft); font-size: var(--text-s); font-weight: 580; transition: color var(--quick); }
 .puzzle-game:hover { color: var(--ink); }
@@ -17,7 +24,14 @@
 
 @media (max-width: 900px) {
   .puzzle { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
-  .puzzle > div { width: 100%; max-width: 34rem; margin: 0 auto; }
+  .puzzles-page header p { display: none; }
+  .puzzle > * { width: 100%; max-width: 34rem; margin: 0 auto; }
+  /* A short phone gets a slightly smaller board, so the buttons are never under the menu. */
+  .puzzle > .puzzle-place { max-width: min(34rem, max(16rem, 100dvh - 22.5rem - env(safe-area-inset-bottom))); }
+  .puzzle-who { order: 1; }
+  .puzzle-game { order: 2; }
   .puzzle-side { gap: var(--space-3); padding: var(--space-4); }
   .puzzle-words { min-height: 0; }
 }
+/* On a phone the board is the easy way, and the keyboard would cover it. Screen readers still get the box. */
+@media (hover: none) and (max-width: 900px) { .type-move:not(:focus-within) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }

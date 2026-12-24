@@ -216,3 +216,12 @@ An engine keeps a processor flat out for seconds per game. On our server, a few 
 
 **71. A dropped piece lands where the pointer let go.** (24 December 2026)
 The board library reports the square from its last redraw, so quick drags were sometimes lost: 2 of 9 in a test. `BoardView.tsx` now reads the square under the pointer itself. The same test then caught 12 of 12.
+
+**72. The server rebuilds every puzzle and never trusts the browser's copy.** (24 December 2026)
+Anything a browser sends can be made up. So it sends only a game, a move number and the engine's line. The server checks that the game is yours and the moves are legal, then builds the puzzle itself. It can't check that the move is really best without running an engine, but a false one only spoils the sender's own puzzles.
+
+**73. Puzzles come back on a widening gap.** (Asked for on 24 December 2026)
+Missed, hinted or shown: 3 days. Found with at most one slip: 3 weeks, then 60 days, then never again. Remembering something just before you would forget it is what makes it stick. There is no streak and nothing is lost by staying away, because due puzzles simply wait.
+
+**74. Each game is searched once, and saved puzzles don't need the engine.** (24 December 2026)
+A finished game is marked as searched in the same step that saves its puzzles, so closing the page loses at most the game being looked at. A saved puzzle opens in under half a second, against about 9 seconds for the first search. If the rules in `shared/src/puzzles.ts` change, a migration must empty `puzzle_checks` for old games to be searched again.

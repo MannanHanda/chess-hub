@@ -17,6 +17,7 @@ const pages: (Row & { words: string })[] = [
   { to: "/", icon: "home", title: "Home", words: "start new recap wall" },
   { to: "/games", icon: "games", title: "Games", words: "list history" },
   { to: "/stats", icon: "stats", title: "Stats", words: "statistics rating openings losses time habits" },
+  { to: "/puzzles", icon: "again", title: "Second chances", words: "puzzles tactics mistakes blunders missed practice training" },
   { to: "/ask", icon: "ask", title: "Ask", words: "chat question ai" },
   { to: "/places", icon: "places", title: "Places to play", words: "map clubs glasgow" },
   { to: `/year/${new Date().getFullYear()}`, icon: "star", title: `Your ${new Date().getFullYear()}`, words: "year story review" },

@@ -61,6 +61,7 @@
     padding: var(--space-1) var(--space-3) calc(var(--space-1) + env(safe-area-inset-bottom));
     background: color-mix(in oklab, var(--panel) 90%, transparent); backdrop-filter: blur(16px); border-top: 1px solid var(--line);
   }
+  .main-nav .wide-only { display: none; } /* five fit under a thumb. Home and search lead to the rest */
   .main-nav a { flex-direction: column; justify-content: center; gap: 2px; min-height: 3.25rem; padding: 0; font-size: var(--text-xs); }
   .main-nav a:hover { background: none; }
   .main-nav a[aria-current="page"] { background: none; }

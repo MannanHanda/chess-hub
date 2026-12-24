@@ -19,6 +19,7 @@ import { rememberVisit, sinceLastVisit } from "../lastVisit.ts";
 
 const BestWins = lazy(() => import("../components/BestWins.tsx"));
 const LatestGame = lazy(() => import("../components/LatestGame.tsx"));
+const PuzzleCard = lazy(() => import("../components/PuzzleCard.tsx"));
 const Showcase = lazy(() => import("../components/Showcase.tsx"));
 
 export function HomePage() {
@@ -97,6 +98,8 @@ function Dashboard({ accounts }: { accounts: Account[] }) {
         {home.data?.recap ? <Recap recap={home.data.recap} /> : home.isPending && <Bones heights={[330]} label="Finding what's new" />}
         {latest ? <Suspense fallback={<span className="bone" style={{ minHeight: 330 }} />}><LatestGame game={latest} /></Suspense> : games.isPending && <Bones heights={[330]} />}
       </div>
+
+      {total > 0 && <Suspense fallback={null}><PuzzleCard /></Suspense>}
 
       {wall.data && <YearLink wall={wall.data} />}
       {wall.data ? wall.data.ids.length > 0 && <GameWall wall={wall.data} /> : wall.isPending && <Bones heights={[420]} label="Laying out your games" />}

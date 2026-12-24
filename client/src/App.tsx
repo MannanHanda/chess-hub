@@ -61,6 +61,7 @@ export function App() {
           <NavLink to="/ask"><Icon name="ask" /> Ask</NavLink>
           <NavLink to="/games"><Icon name="games" /> Games</NavLink>
           <NavLink to="/stats"><Icon name="stats" /> Stats</NavLink>
+          <NavLink to="/puzzles" className="wide-only"><Icon name="again" /> Second chances</NavLink>
           <NavLink to="/places"><Icon name="places" /> Places</NavLink>
         </nav>
         <div className="sidebar-foot">

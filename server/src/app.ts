@@ -29,6 +29,7 @@ import { statsRoutes } from "./stats/routes.ts";
 import { createStatsService } from "./stats/service.ts";
 import { createJobQueue } from "./sync/jobs.ts";
 import { createSyncRunner } from "./sync/runner.ts";
+import { createPuzzleRepository } from "./puzzles/repository.ts";
 import { puzzleRoutes } from "./puzzles/routes.ts";
 import type { VideoService } from "./videos/service.ts";
 
@@ -87,7 +88,7 @@ export function createApp({ db, sources, lichessClient, appOrigin, claude, chatS
   app.post("/api/accounts", limits.linking);
   app.use("/api/accounts", accountRoutes({ accounts, jobs, runner, sources }));
   app.use("/api/games", gameRoutes({ games }));
-  app.use("/api/puzzles", puzzleRoutes({ games }));
+  app.use("/api/puzzles", puzzleRoutes({ puzzles: createPuzzleRepository(db, games, now) }));
   app.use("/api/stats", statsRoutes({ stats }));
   app.use("/api/home", homeRoutes({ games, stats, lichessClient, now }));
   app.post("/api/chat", limits.chat);

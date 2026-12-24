@@ -3,6 +3,7 @@ import {
   accountListSchema, chatEventSchema, chatInfoSchema, dashboardListSchema, dashboardSchema, gameDetailSchema, gamePageSchema, meSchema, ownerReportSchema, placeListSchema, reportListSchema,
   type ChatEvent, type ChatRequest, type GameFilter, type LinkAccount, type NewDashboard, type NewReport, type PlaceInput, type StatsReport,
 } from "@chess-hub/shared";
+import type { Find, PuzzleList, TryResult } from "@chess-hub/shared/puzzles";
 import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient, queryOptions } from "@tanstack/react-query";
 import { useEffect } from "react";
 import type { z } from "zod";
@@ -113,6 +114,13 @@ export const useHome = (since: number | undefined) => useQuery({
 export const useWall = () => useQuery({ queryKey: ["home", "wall"], queryFn: () => read("/home/wall", wallSchema), staleTime: 5 * 60_000 });
 export const useYear = (year: number) => useQuery({ queryKey: ["home", "year", year], queryFn: async () => (await call(`/home/year/${year}`)) as YearAnswer });
 export const useTournaments = () => useQuery({ queryKey: ["tournaments"], queryFn: () => read("/home/tournaments", tournamentsSchema), staleTime: 5 * 60_000 });
+
+// Not checked with zod, for the same reason as the stats.
+export const puzzleList = async (limit: number) => (await call(`/puzzles?limit=${limit}`)) as PuzzleList;
+/** Just the first, for Home. Always asked again, because the puzzles page may have changed it. */
+export const usePuzzles = () => useQuery({ queryKey: ["puzzles"], queryFn: () => puzzleList(1), staleTime: 0 });
+export const savePuzzles = (gameId: number, finds: Find[]) => send("/puzzles/checked", "POST", { gameId, finds });
+export const saveTry = async (id: number, result: TryResult) => (await send(`/puzzles/${id}/tries`, "POST", result)) as { dueAt: number | null };
 
 export const gameQuery = (id: string) => queryOptions({
   queryKey: ["game", id],

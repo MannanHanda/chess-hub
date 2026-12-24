@@ -340,10 +340,10 @@ Build it backwards: the pieces first, the AI last. That way everything visible w
 - [x] 2. **Your 2026.** The year told one screen at a time, ending in the style card. *Any year works, from the wall. Home offers it in December and January.*
 - [x] 3. **Feel.** The board grows out of the row you press, numbers count up, pieces make soft sounds (off until turned on). Going back returns you to the same place on the page. *The sound switch is beside the move list.*
 - [x] 4. **Quick search and milestones.** Ctrl+K jumps to any opponent, opening or page. A real new peak gets a small celebration. *On a phone, search is the magnifying glass at the top.*
-- [ ] 5. **Puzzles from your own mistakes.** Find moments where you missed something and let you try again. Plan agreed on 24 December 2026.
-  - [x] 5a. **Find and play.** The rules for a fair puzzle, the finder, and a page at `/puzzles`. Each puzzle opens its game at that move. *Mannan tries about ten and says if they feel fair.*
-  - [ ] 5b. **Remember.** Save puzzles and results, check each game once, and bring puzzles back: missed ones after 3 days, solved ones after a few weeks.
-  - [ ] 5c. **Finish.** A Home card, sidebar and search links, the phone layout, and playing by keyboard.
+- [x] 5. **Puzzles from your own mistakes.** Find moments where you missed something and let you try again. Plan agreed on 24 December 2026.
+  - [x] 5a. **Find and play.** The rules for a fair puzzle, the finder, and a page at `/puzzles`. Each puzzle opens its game at that move. *Mannan tried them and says they feel fair.*
+  - [x] 5b. **Remember.** Save puzzles and results, check each game once, and bring puzzles back: missed ones after 3 days, solved ones after a few weeks.
+  - [x] 5c. **Finish.** A Home card, sidebar and search links, the phone layout, and playing by keyboard.
   - Done when: a new visitor gets a puzzle without setting anything up; every puzzle has one clearly best move and opens the right game at the right move; closing the page halfway loses no finished work; the board stays smooth while the engine searches; nobody can see another person's puzzles.
   - Left out for now: puzzles longer than one move, puzzle ratings, bullet games.
 

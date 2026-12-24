@@ -32,6 +32,7 @@ export function meRoutes({ db, signInNeeded, limits }: { db: Db; signInNeeded: b
       about,
       linked_accounts: all("SELECT source, username, verified_at, last_synced_at FROM linked_accounts WHERE user_id = ?"),
       dashboards: (all("SELECT title, pieces_json, created_at FROM dashboards WHERE user_id = ?") as { pieces_json: string }[]).map(({ pieces_json, ...row }) => ({ ...row, pieces: JSON.parse(pieces_json) })),
+      puzzles: (all("SELECT game_id, position, puzzle_json, found_in_row, tried_at, due_at FROM puzzles WHERE user_id = ?") as { puzzle_json: string }[]).map(({ puzzle_json, ...row }) => ({ ...row, puzzle: JSON.parse(puzzle_json) })),
       questions: all("SELECT question, model, input_tokens, output_tokens, outcome, rejected AS answer_we_held_back, created_at FROM ai_usage WHERE user_id = ?"),
       days_you_visited: db.prepare("SELECT day FROM visits WHERE user_id = ? ORDER BY day").pluck().all(id),
     };

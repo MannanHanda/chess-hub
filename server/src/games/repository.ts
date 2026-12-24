@@ -83,10 +83,6 @@ export function createGameRepository(db: Db) {
     GROUP BY source, opp_name COLLATE NOCASE
     ORDER BY lower(opp_name) = lower(@typed) DESC, instr(lower(opp_name), lower(@typed)) = 1 DESC, games DESC, name LIMIT @limit`);
   const everyOpening = db.prepare(`SELECT opening_name AS name, ${tally} FROM games WHERE user_id = ? AND opening_name IS NOT NULL GROUP BY opening_name`);
-  // Slower than bullet, and long enough to have a middle.
-  const checkable = db.prepare(`
-    SELECT id FROM games WHERE user_id = ? AND variant = 'standard' AND time_class IN ('blitz', 'rapid', 'classical') AND ply_count > 20
-    ORDER BY played_at DESC, id DESC LIMIT ?`).pluck();
   const known = db.prepare("SELECT 1 FROM games WHERE account_id = ? AND source_game_id = ?");
 
   return {
@@ -151,9 +147,6 @@ export function createGameRepository(db: Db) {
       const { initialFen: _fen, ...summary } = row;
       return [{ ...summary, rated: row.rated === 1 }];
     }),
-
-    /** The newest games worth looking through for puzzles. */
-    forPuzzles: (user: User, limit: number) => checkable.all(user.id, limit) as number[],
 
     /** Every game, variants included, as small as we can make it. */
     wall(user: User): Wall {
