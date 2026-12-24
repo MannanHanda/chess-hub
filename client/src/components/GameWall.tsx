@@ -1,5 +1,5 @@
 import { SMALL_SAMPLE, wallYears, type Wall, type WallYear } from "@chess-hub/shared";
-import { useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEvent } from "react";
+import { useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEvent } from "react";
 import { Link } from "react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { wallBlock } from "../api.ts";
@@ -113,12 +113,14 @@ export function GameWall({ wall }: { wall: Wall }) {
   }, [wall, count, width, columns, size, bands, height, theme, year]);
 
   useEffect(() => () => clearTimeout(rest.current), []);
+  /** Back to how the wall started: nothing held, and the newest game in the panel. */
+  const letGo = useCallback(() => { clearTimeout(rest.current); setHeld(false); setPicked(count - 1); }, [count]);
   useEffect(() => {
     if (!held) return;
-    const letGo = (event: globalThis.KeyboardEvent) => { if (event.key === "Escape") setHeld(false); };
-    window.addEventListener("keydown", letGo);
-    return () => window.removeEventListener("keydown", letGo);
-  }, [held]);
+    const onEscape = (event: globalThis.KeyboardEvent) => { if (event.key === "Escape") letGo(); };
+    window.addEventListener("keydown", onEscape);
+    return () => window.removeEventListener("keydown", onEscape);
+  }, [held, letGo]);
 
   const spot = (event: MouseEvent) => {
     const edge = canvas.current!.getBoundingClientRect();
@@ -175,13 +177,13 @@ export function GameWall({ wall }: { wall: Wall }) {
               onPointerMove={onMove}
               onPointerLeave={() => { clearTimeout(rest.current); setOver(null); }}
               // The second click of a double click may land a square away, so it opens the game the first one held.
-              onClick={(event) => { const index = spot(event); if (event.detail === 2) open(picked); else if (index === null) setHeld(false); else hold(index); }}
+              onClick={(event) => { const index = spot(event); if (event.detail === 2) open(picked); else if (index !== null) hold(index); else if (held) letGo(); }}
             />
             {over !== null && <span className="wall-over" style={outline(place(plan, Math.min(over, count - 1)))} />}
             <span className="wall-mark" data-held={held} style={outline(place(plan, Math.min(picked, count - 1)))} />
           </div>
         </div>
-        <WallPanel ref={panel} wall={wall} plan={plan} index={Math.min(calm, count - 1)} held={held} onPick={hold} onLetGo={() => setHeld(false)} />
+        <WallPanel ref={panel} wall={wall} plan={plan} index={Math.min(calm, count - 1)} held={held} onPick={hold} onLetGo={letGo} />
       </div>
     </section>
   );
