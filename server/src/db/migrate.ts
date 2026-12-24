@@ -34,5 +34,10 @@ export function migrate(db: Db, folder = defaultFolder): string[] {
       db.pragma(`user_version = ${Number(name.slice(0, 3))}`);
     })();
   }
+  // A file never shrinks by itself. A migration that frees a lot of it can ask for it to be written out again without the gaps.
+  if (pending.some((name) => readFileSync(join(folder, name), "utf8").includes("-- THEN SHRINK THE FILE"))) {
+    db.exec("VACUUM");
+    db.pragma("wal_checkpoint(TRUNCATE)");
+  }
   return pending;
 }

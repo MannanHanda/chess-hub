@@ -14,8 +14,8 @@ async function start() {
   for (const name of ["ann", "bob"]) await call("", name);
   const ann = server.db.prepare("SELECT id FROM users WHERE display_name = 'ann'").pluck().get() as number;
   server.db.prepare("INSERT INTO linked_accounts (id, user_id, source, username) VALUES (1, ?, 'chesscom', 'Ann')").run(ann);
-  const game = server.db.prepare(`INSERT INTO games (id, user_id, account_id, source, source_game_id, played_at, time_class, rated, variant, my_colour, opp_name, result, ending, ply_count, pgn)
-    VALUES (?, ${ann}, 1, 'chesscom', ?, ?, ?, 1, 'standard', 'white', 'Rival', 'loss', 'checkmate', 40, '')`);
+  const game = server.db.prepare(`INSERT INTO games (id, user_id, account_id, source, source_game_id, played_at, time_class, rated, variant, my_colour, opp_name, result, ending, ply_count)
+    VALUES (?, ${ann}, 1, 'chesscom', ?, ?, ?, 1, 'standard', 'white', 'Rival', 'loss', 'checkmate', 40)`);
   game.run(1, "1", NOW - DAY_MS, "blitz");
   game.run(2, "2", NOW - 2 * DAY_MS, "bullet");
   game.run(3, "3", NOW - 3 * DAY_MS, "rapid");

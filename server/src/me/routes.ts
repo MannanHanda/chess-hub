@@ -22,8 +22,8 @@ export function meRoutes({ db, signInNeeded, limits }: { db: Db; signInNeeded: b
   });
 
   // Sent a page at a time, so a player with 25,000 games doesn't fill the server's memory or hold up everyone else.
-  const games = db.prepare(`SELECT g.id, g.source, a.username, g.url, g.played_at, g.time_class, g.rated, g.my_colour, g.my_rating, g.opp_name, g.opp_rating, g.result, g.ending, g.opening_name, g.pgn
-    FROM games g JOIN linked_accounts a ON a.id = g.account_id WHERE g.user_id = ? AND g.id > ? ORDER BY g.id LIMIT ${PAGE}`);
+  const games = db.prepare(`SELECT g.id, g.source, a.username, g.url, g.played_at, g.time_class, g.rated, g.my_colour, g.my_rating, g.opp_name, g.opp_rating, g.result, g.ending, g.opening_name, unsquash(t.pgn) AS pgn
+    FROM games g JOIN linked_accounts a ON a.id = g.account_id LEFT JOIN game_texts t ON t.game_id = g.id WHERE g.user_id = ? AND g.id > ? ORDER BY g.id LIMIT ${PAGE}`);
   router.get("/data", limits.download, async (request, response) => {
     const { id } = currentUser(request);
     const { authId: _authId, ...about } = profile.get(id) as Profile;

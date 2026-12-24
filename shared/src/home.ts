@@ -32,13 +32,19 @@ export const wallSchema = z.object({
 });
 export type Wall = z.infer<typeof wallSchema>;
 
-/** The most games the wall can ask about at once: what its lens shows, and a few to spare. */
-export const WALL_GAMES_LIMIT = 60;
+/** The most games the wall can ask about at once. */
+export const WALL_GAMES_LIMIT = 400;
 export const wallGamesQuerySchema = z.object({
   ids: z.string().regex(/^\d{1,15}(,\d{1,15})*$/).transform((text) => text.split(",").map(Number)).refine((ids) => ids.length <= WALL_GAMES_LIMIT),
 });
-/** Enough to show who, when and where it ended. The moves have no clocks, so sixty games stay small. */
-export const wallGameSchema = gameSummarySchema.extend({ initialFen: z.string().nullable(), moves: z.array(z.string()) });
+/** Enough to show who, when and where it ended. */
+export const wallGameSchema = gameSummarySchema.pick({
+  id: true, source: true, timeClass: true, baseSeconds: true, incrementSeconds: true, myColour: true,
+  oppName: true, oppRating: true, result: true, ending: true, openingName: true, plyCount: true,
+}).extend({
+  /** The pieces, then the last move: "8/8/4k3/... e7e6". Empty for a variant, whose rules we don't know. */
+  end: z.string(),
+});
 export type WallGame = z.infer<typeof wallGameSchema>;
 
 export const onlineEventSchema = z.object({

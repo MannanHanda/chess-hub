@@ -79,6 +79,9 @@ test("a finished game has the right result, opening and time per move", async ()
     result: "loss", ending: "time", myColour: "black", oppName: "Opponent1",
     openingName: "Caro-Kann Defense", baseSeconds: 180, incrementSeconds: 2,
   });
+  // My own moves are Black's, the even ones. The position is the board after the last of them.
+  expect(server.db.prepare("SELECT my_spent AS spent, end_position AS end, unsquash(pgn) AS text FROM games JOIN game_texts ON game_id = id").get())
+    .toEqual({ spent: "4000,4500", end: "rnbqkbnr/pp2pppp/2p5/3p4/3PP3/8/PPP2PPP/RNBQKBNR d7d5", text: expect.stringContaining("1. e4") });
   const { body } = await server.call(`/api/games/${game!.id}`);
   expect(body.moves.map((move: { spentMs: number }) => move.spentMs)).toEqual([2100, 4000, 1500, 4500]);
 });

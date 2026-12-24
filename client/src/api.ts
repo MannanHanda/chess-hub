@@ -112,11 +112,11 @@ export const useHome = (since: number | undefined) => useQuery({
   queryFn: async () => (await call(`/home?${filterQuery({ since: since?.toString() })}`)) as Home,
 });
 export const useWall = () => useQuery({ queryKey: ["home", "wall"], queryFn: () => read("/home/wall", wallSchema), staleTime: 5 * 60_000 });
-/** The games in one part of the wall, in one request however many there are. */
-export const useWallGames = (ids: number[]) => useQuery({
-  queryKey: ["wall-games", ids.join()],
-  queryFn: () => read(`/home/wall/games?ids=${ids.join()}`, wallGameSchema.array()),
-  enabled: ids.length > 0, staleTime: Infinity, gcTime: 60_000,
+/** One block of the wall, by game number. */
+export const wallBlock = (ids: number[]) => queryOptions({
+  queryKey: ["wall-games", ids[0], ids.at(-1), ids.length],
+  queryFn: async () => new Map((await read(`/home/wall/games?ids=${ids.join()}`, wallGameSchema.array())).map((game) => [game.id, game])),
+  staleTime: Infinity, structuralSharing: false,
 });
 export const useYear = (year: number) => useQuery({ queryKey: ["home", "year", year], queryFn: async () => (await call(`/home/year/${year}`)) as YearAnswer });
 export const useTournaments = () => useQuery({ queryKey: ["tournaments"], queryFn: () => read("/home/tournaments", tournamentsSchema), staleTime: 5 * 60_000 });

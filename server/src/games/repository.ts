@@ -6,6 +6,7 @@ import type { Db } from "../db/connect.ts";
 import type { User } from "../http/user.ts";
 import type { AccountRow } from "../accounts/repository.ts";
 import { OPENINGS_VERSION } from "../openings/names.ts";
+import type { ReplayedGame } from "../openings/service.ts";
 import type { ImportedGame } from "../sources/types.ts";
 
 const SEARCH_LIMIT = 6;
@@ -59,22 +60,32 @@ const sorts = {
 export const gameSorts = Object.keys(sorts) as [keyof typeof sorts, ...(keyof typeof sorts)[]];
 export interface GameSearch { sort: keyof typeof sorts; limit: number }
 
+/** My own times, kept beside the game so the stats needn't read its moves. The same as in migration 013. */
+function myTimes({ myColour, timeClass }: Pick<ImportedGame, "myColour" | "timeClass">, moves: GameMove[]) {
+  const mine = moves.filter((move) => (move.ply % 2 === 1) === (myColour === "white"));
+  return { mySpent: timeClass === "daily" || mine.length === 0 ? null : mine.map((move) => move.spentMs ?? "").join(","), myClockAt20: mine[19]?.clockMs ?? null };
+}
+
 export function createGameRepository(db: Db) {
   const insertGame = db.prepare(`
     INSERT INTO games (user_id, account_id, source, source_game_id, url, started_at, played_at, time_class,
       base_seconds, increment_seconds, rated, variant, initial_fen, my_colour, my_rating, opp_name, opp_rating,
-      result, ending, opening_name, eco, opening_version, ply_count, pgn)
+      result, ending, opening_name, eco, opening_version, ply_count, end_position, my_spent, my_clock_at_20)
     VALUES (@userId, @accountId, @source, @sourceGameId, @url, @startedAt, @playedAt, @timeClass,
       @baseSeconds, @incrementSeconds, @rated, @variant, @initialFen, @myColour, @myRating, @oppName, @oppRating,
-      @result, @ending, @openingName, @eco, @openingVersion, @plyCount, @pgn)
+      @result, @ending, @openingName, @eco, @openingVersion, @plyCount, @endPosition, @mySpent, @myClockAt20)
     ON CONFLICT (account_id, source_game_id) DO NOTHING`);
+  const insertText = db.prepare("INSERT INTO game_texts (game_id, pgn) VALUES (?, squash(?))");
   const insertMove = db.prepare("INSERT INTO game_moves (game_id, ply, san, clock_ms, spent_ms) VALUES (?, ?, ?, ?, ?)");
   const findOne = db.prepare(`
     SELECT ${summaryColumns}, g.initial_fen AS initialFen
     FROM games g JOIN linked_accounts a ON a.id = g.account_id WHERE g.id = ? AND g.user_id = ?`);
   const findMoves = db.prepare("SELECT ply, san, clock_ms AS clockMs, spent_ms AS spentMs FROM game_moves WHERE game_id = ? ORDER BY ply");
 
-  const moveNames = db.prepare("SELECT san FROM game_moves WHERE game_id = ? ORDER BY ply").pluck();
+  const someGames = db.prepare(`
+    SELECT g.id, g.source, g.time_class AS timeClass, g.base_seconds AS baseSeconds, g.increment_seconds AS incrementSeconds, g.my_colour AS myColour,
+      g.opp_name AS oppName, g.opp_rating AS oppRating, g.result, g.ending, g.opening_name AS openingName, g.ply_count AS plyCount, COALESCE(g.end_position, '') AS end
+    FROM json_each(@ids) wanted CROSS JOIN games g ON g.id = wanted.value WHERE g.user_id = @userId ORDER BY wanted.key`);
   const everyGame = db.prepare("SELECT id, result, played_at / 1000 AS at FROM games WHERE user_id = ? ORDER BY played_at, id");
   const tally = "COUNT(*) AS games, COALESCE(SUM(result = 'win'), 0) AS wins, COALESCE(SUM(result = 'draw'), 0) AS draws, COALESCE(SUM(result = 'loss'), 0) AS losses";
   // Names that start with what was typed come first, then whoever was played most.
@@ -92,15 +103,16 @@ export function createGameRepository(db: Db) {
       games.filter((game) => !known.get(account.id, game.sourceGameId)),
 
     /** Saves games that aren't there yet and says how many were new. Call inside a transaction. */
-    saveNew(account: AccountRow, games: ImportedGame[]): number {
+    saveNew(account: AccountRow, games: ReplayedGame[]): number {
       let added = 0;
-      for (const { moves, ...game } of games) {
+      for (const { moves, pgn, ...game } of games) {
         const saved = insertGame.run({
           ...game, userId: account.userId, accountId: account.id, source: account.source,
-          rated: game.rated ? 1 : 0, plyCount: moves.length, openingVersion: OPENINGS_VERSION,
+          rated: game.rated ? 1 : 0, plyCount: moves.length, openingVersion: OPENINGS_VERSION, ...myTimes(game, moves),
         });
         if (saved.changes === 0) continue;
         added++;
+        insertText.run(saved.lastInsertRowid, pgn);
         for (const move of moves) insertMove.run(saved.lastInsertRowid, move.ply, move.san, move.clockMs, move.spentMs);
       }
       return added;
@@ -149,11 +161,8 @@ export function createGameRepository(db: Db) {
       return [{ ...summary, rated: row.rated === 1 }];
     }),
 
-    /** A handful of games with their moves, for looking closely at one part of the wall. */
-    closeUp: (user: User, ids: number[]): WallGame[] => ids.flatMap((id) => {
-      const row = findOne.get(id, user.id) as (SummaryRow & { initialFen: string | null }) | undefined;
-      return row ? [{ ...row, rated: row.rated === 1, moves: moveNames.all(id) as string[] }] : [];
-    }),
+    /** One part of the wall, in the order asked for. */
+    closeUp: (user: User, ids: number[]) => someGames.all({ ids: JSON.stringify(ids), userId: user.id }) as WallGame[],
 
     /** Every game, variants included, as small as we can make it. */
     wall(user: User): Wall {

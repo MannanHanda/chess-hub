@@ -170,7 +170,7 @@ Scotland's bank holidays follow fixed rules, so the code works them out and neve
 The server sends counts and the browser draws the picture, so we never hold a picture of anyone. The title is made by a plain rule: a speed or time of day is named only when it is at least half of the games. Usernames are off until the player turns them on, because a shared picture can travel a long way and many players are children.
 
 **56. The wall is one drawing, not 13,000 elements.** (Asked for on 24 December 2026)
-Home shows every game as a square. That many real elements would make the page crawl, so it is one `<canvas>`, which is a picture the code paints. The server sends three short lists (number, result, time), 225 KB for 13,456 games. Who you played is fetched only when the pointer rests on a square. A canvas is invisible to screen readers, so the wall also works with the arrow keys and reads each game out. Its pink and grey are calmer than the charts' and were checked for colour blindness.
+Home shows every game as a square. That many real elements would make the page crawl, so it is one `<canvas>`, which is a picture the code paints. The server sends three short lists (number, result, time), 225 KB for 13,456 games. Who you played is fetched separately, a block of squares at a time. A canvas is invisible to screen readers, so the wall also works with the arrow keys and reads each game out. Its pink and grey are calmer than the charts' and were checked for colour blindness.
 
 **57. "Since you were last here" is remembered by the browser.** (Asked for on 24 December 2026)
 The browser keeps the time of the newest game it has shown, and sends it back next time. The server stores nothing new about anyone. The cost is that your phone and your computer each have their own idea of your last visit. Coming back after an hour away counts as a new visit, so reloading the page doesn't lose the news.
@@ -235,5 +235,11 @@ Pages are fetched when first opened. React's `lazy` keeps its placeholder up for
 **77. Two indexes for what every page waits for.** (24 December 2026)
 Counting variant games read all 13,456 rows to find 39, on every page. A small index of only the variants took that from 58 ms to under 0.1. The wall of games went from about 60 ms to 6 once the result was in its index. Measured on a laptop. The server will be slower, so it matters more there.
 
-**78. The wall opens up around the pointer.** (Asked for on 24 December 2026)
-With 13,456 games a square is 5 pixels wide, so a near miss meant searching again. Resting on one now shows it and its neighbours at 30 pixels. The game you pointed at stays exactly under the pointer, so opening the lens never changes your choice. All the games in it, at most 55, come in one request, so moving between them is instant and stays far from the 300 requests a minute limit. The card shows the final position. For a variant, whose rules we don't know, the board may be empty.
+**78. A closer look at the wall has its own place beside it.** (Asked for on 24 December 2026)
+With 13,456 games a square is 5 pixels wide, so a near miss meant searching again. The first try made the squares under the pointer grow. Mannan turned it down, rightly: it covered the squares you were searching and made you wait. Now a panel beside the wall shows the final position, the neighbouring squares made bigger, and who it was against. It changes with the pointer and never covers anything. Games are fetched in blocks of up to 320, together with the blocks next to them, so the next one is usually already here. The wall gave up a quarter of its width for this. It remembers the last game you looked at, so coming back from a game doesn't lose your place.
+
+**79. A game's original text lives in its own squashed table.** (24 December 2026)
+It was two thirds of the file and only the data download reads it, yet every count had to step over it. In `game_texts`, squashed with gzip, the file went from 71 MB to 38 and the `games` table from 47 MB to 5. The cost is that the text can't be read or searched with plain SQL: use our `unsquash()`.
+
+**80. Each game's row keeps what the stats and the wall need from its moves.** (24 December 2026)
+Its own move times, the clock after move 20 and the final position. They repeat what `game_moves` already says, which is normally a bad idea because copies can disagree. A finished game never changes, so these can't. In return the stats read one row a game instead of 65.

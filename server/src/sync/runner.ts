@@ -2,7 +2,7 @@ import type { Source } from "@chess-hub/shared";
 import type { AccountRepository } from "../accounts/repository.ts";
 import type { Db } from "../db/connect.ts";
 import type { GameRepository } from "../games/repository.ts";
-import { nameImported } from "../openings/service.ts";
+import { replayImported, type ReplayedGame } from "../openings/service.ts";
 import { SourceError, type GameSource, type SyncStep } from "../sources/types.ts";
 import type { Job, JobQueue } from "./jobs.ts";
 
@@ -22,7 +22,7 @@ export function createSyncRunner({ db, accounts, games, jobs, sources }: Parts) 
   const lanes = new Map<Source, Promise<void>>();
 
   /** Saves one step whole or not at all. Returns false if the account has been removed. */
-  const saveStep = db.transaction((job: Job, step: SyncStep): boolean => {
+  const saveStep = db.transaction((job: Job, step: SyncStep & { games: ReplayedGame[] }): boolean => {
     const account = accounts.find(job.accountId);
     if (!account) return false;
     const added = games.saveNew(account, step.games);
@@ -42,7 +42,7 @@ export function createSyncRunner({ db, accounts, games, jobs, sources }: Parts) 
         checkpoint: (resource) => accounts.checkpoint(account.id, resource),
       });
       for await (const step of steps) {
-        const fresh = await nameImported(games.onlyNew(account, step.games));
+        const fresh = await replayImported(games.onlyNew(account, step.games));
         if (!saveStep(job, { ...step, games: fresh })) return;
         // Let waiting web requests in between steps, so the site stays responsive.
         await new Promise((next) => setImmediate(next));

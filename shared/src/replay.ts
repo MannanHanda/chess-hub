@@ -11,14 +11,8 @@ export interface Replay {
   draw: "repetition" | "insufficient" | "fifty_move" | null;
 }
 
-/** How many pieces a position has. This can only go down as a game goes on. */
-export const pieceCount = (fen: string) => fen.split(" ", 1)[0]!.replace(/[^a-z]/gi, "").length;
-
-/**
- * Plays through a game's moves from the start. Never throws.
- * "fewestPieces" stops early once fewer are left, for callers who only need the opening.
- */
-export function replay(moves: readonly string[], initialFen: string | null, fewestPieces = 0): Replay {
+/** Plays through a game's moves from the start. Never throws. */
+export function replay(moves: readonly string[], initialFen: string | null): Replay {
   const result: Replay = { fens: [], squares: [], cutShort: false, draw: null };
   let chess: Chess;
   try {
@@ -32,7 +26,6 @@ export function replay(moves: readonly string[], initialFen: string | null, fewe
       const { from, to } = chess.move(san);
       result.fens.push(chess.fen());
       result.squares.push({ from, to });
-      if (fewestPieces > 0 && pieceCount(result.fens.at(-1)!) < fewestPieces) return result;
     } catch {
       result.cutShort = true;
       break;

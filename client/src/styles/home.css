@@ -90,19 +90,24 @@
 .wall-years button[aria-pressed="true"] { color: var(--on-accent); background: var(--accent); }
 .wall-box, .wall-squares { position: relative; }
 .wall-box canvas { display: block; cursor: pointer; touch-action: pan-y; }
-.wall-mark { position: absolute; z-index: 5; border: 2px solid var(--ink); border-radius: 4px; pointer-events: none; }
-.wall-tip { position: absolute; z-index: 5; display: grid; grid-template-columns: 9.5rem minmax(0, 1fr); gap: var(--space-3); align-items: start; padding: var(--space-3); border: 1px solid var(--line-strong); border-radius: var(--round-m); background: var(--panel); box-shadow: var(--shadow-float); font-size: var(--text-s); translate: 0 -100%; pointer-events: none; overflow-wrap: anywhere; }
+.wall-mark { position: absolute; border: 2px solid var(--ink); border-radius: 3px; pointer-events: none; }
+.wall-body { display: grid; grid-template-columns: minmax(0, 1fr) 14.5rem; gap: var(--space-6); align-items: start; }
+/* It has its own place beside the squares and stays in view, so nothing ever covers them. */
+.wall-panel { position: sticky; top: var(--space-5); display: grid; gap: var(--space-4); font-size: var(--text-s); }
+.wall-end { position: relative; }
+.wall-end p { position: absolute; inset: 0; display: grid; place-content: center; padding: var(--space-4); border-radius: var(--round-m); background: var(--panel); border: 1px solid var(--line); color: var(--ink-soft); text-align: center; }
+.wall-near { display: grid; grid-template-columns: repeat(9, 1fr); gap: 3px; }
+.wall-near i { aspect-ratio: 1; border-radius: 4px; background: var(--line); cursor: pointer; }
+.wall-near [data-result="w"] { background: var(--chart-main); }
+.wall-near [data-result="l"] { background: var(--wall-loss); }
+.wall-near [data-result="d"] { background: var(--wall-draw); }
+.wall-near [data-result="gap"] { visibility: hidden; }
+.wall-near i:nth-child(23) { outline: 2px solid var(--ink); outline-offset: 1px; }
+/* One line each, so the panel keeps still while the games change. */
 .wall-words { display: grid; gap: 2px; }
-.wall-lens { position: absolute; z-index: 4; display: grid; border-radius: var(--round-s); background: var(--panel); box-shadow: 0 0 0 3px var(--panel), 0 0 0 4px var(--line-strong), var(--shadow-float); cursor: pointer; animation: bloom var(--quick) backwards; }
-.wall-lens i { margin: 1.5px; border-radius: 5px; background: var(--line); }
-.wall-lens [data-result="w"] { background: var(--chart-main); }
-.wall-lens [data-result="l"] { background: var(--wall-loss); }
-.wall-lens [data-result="d"] { background: var(--wall-draw); }
-.wall-lens [data-result="gap"] { visibility: hidden; }
-@keyframes bloom { from { opacity: 0; scale: 0.7; } }
-.wall-tip[data-below="true"] { translate: none; }
-.wall-tip[data-pinned="true"] { pointer-events: auto; }
-.wall-tip .link { margin-top: var(--space-2); }
+.wall-words > * { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.wall-words strong { font-size: var(--text-m); }
+.wall-words > :last-child { margin-top: var(--space-2); justify-self: start; }
 
 .best-wins, .play-next { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(24rem, 100%), 1fr)); gap: var(--space-4); }
 .best-win { display: grid; align-content: start; gap: var(--space-4); }
@@ -128,6 +133,10 @@
 
 @media (max-width: 1080px) { .home .home-grid { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 560px) {
+  .wall-body { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+  .wall-panel { order: -1; top: 0; z-index: 3; grid-template-columns: 7rem minmax(0, 1fr); gap: var(--space-3); padding-block: var(--space-3); background: var(--panel); }
+  .wall-near { grid-column: 1 / -1; grid-row: 2; }
+  .wall-near i:nth-child(-n+9), .wall-near i:nth-child(n+37) { display: none; }
   .best-lead { grid-template-columns: minmax(0, 7.5rem) minmax(0, 1fr); gap: var(--space-4); }
   .best-rating { font-size: 2.25rem; }
   .play-row { padding: var(--space-3) var(--space-4); }

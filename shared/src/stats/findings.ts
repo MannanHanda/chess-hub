@@ -64,9 +64,13 @@ export function findings({ games, openings, after, clock }: Inputs): Finding[] {
     if (finding.strength >= needed) candidates.push(finding);
   };
 
+  const colours = groupBy(games, (game) => game.colour);
+  const white = tally(colours.get("white") ?? []);
+  const black = tally(colours.get("black") ?? []);
+
   for (const row of openings) {
     const colour = row.colour === "white" ? "White" : "Black";
-    const rest = without(tally(games.filter((game) => game.colour === row.colour)), row);
+    const rest = without(row.colour === "white" ? white : black, row);
     if (rest.games < SMALL_SAMPLE) continue;
     offer({
       kind: "opening", strength: gapStrength(row, rest), title: `${row.name} as ${colour}`,
@@ -113,9 +117,6 @@ export function findings({ games, openings, after, clock }: Inputs): Finding[] {
     }, 2);
   }
 
-  const colours = groupBy(games, (game) => game.colour);
-  const white = tally(colours.get("white") ?? []);
-  const black = tally(colours.get("black") ?? []);
   if (white.games > 0 && black.games > 0) {
     offer({
       kind: "colour", strength: gapStrength(white, black), title: "White or Black",

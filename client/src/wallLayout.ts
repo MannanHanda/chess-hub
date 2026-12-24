@@ -5,7 +5,7 @@ export const GUTTER = 48;
 const BETWEEN_YEARS = 10;
 /** A quiet year still needs room for its name. */
 const SHORTEST = 20;
-const TALLEST = 520;
+const TALLEST = 640;
 
 interface Band extends WallYear { top: number; height: number }
 
@@ -41,35 +41,42 @@ export function gameAt({ size, columns, bands }: Layout, x: number, y: number): 
   return index < band.to ? index : null;
 }
 
-/** How big a square is once the pointer has rested on it, and how many are shown each way. */
-export const TILE = 30;
-const EACH_SIDE = 5;
-const EACH_WAY = 2;
+/** What the magnifier shows each way from the game in its middle. */
+export const NEAR = { across: 4, down: 2 };
+/** The games around one, row by row as on the wall. Null past an edge: a year is never mixed with the next. */
+export function gamesNear({ columns, bands }: Layout, index: number): (number | null)[] {
+  const band = bands.find((one) => index < one.to)!;
+  const column = (index - band.from) % columns;
+  const near: (number | null)[] = [];
+  for (let down = -NEAR.down; down <= NEAR.down; down++) {
+    for (let across = -NEAR.across; across <= NEAR.across; across++) {
+      const other = index + down * columns + across;
+      const inside = column + across >= 0 && column + across < columns && other >= band.from && other < band.to;
+      near.push(inside ? other : null);
+    }
+  }
+  return near;
+}
 
-/** The squares around one game, laid out as on the wall but big enough to aim at. "left" and "top" are where it goes. */
-export interface Lens { left: number; top: number; across: number; deep: number; first: number; rowLength: number; end: number }
-
+const BLOCK = { across: 40, deep: 8 };
 /**
- * Opens the lens so that the game under the pointer stays exactly under it.
- * It never reaches past "room", so it shows fewer squares near the sides. A year is never mixed with the next.
+ * The wall is fetched in blocks. This gives the block a game is in and the ones beside it, so that
+ * wherever the pointer goes next is already here. A block's first game names it.
  */
-export function lensAround({ columns, bands }: Layout, index: number, x: number, y: number, room: { from: number; to: number }): Lens {
+export function blocksAround({ columns, bands }: Layout, index: number): number[][] {
   const band = bands.find((one) => index < one.to)!;
   const nth = index - band.from;
-  const [column, row] = [nth % columns, Math.floor(nth / columns)];
-  const lastRow = Math.floor((band.to - band.from - 1) / columns);
-  const fits = (space: number) => Math.max(0, Math.floor(space / TILE - 0.5));
-  const before = Math.min(EACH_SIDE, column, fits(x - room.from));
-  const after = Math.min(EACH_SIDE, columns - 1 - column, fits(room.to - x));
-  const above = Math.min(EACH_WAY, row);
-  const below = Math.min(EACH_WAY, lastRow - row);
-  return {
-    left: x - (before + 0.5) * TILE, top: y - (above + 0.5) * TILE, across: before + 1 + after, deep: above + 1 + below,
-    first: index - above * columns - before, rowLength: columns, end: band.to,
-  };
-}
-/** The game in one place of the lens. The last row of a year may stop early. */
-export function lensGame({ first, rowLength, end }: Lens, column: number, row: number): number | null {
-  const index = first + row * rowLength + column;
-  return index < end ? index : null;
+  const [x, y] = [Math.floor((nth % columns) / BLOCK.across), Math.floor(nth / columns / BLOCK.deep)];
+  return [[0, 0], [-1, 0], [1, 0], [0, -1], [0, 1]].flatMap(([right, down]) => {
+    const [left, top] = [(x + right!) * BLOCK.across, (y + down!) * BLOCK.deep];
+    if (left < 0 || left >= columns || top < 0) return [];
+    const games: number[] = [];
+    for (let row = top; row < top + BLOCK.deep; row++) {
+      for (let column = left; column < Math.min(columns, left + BLOCK.across); column++) {
+        const game = band.from + row * columns + column;
+        if (game < band.to) games.push(game);
+      }
+    }
+    return games.length > 0 ? [games] : [];
+  });
 }

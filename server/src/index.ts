@@ -6,7 +6,7 @@ import { readConfig } from "./config.ts";
 import { openDatabase } from "./db/connect.ts";
 import { migrate } from "./db/migrate.ts";
 import { startHousekeeping } from "./ops/housekeeping.ts";
-import { renameOldGames } from "./openings/service.ts";
+import { replayOldGames } from "./openings/service.ts";
 import { createSites } from "./sources/index.ts";
 import { createVideoService } from "./videos/service.ts";
 
@@ -30,9 +30,9 @@ const server = app.listen(config.port, "127.0.0.1", (error) => {
   console.log(`Server ready on http://127.0.0.1:${config.port}`);
   runner.start();
   startHousekeeping({ db, backupFolder: config.backupFolder, backupContainer: config.backupContainer, forgetVideos: () => void videos.forgetOld(), logError });
-  renameOldGames(db)
-    .then((count) => count > 0 && console.log(`Named the openings of ${count} saved games`))
-    .catch((error) => console.error("Could not name openings", error));
+  replayOldGames(db)
+    .then((count) => count > 0 && console.log(`Played through ${count} saved games again`))
+    .catch((error) => console.error("Could not play through saved games", error));
 });
 
 // Nobody caught this one, so we can't know what state we're in. Write it down and let the host restart us.

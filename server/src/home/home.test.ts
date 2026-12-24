@@ -46,8 +46,8 @@ test("the wall and the recap belong to one person", async () => {
   const ann = server.db.prepare("SELECT id FROM users WHERE display_name = 'ann'").pluck().get() as number;
   server.db.prepare("INSERT INTO account_numbers DEFAULT VALUES").run();
   server.db.prepare("INSERT INTO linked_accounts (id, user_id, source, username) VALUES (1, ?, 'chesscom', 'Ann')").run(ann);
-  const add = server.db.prepare(`INSERT INTO games (user_id, account_id, source, source_game_id, played_at, time_class, rated, variant, my_colour, my_rating, opp_name, opp_rating, result, ending, ply_count, pgn)
-    VALUES (${ann}, 1, 'chesscom', ?, ?, 'blitz', 1, ?, 'white', 1500, ?, ?, ?, 'checkmate', 40, '')`);
+  const add = server.db.prepare(`INSERT INTO games (user_id, account_id, source, source_game_id, played_at, time_class, rated, variant, my_colour, my_rating, opp_name, opp_rating, result, ending, ply_count, end_position)
+    VALUES (${ann}, 1, 'chesscom', ?, ?, 'blitz', 1, ?, 'white', 1500, ?, ?, ?, 'checkmate', 40, '8/8 e7e6')`);
   add.run("1", NOW - 50 * HOUR, "standard", "Early", 1900, "win");
   add.run("2", NOW - 2 * HOUR, "atomic", "Variant", 2500, "win");
   add.run("3", NOW - HOUR, "standard", "Late", 1600, "loss");
@@ -55,11 +55,10 @@ test("the wall and the recap belong to one person", async () => {
   expect(wallSchema.parse(await get("/api/home/wall", "ann"))).toMatchObject({ results: "wwl" });
   expect(wallSchema.parse(await get("/api/home/wall", "bob")).ids).toEqual([]);
   const { ids } = wallSchema.parse(await get("/api/home/wall", "ann"));
-  server.db.prepare("INSERT INTO game_moves (game_id, ply, san) VALUES (?, 1, 'e4'), (?, 2, 'e5')").run(ids[0], ids[0]);
   const near = wallGameSchema.array().parse(await get(`/api/home/wall/games?ids=${ids.join()}`, "ann"));
-  expect(near.map((game) => [game.oppName, game.moves])).toEqual([["Early", ["e4", "e5"]], ["Variant", []], ["Late", []]]);
+  expect(near.map((game) => [game.oppName, game.end])).toEqual(["Early", "Variant", "Late"].map((name) => [name, "8/8 e7e6"]));
   expect(await get(`/api/home/wall/games?ids=${ids.join()}`, "bob")).toEqual([]);
-  for (const odd of ["", "1;2", Array.from({ length: 61 }, (_, id) => id).join()]) {
+  for (const odd of ["", "1;2", Array.from({ length: 401 }, (_, id) => id).join()]) {
     expect((await server.call(`/api/home/wall/games?ids=${odd}`, "GET", undefined, "person=ann")).status).toBe(400);
   }
   expect(await get(`/api/home?since=${NOW - 60 * HOUR}`, "ann")).toMatchObject({ newestAt: NOW - HOUR, recap: { kind: "new", games: 2 }, wins: [{ oppName: "Early", oppRating: 1900 }] });

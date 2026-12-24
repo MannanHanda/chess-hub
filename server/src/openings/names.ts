@@ -1,8 +1,7 @@
 import { readFileSync } from "node:fs";
-import { pieceCount } from "@chess-hub/shared/replay";
 
-/** Raise this when openings.json or the rule below changes: every game is then named again. */
-export const OPENINGS_VERSION = 1;
+/** Raise this when openings.json, the rule below or what we keep of a game's end changes: every game is then played through again. */
+export const OPENINGS_VERSION = 2;
 
 export interface OpeningName { eco: string; name: string }
 export type OpeningLookup = Record<string, [eco: string, name: string]>;
@@ -22,13 +21,6 @@ export function nameOpening(fens: readonly string[], lookup: OpeningLookup): Ope
     if (found) return { eco: found[0], name: found[1] };
   }
   return null;
-}
-
-let fewest: number | undefined;
-/** No named position has fewer pieces than this, so a replay can stop once there are fewer. */
-export function fewestPieces(): number {
-  fewest ??= Math.min(...Object.keys(openingLookup()).map(pieceCount));
-  return fewest;
 }
 
 let loaded: OpeningLookup | undefined;
