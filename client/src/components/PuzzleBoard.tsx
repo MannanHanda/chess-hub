@@ -6,8 +6,8 @@ import { BoardView } from "./BoardView.tsx";
 import { Icon } from "./Icon.tsx";
 
 const pickedLook = (square: string): CSSProperties => ({ backgroundColor: shade("moved", square), boxShadow: "inset 0 0 0 0.25rem var(--on-board)" });
-const canGo: CSSProperties = { backgroundImage: "radial-gradient(circle, var(--on-board) 18%, transparent 20%)" };
-const canTake: CSSProperties = { backgroundImage: "radial-gradient(circle, transparent 64%, var(--on-board) 66%)" };
+const canGo = (square: string): CSSProperties => ({ backgroundImage: `radial-gradient(circle, ${shade("dot", square)} 18%, transparent 20%)` });
+const canTake = (square: string): CSSProperties => ({ backgroundImage: `radial-gradient(circle, transparent 56%, ${shade("dot", square)} 58% 67%, transparent 69%)` });
 
 /** What a move turned out to be. "close" is a good move that isn't the best one. */
 export interface Verdict { kind: "right" | "close" | "wrong"; move: Move }
@@ -65,7 +65,7 @@ export function PuzzleBoard({ puzzle, fresh, hinted, review, verdict, onTry, onA
   if (!review && hinted) marks[puzzle.answer.from] = pickedLook(puzzle.answer.from);
   if (!review && chosen) {
     marks[chosen] = pickedLook(chosen);
-    for (const move of targets) marks[move.to] = { ...marks[move.to], ...(move.captured ? canTake : canGo) };
+    for (const move of targets) marks[move.to] = { ...marks[move.to], ...(move.captured ? canTake : canGo)(move.to) };
   }
   if (verdict) marks[verdict.move.to] = { backgroundColor: `var(--verdict-${verdict.kind})` };
   const playable = begun && !review;
