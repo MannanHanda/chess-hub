@@ -102,13 +102,32 @@ Moving between pages has three helpers. `GameLink.tsx` is how every page links t
 
 ## Home
 
-`client/src/pages/HomePage.tsx` puts together answers from `server/src/home/routes.ts`, each loaded on its own so a slow one doesn't hold up the rest:
+`client/src/pages/HomePage.tsx` tells one story in a fixed order: what happened, what stands out, a second chance, your whole story, where to play next. Each part is a `Chapter` (in `Bits.tsx`): a heading, one sentence on why it is here, then the thing itself. `client/src/homeStory.ts` writes the sentences that change with the player. Something new on Home should join a chapter, not add a loose panel. Linked accounts are managed on `/account`.
+
+The answers come from `server/src/home/routes.ts`, each loaded on its own so a slow one doesn't hold up the rest:
 
 - `GET /api/home?since=`: the recap and the best wins, worked out by `recap` and `bestWins` in `shared/src/stats/recap.ts`. It uses the same cached history as the stats. `client/src/lastVisit.ts` remembers `since`.
 - `GET /api/home/wall`: every game in three short lists. `client/src/components/GameWall.tsx` paints them, and `client/src/wallLayout.ts` works out which square is where.
 - `GET /api/home/wall/games?ids=`: up to 400 of those games with their final positions. The wall fetches them in blocks, ahead of the pointer, and `WallPanel.tsx` shows one.
 - `GET /api/home/year/:year`: one year's facts, from `yearStory` in `shared/src/stats/year.ts`. `client/src/pages/YearPage.tsx` turns them into full screens, and the address remembers which one you are on.
 - `GET /api/home/tournaments`: `server/src/tournaments/lichess-arenas.ts` asks Lichess, and `board-events.ts` is the list typed in by hand. When you update that list, change the date at the top of the file too.
+
+## The tour
+
+`client/src/pages/TourPage.tsx` is the list of slides, at `/tour`. Home sends a visitor there once, the first time they open the app signed out, and `client/src/tour.ts` remembers it in the browser. `StoryShow.tsx` runs the slideshow (buttons, keys, swipes) for both the tour, with an arrow at each side, and the year story, with a bar along the bottom. The board and the puzzle use one famous game, in `client/src/opera.ts`. `GET /api/events` gives the over-the-board events to anyone, because visitors aren't signed in yet.
+
+Behind the slides is one 3D canvas, in `client/src/stage/`:
+
+| File | What it does |
+| --- | --- |
+| `stage.ts` | Owns the canvas. Knows which scene goes with which slide, draws both while a page turns, and lowers the sharpness if the machine can't keep up |
+| `views.ts` | The six scenes: the game, the sea of blocks, the pawns, the puzzle, the hall and the fresh set |
+| `board.ts` | A 3D board that can play from any position to any other, mark squares, and say which square the pointer is over |
+| `pieces.ts` | The chess set, made of code, so there are no model files to download |
+| `men.ts` | Works out which pieces moved between two positions. Plain functions with tests |
+| `motion.ts` | Everything that is on its way somewhere |
+
+`components/TourStage.tsx` joins the two worlds: it decides between 3D and flat, fetches the 3D code, and turns presses on the puzzle into moves. A slide says where its scene goes with an empty box, and the camera lines the scene up with that box.
 
 ## The stats
 

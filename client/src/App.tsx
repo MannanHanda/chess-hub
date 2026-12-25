@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { Link, NavLink, Route, Routes } from "react-router";
+import { Link, NavLink, Route, Routes, useLocation } from "react-router";
 import { Empty, TileBoard } from "./components/Bits.tsx";
 import { Icon } from "./components/Icon.tsx";
 import { isSearchKey, Search, searchKeys } from "./components/Search.tsx";
@@ -11,7 +11,7 @@ import { HomePage } from "./pages/HomePage.tsx";
 import { OpenSourcePage } from "./pages/OpenSourcePage.tsx";
 import { useMe } from "./api.ts";
 import {
-  GamePage, StyleCardPage, StatsPage, PuzzlesPage, YearPage, AskPage, DashboardPage,
+  GamePage, StyleCardPage, StatsPage, PuzzlesPage, TourPage, YearPage, AskPage, DashboardPage,
   PlacesPage, PlacePage, ManagePlacesPage, AccountPage, PrivacyPage, OwnerPage, DevPiecesPage,
 } from "./pages.tsx";
 import { useScrollMemory } from "./scrollMemory.ts";
@@ -24,19 +24,24 @@ const FinePrint = () => <p className="fine-print">Not affiliated with Chess.com 
 
 export function App() {
   const status = useServerStatus();
-  const signedIn = useMe().data?.signedIn ?? false;
+  const me = useMe().data;
+  const signedIn = me?.signedIn ?? false;
+  const stranger = me?.signedIn === false; // most pages are about your own games, so they have nothing to show yet
   useScrollMemory();
   const [searching, setSearching] = useState(false);
+  const touring = useLocation().pathname === "/tour";
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (!signedIn || !isSearchKey(event)) return;
+      if (!signedIn || touring || !isSearchKey(event)) return;
       event.preventDefault(); // some browsers use this for their own search
       setSearching(true);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [signedIn]);
+  }, [signedIn, touring]);
 
+  // The tour stands alone, so nobody meets the menu before they know what the app is.
+  if (touring) return <TourPage />;
   return (
     <div className="shell">
       {searching && <Search onClose={() => setSearching(false)} />}
@@ -45,15 +50,20 @@ export function App() {
         {signedIn && <button type="button" className="btn search-open" aria-keyshortcuts="Control+K Meta+K" onClick={() => setSearching(true)}><Icon name="search" /> Search <kbd>{searchKeys}</kbd></button>}
         <nav className="main-nav" aria-label="Main">
           <NavLink to="/" end><Icon name="home" /> Home</NavLink>
-          <NavLink to="/ask"><Icon name="ask" /> Ask</NavLink>
-          <NavLink to="/games"><Icon name="games" /> Games</NavLink>
-          <NavLink to="/stats"><Icon name="stats" /> Stats</NavLink>
-          <NavLink to="/puzzles" className="wide-only"><Icon name="again" /> Second chances</NavLink>
+          {!stranger && (
+            <>
+              <NavLink to="/ask"><Icon name="ask" /> Ask</NavLink>
+              <NavLink to="/games"><Icon name="games" /> Games</NavLink>
+              <NavLink to="/stats"><Icon name="stats" /> Stats</NavLink>
+              <NavLink to="/puzzles" className="wide-only"><Icon name="again" /> Second chances</NavLink>
+            </>
+          )}
           <NavLink to="/places"><Icon name="places" /> Places</NavLink>
         </nav>
         <div className="sidebar-foot">
           <SyncStatus />
           {signedIn && <Link className="foot-link" to="/account"><Icon name="person" /> Your account</Link>}
+          <Link className="foot-link" to="/tour"><Icon name="play" /> Take the tour</Link>
           <div className="foot-row"><span>Theme</span><ThemeButton /></div>
           <FinePrint />
         </div>

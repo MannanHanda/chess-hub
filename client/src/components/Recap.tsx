@@ -1,5 +1,5 @@
 import type { Home } from "@chess-hub/shared";
-import { formatDay, formatRating, resultWords, signed, sourceNames, timeClassNames } from "../format.ts";
+import { formatRating, resultWords, signed, sourceNames, timeClassNames } from "../format.ts";
 import { Count } from "./Count.tsx";
 import { GameLink } from "./GameLink.tsx";
 import { Icon } from "./Icon.tsx";
@@ -9,9 +9,8 @@ import { ResultBar } from "./Score.tsx";
 export function Recap({ recap }: { recap: NonNullable<Home["recap"]> }) {
   const { games, wins, draws, losses, results, ratings } = recap;
   return (
-    <section className="panel recap" aria-label="What's new">
-      <span className="quiet">{recap.kind === "new" ? "Since you were last here" : `The last day you played: ${formatDay(recap.to).replace(/^(To|Yester)day$/, (word) => word.toLowerCase())}`}</span>
-      <h2><Count to={games} name="recap" /> {recap.kind === "new" && "new "}{games === 1 ? "game" : "games"}</h2>
+    <div className="panel recap">
+      <h3><Count to={games} name="recap" /> {recap.kind === "new" && "new "}{games === 1 ? "game" : "games"}</h3>
       <div className="recap-results">
         <p><strong>{wins}</strong> won, <strong>{draws}</strong> drawn, <strong>{losses}</strong> lost</p>
         <ResultBar wins={wins} draws={draws} losses={losses} />
@@ -36,6 +35,6 @@ export function Recap({ recap }: { recap: NonNullable<Home["recap"]> }) {
           ))}
         </ul>
       )}
-    </section>
+    </div>
   );
 }

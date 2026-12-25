@@ -68,3 +68,6 @@ export const tournamentsSchema = z.object({
   boardRead: z.iso.date(),
 });
 export type Tournaments = z.infer<typeof tournamentsSchema>;
+/** The part that is the same for everyone, so nobody has to sign in to see it. */
+export const boardListSchema = tournamentsSchema.pick({ board: true, boardRead: true });
+export type BoardList = z.infer<typeof boardListSchema>;

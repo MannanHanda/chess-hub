@@ -18,7 +18,7 @@ export default function LatestGame({ game }: { game: GameSummary }) {
       </div>
       <div className="latest-words">
         <span className="quiet">Your last game, {formatAgo(game.playedAt)}</span>
-        <h2><span className="outcome" data-result={game.result ?? "none"}>{outcome(game)}</span> against {game.oppName}</h2>
+        <h3><span className="outcome" data-result={game.result ?? "none"}>{outcome(game)}</span> against {game.oppName}</h3>
         <p className="quiet">{game.openingName ?? "No named opening"}</p>
         <p className="quiet">{timeClassNames[game.timeClass]} {timeControl(game)} on {sourceNames[game.source]}</p>
         <span className="btn small">Play it through</span>

@@ -1,19 +1,15 @@
 import { SMALL_SAMPLE, wallYears, yearSchema, type OpeningRow, type StatsReport, type YearAnswer, type YearStory } from "@chess-hub/shared";
-import { useEffect, useMemo, useState, type MouseEvent, type ReactNode } from "react";
-import { Link, useNavigate, useParams, useSearchParams } from "react-router";
+import { useMemo, type ReactNode } from "react";
+import { Link, useParams } from "react-router";
 import { useStats, useWall, useYear } from "../api.ts";
 import { BestWin } from "../components/BestWins.tsx";
 import { Bones, Empty } from "../components/Bits.tsx";
 import { Count } from "../components/Count.tsx";
-import { Icon } from "../components/Icon.tsx";
 import { percent, ResultBar } from "../components/Score.tsx";
+import { StoryShow, type Screen } from "../components/StoryShow.tsx";
 import { StyleCard } from "../components/StyleCard.tsx";
 import { Calendar, Climb, Discs, Hours, Squares } from "../components/YearPictures.tsx";
 import { formatCalendarDay, formatDate, formatHour, formatNumber, formatRating, formatTime, plural, sourceNames, timeClassNames } from "../format.ts";
-
-/** Flat colours, one per screen, so each one feels like turning a page. */
-type Tone = "ink" | "violet" | "lilac" | "plum";
-interface Screen { id: string; tone: Tone; body: ReactNode; wide?: boolean }
 
 const small = (games: number) => (games < SMALL_SAMPLE ? ", small sample" : "");
 
@@ -116,55 +112,6 @@ export default function YearPage() {
   if (error) return page(<p className="notice bad" role="alert">{error.message}</p>);
   if (!answer.data || !stats.data || stats.isPlaceholderData || wall.isPending) return page(<Bones heights={[420]} label="Looking back over your year" />);
   if (!story || stats.data.overall.games === 0) return page(<Empty title={`No games in ${year}`} action={<Link className="btn" to="/">Go home</Link>}>There's no story to tell about this one.</Empty>);
-  return <Story year={year} screens={screensFor({ story, wins: answer.data.wins, stats: stats.data, results })} />;
-}
-
-function Story({ year, screens }: { year: number; screens: Screen[] }) {
-  const [query, setQuery] = useSearchParams();
-  const navigate = useNavigate();
-  // The address remembers the screen, so opening a game and coming back lands in the same place.
-  const index = Math.max(0, screens.findIndex(({ id }) => id === query.get("screen")));
-  const [before, setBefore] = useState({ tone: screens[index]!.tone, step: 1 });
-  const screen = screens[index]!;
-  const go = (step: number) => {
-    const next = screens[index + step];
-    if (!next) return;
-    setBefore({ tone: screen.tone, step });
-    setQuery({ screen: next.id }, { replace: true });
-  };
-
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.altKey || event.ctrlKey || event.metaKey) return;
-      if (event.key === "ArrowRight") go(1);
-      else if (event.key === "ArrowLeft") go(-1);
-      else if (event.key === "Escape") void navigate("/");
-    };
-    addEventListener("keydown", onKey);
-    return () => removeEventListener("keydown", onKey);
-  });
-  // Pressing anywhere turns the page, unless it was meant for something on it.
-  const onClick = (event: MouseEvent) => {
-    if ((event.target as Element).closest("a, button, input, label, canvas[role], .panel")) return;
-    go(event.clientX < window.innerWidth / 3 ? -1 : 1);
-  };
-
-  return (
-    <main className="story" data-tone={before.tone} onClick={onClick}>
-      <title>{`Your ${year} | Chess Hub`}</title>
-      <section key={screen.id} className="story-screen" data-tone={screen.tone} data-step={before.step} aria-live="polite">
-        <div className="story-body" data-wide={screen.wide}>{screen.body}</div>
-      </section>
-      <div className="story-top" data-tone={screen.tone}>
-        <div className="story-steps" role="img" aria-label={`Screen ${index + 1} of ${screens.length}`}>{screens.map(({ id }, nth) => <i key={id} data-done={nth <= index} />)}</div>
-        <Link className="btn bare icon-only" to="/" aria-label="Close"><Icon name="close" /></Link>
-      </div>
-      <div className="story-foot" data-tone={screen.tone}>
-        <button type="button" className="btn bare" onClick={() => go(-1)} disabled={index === 0}><Icon name="back" /> Back</button>
-        {index < screens.length - 1
-          ? <button type="button" className="btn story-next" onClick={() => go(1)}>Next <Icon name="next" /></button>
-          : <button type="button" className="btn" onClick={() => { setBefore({ tone: screen.tone, step: -1 }); setQuery({}, { replace: true }); }}>Watch again</button>}
-      </div>
-    </main>
-  );
+  const screens = screensFor({ story, wins: answer.data.wins, stats: stats.data, results });
+  return <StoryShow title={`Your ${year}`} screens={screens} last={(again) => <button type="button" className="btn" onClick={again}>Watch again</button>} />;
 }

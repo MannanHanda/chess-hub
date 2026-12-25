@@ -3,7 +3,7 @@ import { useEffect, useRef } from "react";
 import { formatHour, plural } from "../format.ts";
 
 /** The year's games filling the whole screen, behind the words. */
-export function Squares({ results }: { results: string }) {
+export function Squares({ results, fill = false }: { results: string; /** Start again at the end until the screen is full. For made-up results only. */ fill?: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const element = canvas.current!;
@@ -23,21 +23,22 @@ export function Squares({ results }: { results: string }) {
       pen.scale(sharp, sharp);
       const size = Math.max(4, Math.min(64, Math.sqrt((width * height) / results.length)));
       const columns = Math.ceil(width / size);
+      const total = fill ? columns * Math.ceil(height / size) : results.length;
       let shown = 0;
-      const each = matchMedia("(prefers-reduced-motion: reduce)").matches ? results.length : Math.ceil(results.length / 80);
+      const each = matchMedia("(prefers-reduced-motion: reduce)").matches ? total : Math.ceil(total / 80);
       const step = () => {
-        for (const end = Math.min(results.length, shown + each); shown < end; shown++) {
-          pen.fillStyle = paints[results[shown]!]!;
+        for (const end = Math.min(total, shown + each); shown < end; shown++) {
+          pen.fillStyle = paints[results[shown % results.length]!]!;
           pen.fillRect((shown % columns) * size, Math.floor(shown / columns) * size, size * 0.84, size * 0.84);
         }
-        if (shown < results.length) frame = requestAnimationFrame(step);
+        if (shown < total) frame = requestAnimationFrame(step);
       };
       step();
     };
     const watcher = new ResizeObserver(paint);
     watcher.observe(element);
     return () => { watcher.disconnect(); cancelAnimationFrame(frame); };
-  }, [results]);
+  }, [results, fill]);
   return <canvas ref={canvas} className="story-squares" aria-hidden="true" />;
 }
 

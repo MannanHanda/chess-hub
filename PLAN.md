@@ -350,6 +350,9 @@ Build it backwards: the pieces first, the AI last. That way everything visible w
   - [x] 5g. **A steadier, clearer board.** Clicks are never lost, puzzles answer with a sound and a sign, marked squares stand out, and the engine has a bar beside the board. *Asked for by Mannan.*
   - Done when: a new visitor gets a puzzle without setting anything up; every puzzle has one clearly best move and opens the right game at the right move; closing the page halfway loses no finished work; the board stays smooth while the engine searches; nobody can see another person's puzzles.
   - Left out for now: puzzles longer than one move, puzzle ratings, bullet games.
+- [x] 6. **A clear story when you open the app.** Home is five chapters in order, each with a sentence of context, and the page for strangers promises the same. *Asked for by Mannan on 25 December 2026.*
+- [x] 7. **A tour for newcomers.** Six slides that open on a first visit, like Glasgow Case Files, with a puzzle to try. *Asked for by Mannan on 25 December 2026.* When the chat works (5.4) and the map has confirmed places (6.8), give each a slide in `TourPage.tsx`.
+- [x] 8. **The tour in 3D.** A real 3D scene behind every slide, with the puzzle playable on a 3D board. The flat pictures stay for browsers that can't show it. *Asked for by Mannan on 25 December 2026.*
 
 Not doing: streaks or messages that make someone feel bad for missing a day. Many players are children.
 
@@ -582,6 +585,7 @@ The AI sends "draw a results bar for result r1". It never sends the figures for 
 | react-chessboard | 5.12.4 | MIT |
 | recharts | 3.11.3 | MIT |
 | maplibre-gl | 6.23.1 | BSD-3-Clause |
+| three | 0.188.0 | MIT |
 | better-auth | 1.7.32 | MIT |
 | express-rate-limit | 8.7.6 | MIT |
 | stockfish | 19.0.2 | GPL-3.0 |

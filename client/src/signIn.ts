@@ -17,7 +17,7 @@ export async function signInWithGoogle(username?: LinkAccount): Promise<void> {
     if (username) sessionStorage.setItem(WAITING, JSON.stringify(username));
     else sessionStorage.removeItem(WAITING);
   } catch { /* private windows may refuse: they can type it again */ }
-  const here = username ? "/" : location.pathname;
+  const here = username || location.pathname === "/tour" ? "/" : location.pathname;
   const { url } = (await post("sign-in/social", { provider: "google", callbackURL: here, errorCallbackURL: "/?signin=failed" })) as { url: string };
   location.assign(url);
 }

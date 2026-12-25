@@ -17,6 +17,7 @@ import { handleErrors } from "./http/errors.ts";
 import { createLimits, safeHeaders, sameSiteOnly } from "./http/guards.ts";
 import { builtPages } from "./http/pages.ts";
 import { homeRoutes } from "./home/routes.ts";
+import { eventsFrom } from "./tournaments/board-events.ts";
 import { identify, requireSignIn } from "./http/user.ts";
 import { meRoutes } from "./me/routes.ts";
 import { createErrorLog } from "./ops/errors.ts";
@@ -90,6 +91,7 @@ export function createApp({ db, sources, lichessClient, appOrigin, claude, chatS
   app.use("/api/games", gameRoutes({ games }));
   app.use("/api/puzzles", puzzleRoutes({ puzzles: createPuzzleRepository(db, games, now) }));
   app.use("/api/stats", statsRoutes({ stats }));
+  app.get("/api/events", (_request, response) => void response.json(eventsFrom(now()))); // for the tour, before anyone signs in
   app.use("/api/home", homeRoutes({ games, stats, lichessClient, now }));
   app.post("/api/chat", limits.chat);
   app.use("/api/chat", chatRoutes({ chat, stats, now }));

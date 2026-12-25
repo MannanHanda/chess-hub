@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 
 /** A little chessboard, our logo and our empty-state picture. */
 export function TileBoard({ size = 4 }: { size?: 2 | 4 }) {
@@ -6,6 +6,17 @@ export function TileBoard({ size = 4 }: { size?: 2 | 4 }) {
     <span className="tile-board" aria-hidden="true">
       {Array.from({ length: size * size }, (_, square) => <i key={square} data-dark={(Math.floor(square / size) + square) % 2 === 1} />)}
     </span>
+  );
+}
+
+/** One part of a page that reads like a story: a heading, a sentence on why it is here, then the thing itself. */
+export function Chapter({ title, line, children }: { title: string; line: ReactNode; children: ReactNode }) {
+  const id = useId();
+  return (
+    <section className="chapter" aria-labelledby={id}>
+      <header><h2 id={id}>{title}</h2><p>{line}</p></header>
+      {children}
+    </section>
   );
 }
 

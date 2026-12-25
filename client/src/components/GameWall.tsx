@@ -137,7 +137,7 @@ export function GameWall({ wall }: { wall: Wall }) {
     <section className="panel wall" aria-label="Every game you've played">
       <div className="panel-head">
         <div>
-          <h2><Count to={count} name="wall" /> {count === 1 ? "game" : "games"}, one square each</h2>
+          <h3><Count to={count} name="wall" /> {count === 1 ? "game" : "games"}, one square each</h3>
           <p className="quiet">{year ? `${formatNumber(year.games)} of them in ${year.year}. Press the year again to see them all.` : "Point at a square to see how that game ended, and press to hold it. Press a year to light it up."}{year && year.games >= SMALL_SAMPLE && <> <Link className="link" to={`/year/${year.year}`}>Look back on {year.year}</Link></>}</p>
         </div>
         <ul className="wall-key">

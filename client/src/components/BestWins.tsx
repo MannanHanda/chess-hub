@@ -11,7 +11,7 @@ export default function BestWins({ wins }: { wins: GameSummary[] }) {
   const sites = [...new Set(wins.map((win) => win.source))];
   return (
     <section aria-label="Your best wins">
-      <h2 className="section-title">The strongest players you've beaten</h2>
+      <h3 className="section-title">The strongest players you've beaten</h3>
       <div className="best-wins">{sites.map((site) => <BestWin key={site} wins={wins.filter((win) => win.source === site)} />)}</div>
     </section>
   );

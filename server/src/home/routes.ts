@@ -1,5 +1,5 @@
 import {
-  bestWins, homeQuerySchema, localDay, PLACES_TIME_ZONE, recap, startOfDay, wallGamesQuerySchema, yearSchema,
+  bestWins, homeQuerySchema, localDay, recap, startOfDay, wallGamesQuerySchema, yearSchema,
   type Home, type Tournaments, type YearAnswer,
 } from "@chess-hub/shared";
 import { Router } from "express";
@@ -7,7 +7,7 @@ import type { GameRepository } from "../games/repository.ts";
 import { currentUser } from "../http/user.ts";
 import type { PoliteClient } from "../sources/polite-client.ts";
 import type { StatsService } from "../stats/service.ts";
-import { BOARD_EVENTS_READ, boardEvents } from "../tournaments/board-events.ts";
+import { eventsFrom } from "../tournaments/board-events.ts";
 import { createArenaList, suitable } from "../tournaments/lichess-arenas.ts";
 
 interface Parts { games: GameRepository; stats: StatsService; lichessClient: PoliteClient; now: () => number }
@@ -46,11 +46,7 @@ export function homeRoutes({ games, stats, lichessClient, now }: Parts) {
   router.get("/tournaments", async (request, response) => {
     const user = currentUser(request);
     const list = await arenas();
-    const today = localDay(now(), PLACES_TIME_ZONE);
-    const answer: Tournaments = {
-      online: list && suitable(list, stats.history(user), now()),
-      board: boardEvents.filter((event) => event.to >= today), boardRead: BOARD_EVENTS_READ,
-    };
+    const answer: Tournaments = { online: list && suitable(list, stats.history(user), now()), ...eventsFrom(now()) };
     response.json(answer);
   });
   return router;

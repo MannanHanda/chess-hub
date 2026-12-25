@@ -9,7 +9,7 @@ import { Segments } from "./Bits.tsx";
 
 const sites = [["chesscom", sourceNames.chesscom], ["lichess", sourceNames.lichess]] as const;
 
-export function LinkForm() {
+export function LinkForm({ onLinked }: { onLinked?: () => void }) {
   const [source, setSource] = useState<Source>("chesscom");
   const [username, setUsername] = useState("");
   const link = useLinkAccount();
@@ -33,7 +33,7 @@ export function LinkForm() {
       onSubmit={(event) => {
         event.preventDefault();
         if (!signedIn) return signIn.mutate({ source, username: username.trim() });
-        link.mutate({ source, username: username.trim() }, { onSuccess: () => setUsername("") });
+        link.mutate({ source, username: username.trim() }, { onSuccess: () => { setUsername(""); onLinked?.(); } });
       }}
     >
       <Segments label="Site" value={source} options={sites} onChange={(next) => { setSource(next); link.reset(); }} />

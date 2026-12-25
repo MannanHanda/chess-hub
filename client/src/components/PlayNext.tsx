@@ -2,7 +2,7 @@ import type { BoardEvent, OnlineEvent } from "@chess-hub/shared";
 import { Link } from "react-router";
 import { useTournaments } from "../api.ts";
 import { formatDate, formatNumber, formatSoon, plural, timeClassNames, timeControl } from "../format.ts";
-import { Bones } from "./Bits.tsx";
+import { Bones, Chapter } from "./Bits.tsx";
 import { Icon } from "./Icon.tsx";
 
 /** Tournaments to enter: a few starting soon online, and the next ones over the board. */
@@ -10,8 +10,7 @@ export function PlayNext() {
   const { data, error } = useTournaments();
   if (error) return null; // extra to the page, so a failure shouldn't shout
   return (
-    <section aria-label="Tournaments you could join">
-      <h2 className="section-title">Tournaments you could join</h2>
+    <Chapter title="Where to play next" line="Tournaments you could enter, online and over the board.">
       {!data ? <Bones heights={[260]} label="Looking for tournaments" /> : (
         <div className="play-next">
           <div className="panel flush">
@@ -26,7 +25,7 @@ export function PlayNext() {
           </div>
           <div className="panel flush">
             <div className="panel-head"><h3>Over the board</h3><span className="site">Scotland</span></div>
-            {data.board.length === 0 ? <p className="quiet play-note">We don't know of any coming up.</p> : <ul>{data.board.slice(0, 5).map((event) => <Board key={event.url} event={event} />)}</ul>}
+            {data.board.length === 0 ? <p className="quiet play-note">We don't know of any coming up.</p> : <ul>{data.board.slice(0, 5).map((event) => <BoardEventRow key={event.url} event={event} />)}</ul>}
             <p className="play-foot">
               <a className="link" href="https://www.chessscotland.com/calendar/" target="_blank" rel="noreferrer">Chess Scotland's calendar</a>
               <Link className="link" to="/places">Clubs near you</Link>
@@ -35,7 +34,7 @@ export function PlayNext() {
           </div>
         </div>
       )}
-    </section>
+    </Chapter>
   );
 }
 
@@ -59,7 +58,7 @@ function Online({ event }: { event: OnlineEvent }) {
 const day = new Intl.DateTimeFormat("en-GB", { day: "numeric", timeZone: "UTC" });
 const month = new Intl.DateTimeFormat("en-GB", { month: "short", timeZone: "UTC" });
 const span = new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
-function Board({ event }: { event: BoardEvent }) {
+export function BoardEventRow({ event }: { event: BoardEvent }) {
   const from = new Date(event.from);
   return (
     <li>

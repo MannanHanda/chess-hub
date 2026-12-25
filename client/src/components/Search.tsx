@@ -22,7 +22,8 @@ const pages: (Row & { words: string })[] = [
   { to: "/places", icon: "places", title: "Places to play", words: "map clubs glasgow" },
   { to: `/year/${new Date().getFullYear()}`, icon: "star", title: `Your ${new Date().getFullYear()}`, words: "year story review" },
   { to: "/stats/card", icon: "star", title: "Your style card", words: "picture share" },
-  { to: "/account", icon: "person", title: "Your account", words: "settings sign out delete" },
+  { to: "/account", icon: "person", title: "Your account", words: "settings sign out delete add remove link username" },
+  { to: "/tour", icon: "play", title: "Take the tour", words: "help intro introduction guide how it works" },
   { to: "/privacy", icon: "check", title: "Privacy", words: "data cookies" },
 ];
 /** Every word typed must start a word in the text. */

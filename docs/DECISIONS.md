@@ -254,3 +254,18 @@ One see-through colour was laid over light and dark squares alike, so it was alw
 
 **83. The bar beside the board shows winning chances, not pawns.** (Asked for on 24 December 2026)
 A pawn matters a lot in a level game and hardly at all in a won one, so each side fills its share of the winning chances, on the same curve the puzzles use. The number is still in pawns. In a puzzle the bar stays empty until it is over, because it would give the answer away. The engine switch is remembered, so it is asked for once.
+
+**84. Home is a story, not a dashboard.** (Asked for on 25 December 2026)
+Home had grown to ten panels of equal weight, with the most useful one ninth, and it greeted people on their first visit with "Welcome back". Now it has five chapters in a fixed order, each with one sentence of context. The page a stranger sees promises the same story, and leaves out menu links that would only ask them to sign in. During a first import, only the last day played is shown, because findings and totals based on half a history jump about. The cost is that a newcomer with many games waits longer for what stands out. The rating tiles left Home because Stats has the same ones, and managing accounts moved to the account page. A failed import still shows on Home.
+
+**85. The tour shows the real thing, and only what works.** (Asked for on 25 December 2026)
+Modelled on the slideshow in Glasgow Case Files: few words, something real on each slide, a way to skip, and an ending that asks what you want to do. A visitor has no games yet, so it uses Morphy's game of 1858, with a puzzle they can solve, and the next events in Scotland. The two invented examples say so. The chat and the Glasgow map are left out until the chat has a key and the map has confirmed places, because a promise that leads to an empty page costs more trust than a missing slide. It opens by itself once, never on a timer, and shares its slideshow with the year story. It first had Back, Next and named steps along the bottom, as Case Files does. Mannan didn't like that bar, so the tour has an arrow at each side and thin progress bars at the top.
+
+**86. Theme colours are named again for each full-screen tone.** (25 December 2026)
+The build rewrites `light-dark()` for older browsers, which settles light or dark wherever the colour is written. Written only on `:root`, a light slide in the dark theme got dark panels with dark words. It showed only in the built app, never in development, so check new full-screen colours with `npm run build -w client`.
+
+**87. The tour's pictures are real 3D, with three.js.** (Asked for on 25 December 2026)
+Mannan wanted more wow without changing the slides, and his 3D product page already had a chess set made of code. We added `three` (MIT) because drawing in 3D by hand would take thousands of lines. It is about 160 kB, and only the tour fetches it. The scenes show the same things the flat pictures did. The flat ones are kept, and are used when a browser has no graphics chip, when someone asked for less motion, or if the 3D fails. The typed-move box from the puzzle page is there for the keyboard, as a 3D board has no squares to tab through.
+
+**88. In the tour, only what the slide is about may move.** (25 December 2026)
+The first 3D version was impressive on all six slides, so nothing stood out. Now there are two big moments: the game on the first slide, and mate in the puzzle, with confetti only for people who found the move themselves. Elsewhere the scene serves the words. The pawns stand still so the odd one is noticed, the hall is hazy behind the list of events, and the last set is still beside the form. Panels with text never move. Ask of any new effect: does it help the slide make its point?

@@ -1,7 +1,7 @@
-import type { BoardEvent } from "@chess-hub/shared";
+import { localDay, PLACES_TIME_ZONE, type BoardEvent, type BoardList } from "@chess-hub/shared";
 
 /** When a person last read Chess Scotland's calendar. Change it whenever you change the list. */
-export const BOARD_EVENTS_READ = "2026-12-24";
+const BOARD_EVENTS_READ = "2026-12-24";
 const event = (name: string, from: string, to: string, pace: string, page: string, adultsOnly = false): BoardEvent =>
   ({ name, from, to, pace, adultsOnly, url: `https://www.chessscotland.com/calendar/${page}` });
 
@@ -10,7 +10,7 @@ const event = (name: string, from: string, to: string, pace: string, page: strin
  * The calendar has no feed, and we never scrape it. Junior-only events and team leagues are left out.
  * The calendar gives no venue or fee, so neither do we.
  */
-export const boardEvents: BoardEvent[] = [
+const boardEvents: BoardEvent[] = [
   event("7th Hamilton Open", "2027-01-08", "2027-01-10", "Standard", "7th-hamilton-open"),
   event("Livingston Allegro", "2027-01-17", "2027-01-17", "Allegro", "livingston-allegro-january-2027"),
   event("Edinburgh Chess Club Allegro", "2027-01-30", "2027-01-30", "Allegro", "edinburgh-chess-club-allegro-2027"),
@@ -23,3 +23,9 @@ export const boardEvents: BoardEvent[] = [
   event("Aberdeen Congress 2027", "2027-04-16", "2027-04-18", "Standard", "aberdeen-congress-2027", true),
   event("Perth Congress 2027", "2027-04-30", "2027-05-03", "Standard, allegro and blitz", "sct-perth-congress-2027"),
 ];
+
+/** The ones that haven't finished yet. */
+export function eventsFrom(now: number): BoardList {
+  const today = localDay(now, PLACES_TIME_ZONE);
+  return { board: boardEvents.filter((one) => one.to >= today), boardRead: BOARD_EVENTS_READ };
+}

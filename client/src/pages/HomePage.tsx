@@ -1,9 +1,8 @@
 import { localDay, SMALL_SAMPLE, wallYears, yearToLookBackOn, type Account, type Wall } from "@chess-hub/shared";
 import { useEffect, useMemo, useState } from "react";
-import { Link, useSearchParams } from "react-router";
-import { filterQuery, useAccounts, useGames, useHome, useMe, useStats, useWall } from "../api.ts";
-import { AccountList } from "../components/AccountList.tsx";
-import { Bones } from "../components/Bits.tsx";
+import { Link, Navigate, useLocation, useSearchParams } from "react-router";
+import { useAccounts, useGames, useHome, useMe, usePuzzles, useStats, useWall } from "../api.ts";
+import { Bones, Chapter } from "../components/Bits.tsx";
 import { FindingCard } from "../components/FindingCard.tsx";
 import { GameWall } from "../components/GameWall.tsx";
 import { Icon } from "../components/Icon.tsx";
@@ -11,12 +10,13 @@ import { LinkForm } from "../components/LinkForm.tsx";
 import { NewBests } from "../components/NewBests.tsx";
 import { PlayNext } from "../components/PlayNext.tsx";
 import { Recap } from "../components/Recap.tsx";
-import { RatingTile, ratingKey } from "../components/RatingTile.tsx";
 import { SignInButton } from "../components/SignIn.tsx";
 import { ImportProgress, isBusy } from "../components/SyncStatus.tsx";
-import { plural } from "../format.ts";
+import { sourceNames } from "../format.ts";
+import { firstMonth, introduction, recapLine } from "../homeStory.ts";
 import { rememberVisit, sinceLastVisit } from "../lastVisit.ts";
 import { later } from "../later.tsx";
+import { tourSeen } from "../tour.ts";
 
 const BestWins = later(() => import("../components/BestWins.tsx"), <Bones heights={[240]} />);
 const LatestGame = later(() => import("../components/LatestGame.tsx"), <span className="bone" style={{ minHeight: 330 }} />);
@@ -26,7 +26,8 @@ const Showcase = later(() => import("../components/Showcase.tsx"), <span classNa
 export function HomePage() {
   const me = useMe();
   const accounts = useAccounts();
-  if (me.data?.signedIn === false) return <Welcome signedOut />;
+  const { search } = useLocation(); // carries news, such as a sign-in that failed
+  if (me.data?.signedIn === false) return tourSeen() || search ? <Welcome signedOut /> : <Navigate to="/tour" replace />;
   if (me.error) return <main className="page"><p className="notice bad" role="alert">{me.error.message}</p></main>;
   if (accounts.error) return <main className="page"><p className="notice bad" role="alert">{accounts.error.message}</p></main>;
   if (!accounts.data) return <main className="page"><Bones heights={[40, 130, 300]} /></main>;
@@ -43,21 +44,36 @@ function LoginOutcome() {
   return null;
 }
 
+/** The same story Home tells once there are games, so a stranger knows what the username is for. */
+const promise = [
+  ["See what happened", "Every game from both sites, ready to replay on a board."],
+  ["Find out what stands out", "The openings, times of day and clock trouble that move your results."],
+  ["Try something next", "A second chance at moves you missed, and tournaments to enter."],
+] as const;
+
 function Welcome({ signedOut = false }: { signedOut?: boolean }) {
   return (
     <main className="page welcome">
       <div className="welcome-words">
         <h1>Your whole chess life in one place</h1>
-        <p>Link Chess.com and Lichess. Replay any game you've played, and find out what your results say about you.</p>
+        <p>Add your Chess.com or Lichess username. We read your games and tell you the story in them.</p>
         <LoginOutcome />
         <LinkForm />
-        {signedOut && <p className="been-here">Been here before? <SignInButton /></p>}
+        {signedOut && <div className="been-here">Been here before? <SignInButton /></div>}
+        <Link className="link" to="/tour">Take the tour first</Link>
       </div>
       <Showcase />
+      <ol className="promise" aria-label="What you'll get">
+        {promise.map(([title, line]) => <li key={title}><h2>{title}</h2><p>{line}</p></li>)}
+      </ol>
     </main>
   );
 }
 
+/**
+ * Home is one story in a fixed order: what happened, what stands out, something to try, everything so far, and
+ * where to play next. Each part is a Chapter, whose one line says why it is here.
+ */
 function Dashboard({ accounts }: { accounts: Account[] }) {
   // Fixed for as long as the page is open, so the news doesn't vanish while it is being read.
   const [since] = useState(() => sinceLastVisit(accounts[0]!.id));
@@ -65,11 +81,14 @@ function Dashboard({ accounts }: { accounts: Account[] }) {
   const wall = useWall();
   const stats = useStats({});
   const games = useGames({});
-  const [adding, setAdding] = useState(false);
+  const puzzles = usePuzzles();
   const latest = games.data?.pages[0]?.games.find((game) => game.variant === "standard" && game.plyCount > 0);
-  // The ones played most recently are the ones someone wants to see.
-  const ratings = stats.data?.ratings.toSorted((a, b) => b.last.at - a.last.at).slice(0, 4) ?? [];
   const total = accounts.reduce((sum, account) => sum + account.gameCount, 0);
+  const firstImports = accounts.filter((account) => isBusy(account) && account.lastSyncedAt === null);
+  // Nothing has ever finished arriving. Whatever needs every game waits, so a newcomer isn't shown numbers that jump about.
+  const arriving = firstImports.length > 0 && accounts.every((account) => account.lastSyncedAt === null);
+  const recap = home.data?.recap ?? null;
+  const finding = stats.data?.findings[0];
   const newestAt = home.data?.newestAt;
   useEffect(() => { if (newestAt !== undefined) rememberVisit(accounts[0]!.id, since, newestAt); }, [accounts, since, newestAt]);
 
@@ -77,69 +96,65 @@ function Dashboard({ accounts }: { accounts: Account[] }) {
     <main className="page home">
       <header className="page-head">
         <div>
-          <h1>Welcome back, {accounts[0]!.username}</h1>
-          {since !== undefined && home.data?.recap?.kind === "last_day" && <p>Nothing new since your last visit.</p>}
+          <h1>{since === undefined ? "Hello" : "Welcome back"}, {accounts[0]!.username}</h1>
+          {(home.data || arriving) && <p>{introduction({ first: since === undefined, arriving, games: total, recap: recap?.kind ?? null })}</p>}
         </div>
-        <Link className="btn" to="/stats">Explore your stats <Icon name="arrow" /></Link>
       </header>
       <LoginOutcome />
 
-      {accounts.some(isBusy) && (
+      {firstImports.length > 0 && (
         <section className="panel stack" aria-label="Import">
-          <p>{total === 0 ? "Fetching your newest games first. Your first stats appear as soon as they arrive." : <>This page uses the {plural(total, "game")} fetched so far. Older games are still arriving, so the numbers will move.</>}</p>
-          {accounts.map((account) => <ImportProgress key={account.id} account={account} />)}
+          {firstImports.map((account) => <ImportProgress key={account.id} account={account} />)}
+          <p className="quiet">{arriving ? "What stands out, and your whole history, appear below once every game has arrived." : "The numbers below will move until every game has arrived."}</p>
         </section>
       )}
+      {accounts.filter(({ job }) => job?.status === "failed").map(({ id, source, job }) => (
+        <p key={id} className="notice bad" role="alert"><span>We couldn't get all your {sourceNames[source]} games. {job!.error} <Link to="/account">Try again from your account</Link></span></p>
+      ))}
       {home.error && <p className="notice bad" role="alert">{home.error.message}</p>}
 
-      {/* Half a history could make an ordinary rating look like a best, so wait for the import to finish. */}
-      {home.data?.recap && !accounts.some(isBusy) && <NewBests accountId={accounts[0]!.id} ratings={home.data.recap.ratings} />}
-
-      <div className="home-grid">
-        {home.data?.recap ? <Recap recap={home.data.recap} /> : home.isPending && <Bones heights={[330]} label="Finding what's new" />}
-        {latest ? <LatestGame game={latest} /> : games.isPending && <Bones heights={[330]} />}
-      </div>
-
-      {total > 0 && <PuzzleCard />}
-
-      {wall.data && <YearLink wall={wall.data} />}
-      {wall.data ? wall.data.ids.length > 0 && <GameWall wall={wall.data} /> : wall.isPending && <Bones heights={[420]} label="Laying out your games" />}
-
-      {ratings.length > 0 && (
-        <section aria-label="Your ratings">
-          <h2 className="section-title">Where you stand</h2>
-          <div className="tiles">
-            {ratings.map((rating) => (
-              <Link key={ratingKey(rating)} className="panel rating-tile" to={`/stats?${filterQuery({ source: rating.source, timeClass: rating.timeClass })}`}>
-                <RatingTile rating={rating} />
-              </Link>
-            ))}
+      {recap ? (
+        <Chapter title={recap.kind === "new" ? "Since you were last here" : "The last day you played"} line={recapLine(recap)}>
+          {/* Half a history could make an ordinary rating look like a best, so wait for the import to finish. */}
+          {!accounts.some(isBusy) && <NewBests accountId={accounts[0]!.id} ratings={recap.ratings} />}
+          <div className="home-grid">
+            <Recap recap={recap} />
+            {latest ? <LatestGame game={latest} /> : games.isPending && <Bones heights={[330]} />}
           </div>
-          <p className="quiet tiles-note">Your most recent ratings, and the change since your first rated game in each.</p>
-        </section>
+        </Chapter>
+      ) : home.isPending && <Bones heights={[330]} label="Finding what's new" />}
+
+      {!arriving && (
+        <>
+          {finding ? (
+            <Chapter title="What stands out" line="We compared your openings, colours, clock and time of day. This is the clearest gap.">
+              <Link to="/stats" className="panel finding-link">
+                <FindingCard finding={finding} />
+                {finding.kind !== "flagging" && <p className="quiet">Your score is your share of the points: 1 for a win and half for a draw.</p>}
+                <span className="btn small">See what else stands out</span>
+              </Link>
+            </Chapter>
+          ) : stats.isPending && <Bones heights={[290]} label="Finding what stands out" />}
+
+          {total > 0 && puzzles.data && (puzzles.data.puzzles.length > 0 || puzzles.data.total === 0) && (
+            <Chapter title="A second chance" line="Moments from your own games where there was a better move. Can you find it this time?">
+              <PuzzleCard list={puzzles.data} />
+            </Chapter>
+          )}
+
+          {wall.data ? wall.data.ids.length > 0 && (
+            <Chapter title="Your whole story" line={`Every game you've played since ${firstMonth(wall.data)}, and the best of your wins.`}>
+              <YearLink wall={wall.data} />
+              <GameWall wall={wall.data} />
+              {home.data && home.data.wins.length > 0 && <BestWins wins={home.data.wins} />}
+            </Chapter>
+          ) : wall.isPending && <Bones heights={[420]} label="Laying out your games" />}
+
+          <PlayNext />
+        </>
       )}
 
-      {home.data && home.data.wins.length > 0 && <BestWins wins={home.data.wins} />}
-
-      <PlayNext />
-
-      {stats.data?.findings[0] && (
-        <Link to="/stats" className="panel finding-link">
-          <span className="quiet">Worth knowing</span>
-          <FindingCard finding={stats.data.findings[0]} />
-          <span className="btn small">See what else stands out</span>
-        </Link>
-      )}
-
-      <section className="panel" id="accounts">
-        <div className="panel-head">
-          <h2>Your accounts</h2>
-          <button type="button" className="btn small" aria-expanded={adding} onClick={() => setAdding(!adding)}><Icon name={adding ? "close" : "plus"} /> {adding ? "Close" : "Add an account"}</button>
-        </div>
-        {adding && <LinkForm />}
-        <AccountList accounts={accounts} />
-        <p className="quiet">Chess.com can take up to a day to list new games.</p>
-      </section>
+      <p className="quiet">This page is built from your {[...new Set(accounts.map(({ source }) => sourceNames[source]))].join(" and ")} games. <Link to="/account">Add or remove an account</Link></p>
     </main>
   );
 }

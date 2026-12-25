@@ -1,7 +1,10 @@
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link } from "react-router";
-import { deleteMyAccount, useMe } from "../api.ts";
+import { deleteMyAccount, useAccounts, useMe } from "../api.ts";
+import { AccountList } from "../components/AccountList.tsx";
+import { Icon } from "../components/Icon.tsx";
+import { LinkForm } from "../components/LinkForm.tsx";
 import { signOut } from "../signIn.ts";
 
 export default function AccountPage() {
@@ -17,6 +20,8 @@ export default function AccountPage() {
         {me.signInNeeded && <button type="button" className="btn" disabled={leave.isPending} onClick={() => leave.mutate()}>Sign out</button>}
       </header>
       {leave.error && <p className="notice bad" role="alert">{leave.error.message}</p>}
+
+      <ChessAccounts />
 
       <section className="panel stack">
         <h2>Your data</h2>
@@ -44,5 +49,24 @@ export default function AccountPage() {
         </section>
       )}
     </main>
+  );
+}
+
+function ChessAccounts() {
+  const { data: accounts, error } = useAccounts();
+  const [adding, setAdding] = useState(false);
+  if (error) return <p className="notice bad" role="alert">{error.message}</p>;
+  if (!accounts) return null;
+  const open = adding || accounts.length === 0;
+  return (
+    <section className="panel">
+      <div className="panel-head">
+        <h2>Your chess accounts</h2>
+        {accounts.length > 0 && <button type="button" className="btn small" aria-expanded={adding} onClick={() => setAdding(!adding)}><Icon name={adding ? "close" : "plus"} /> {adding ? "Close" : "Add an account"}</button>}
+      </div>
+      {open && <LinkForm />}
+      <AccountList accounts={accounts} />
+      <p className="quiet">Chess.com can take up to a day to list new games.</p>
+    </section>
   );
 }

@@ -13,7 +13,7 @@ const canTake = (square: string): CSSProperties => ({ backgroundImage: `radial-g
 export interface Verdict { kind: "right" | "close" | "wrong"; move: Move }
 const signs = { right: "check", close: "again", wrong: "close" } as const;
 
-interface Props {
+export interface PuzzleBoardProps {
   puzzle: Puzzle;
   /** Show the opponent's move being played first. */
   fresh: boolean;
@@ -29,7 +29,7 @@ interface Props {
 }
 
 /** One position to solve. Drag a piece, or press it and then where it goes. */
-export function PuzzleBoard({ puzzle, fresh, hinted, review, verdict, onTry, onAgain }: Props) {
+export function PuzzleBoard({ puzzle, fresh, hinted, review, verdict, onTry, onAgain }: PuzzleBoardProps) {
   const [begun, setBegun] = useState(!fresh);
   const [chosen, setChosen] = useState<string | null>(null);
   useEffect(() => {

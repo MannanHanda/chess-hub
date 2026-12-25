@@ -91,3 +91,78 @@
   .story-plate { padding: var(--space-5); }
   .story-huge { font-size: clamp(4rem, 25vw, 8rem); }
 }
+
+/* The tour: the same screens, with an arrow at each side and words beside a picture. */
+.story-top { justify-content: space-between; }
+.story-top .wordmark { flex: none; padding: 0; }
+.story-top .wordmark + .story-steps { flex: 0 1 13rem; }
+.story-top .wordmark ~ .btn { flex: none; }
+.story[data-controls="arrows"] .story-screen { padding: 5rem 6.5rem 3rem; }
+/* Solid, because one slide has squares running underneath. */
+.story-arrow { position: absolute; top: 50%; translate: 0 -50%; display: grid; place-items: center; width: 3.25rem; height: 3.25rem; padding: 0; border: 0; border-radius: 50%; background: color-mix(in oklab, var(--story), var(--ink) 16%); color: var(--ink); transition: background var(--quick), color var(--quick); }
+.story-arrow[data-side="back"] { left: var(--space-5); }
+.story-arrow[data-side="next"] { right: var(--space-5); }
+.story-arrow:hover { background: var(--ink); color: var(--story); }
+.story-arrow .icon { width: 1.375rem; height: 1.375rem; }
+.tour-words > .tour-begin { background: var(--ink); border-color: var(--ink); color: var(--story); }
+
+.story-body > .tour-split { animation: none; }
+.tour-split { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, min(27rem, 100dvh - 17rem)); gap: var(--space-7); align-items: center; }
+.tour-words { display: grid; gap: var(--space-4); justify-items: start; }
+.tour-words > *, .tour-picture { animation: story-rise 600ms cubic-bezier(0.2, 0, 0, 1) 200ms both; }
+.tour-words > :nth-child(2) { animation-delay: 320ms; }
+.tour-words > :nth-child(3) { animation-delay: 440ms; }
+.tour-words > :nth-child(n + 4) { animation-delay: 560ms; }
+.tour-picture { animation-delay: 380ms; }
+.tour-words > p:not(.story-lead) { max-width: 44ch; color: var(--ink-soft); font-size: var(--text-l); }
+.story .tour-note, .tour-words > p.tour-note { color: var(--ink-soft); font-size: var(--text-s); }
+.tour-picture .tour-note { margin-top: var(--space-4); }
+.tour-picture .quiet { color: var(--ink-soft); }
+.tour-plate { max-width: 40rem; justify-items: center; }
+.tour-plate .story-big { font-size: clamp(1.875rem, 4.6vw, 3.25rem); }
+.tour-puzzle { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); justify-items: center; text-align: center; }
+.tour-puzzle > .puzzle-board { width: 100%; }
+.tour-puzzle > p { font-weight: 600; margin-top: var(--space-1); }
+.tour-puzzle > .btn { color: var(--ink-soft); }
+.tour-starts { width: 100%; border-bottom: 1px solid var(--line); }
+.tour-starts a { display: flex; align-items: center; gap: var(--space-4); padding: var(--space-3) var(--space-2); border-top: 1px solid var(--line); transition: background var(--quick); }
+.tour-starts a:hover { background: var(--hover); }
+.tour-starts span { flex: 1; display: grid; color: var(--ink-soft); }
+.tour-starts strong { color: var(--ink); font-size: var(--text-l); font-weight: 640; }
+.tour-starts .icon { color: var(--mark); }
+
+/* The 3D scenes sit behind the slides. Until they are ready the slides keep their flat colour, so nothing flashes. */
+.story-depth { position: absolute; inset: 0; }
+.story-depth canvas { display: block; width: 100%; height: 100%; }
+.story[data-depth="true"] :is(.story-screen, .story-top) { background: none; }
+.story[data-depth="true"] .story-screen { animation-duration: 720ms; overflow-x: hidden; }
+/* The slide's own colour, faded in behind the words so the scene never gets in their way. */
+.story[data-depth="true"] .story-top { background: linear-gradient(var(--story) 25%, transparent); }
+.story[data-depth="true"] :is(.tour-words, .story-body:has(> .tour-starts, > .link-form)) { position: relative; isolation: isolate; }
+.story[data-depth="true"] :is(.tour-words, .story-body:has(> .tour-starts, > .link-form))::before { content: ""; position: absolute; z-index: -1; inset: -5rem -4rem -5rem -8rem; background: radial-gradient(closest-side, color-mix(in oklab, var(--story) 94%, transparent) 45%, transparent); animation: none; }
+.story[data-depth="true"] .story-body:has(> .tour-starts, > .link-form)::before { right: 22%; }
+.tour-puzzle > .stage-window { width: 100%; }
+.stage-window { aspect-ratio: 1; touch-action: pan-y; }
+.stage-window[data-drag] { cursor: grab; }
+.stage-window[data-drag]:active { cursor: grabbing; }
+.stage-window[data-live="true"] { touch-action: none; }
+.stage-window[data-over="true"] { cursor: pointer; }
+.type-instead:not(:focus-within) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+/* Words stay still, whatever the scene does. The shadow lifts them off it. */
+.story[data-depth="true"] :is(.tour-picture > .panel, .tour-plate) { box-shadow: 0 2rem 4rem -1.5rem #0b0a2499; }
+
+@media (max-width: 1000px) {
+  .tour-split { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+  .tour-words { gap: var(--space-3); }
+  .tour-words > p:not(.story-lead, .tour-note) { font-size: var(--text-m); }
+  .tour-picture { width: min(100%, 27rem, 33dvh); justify-self: center; }
+  .tour-puzzle > :not(.puzzle-board, .stage-window) { width: max-content; max-width: calc(100vw - 2 * var(--space-5)); }
+  .tour-picture:has(> .panel, > [role="status"]) { width: 100%; }
+  .story[data-depth="true"] .story-body:has(> .tour-starts, > .link-form)::before { inset: -4rem -9rem -3rem; }
+  /* No room beside the words, so the arrows sit in the bottom corners, where thumbs are. */
+  .story[data-controls="arrows"] .story-screen { padding: 4.5rem var(--space-5) 5.5rem; }
+  /* The first slide's own button is enough, and leaves room for the board. */
+  .story[data-controls="arrows"]:has(.tour-begin) .story-screen { padding-bottom: var(--space-4); }
+  .story:has(.tour-begin) .story-arrow { display: none; }
+  .story-arrow { top: auto; bottom: calc(var(--space-4) + env(safe-area-inset-bottom)); translate: none; }
+}

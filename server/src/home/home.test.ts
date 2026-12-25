@@ -1,4 +1,4 @@
-import { onlineEventSchema, searchAnswerSchema, wallGameSchema, wallSchema, type StatGame } from "@chess-hub/shared";
+import { boardListSchema, onlineEventSchema, searchAnswerSchema, wallGameSchema, wallSchema, type StatGame } from "@chess-hub/shared";
 import { afterEach, expect, test } from "vitest";
 import { fakeSignIn, startTestServer } from "../testing/test-server.ts";
 import { suitable } from "../tournaments/lichess-arenas.ts";
@@ -37,6 +37,14 @@ test("Lichess is asked once for everyone, and Home survives it being down", asyn
   server.stop();
   server = await startTestServer();
   expect((await server.call("/api/home/tournaments")).body.online).toBeNull();
+});
+
+test("a visitor who hasn't signed in can see coming events, but not tournaments picked for a player", async () => {
+  server = await startTestServer({ signIn: fakeSignIn });
+  const { status, body } = await server.call("/api/events");
+  expect(status).toBe(200);
+  expect(boardListSchema.parse(body).board[0]).toMatchObject({ name: "7th Hamilton Open" });
+  expect((await server.call("/api/home/tournaments")).status).toBe(401);
 });
 
 test("the wall and the recap belong to one person", async () => {

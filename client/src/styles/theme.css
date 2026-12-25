@@ -3,9 +3,9 @@
   and the pink of a scoresheet's carbon copy for losses and problems.
   The board colours are our own. Don't replace them with Chess.com's or Lichess's.
 */
-:root {
-  color-scheme: light dark;
-
+:root { color-scheme: light dark; }
+/* Named again for each full-screen tone. The build settles light or dark wherever these are written, so on :root alone a light screen in a dark theme would get dark panels. */
+:root, [data-tone="ink"], [data-tone="violet"], [data-tone="lilac"], [data-tone="plum"] {
   /* Surfaces, from the back of the screen to the front */
   --page: light-dark(#f6f5fc, #13142a);
   --panel: light-dark(#ffffff, #1b1c38);
