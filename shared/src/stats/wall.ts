@@ -21,9 +21,10 @@ function firstFrom(at: readonly number[], seconds: number): number {
   return low;
 }
 
-/** The wall cut into calendar years, leaving out years with no games. */
-export function wallYears(wall: Wall, timeZone: string): WallYear[] {
+/** The wall cut into calendar years, leaving out years with no games. Uses the wall's own time zone, so it always agrees with the stats. */
+export function wallYears(wall: Wall): WallYear[] {
   if (wall.at.length === 0) return [];
+  const { timeZone } = wall;
   const yearOf = (seconds: number) => Number(new Intl.DateTimeFormat("en-GB", { timeZone, year: "numeric" }).format(seconds * 1000));
   const years: WallYear[] = [];
   for (let year = yearOf(wall.at[0]!), last = yearOf(wall.at.at(-1)!); year <= last; year++) {

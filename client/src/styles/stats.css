@@ -81,7 +81,8 @@ summary { cursor: pointer; color: var(--accent); font-size: var(--text-s); font-
   .jump { margin-left: calc(var(--space-2) * -1); }
   .jump .btn { padding: 0 var(--space-2); }
   .stat-section { scroll-margin-top: 4.5rem; }
-  .stat-section .tiles { display: flex; overflow-x: auto; margin: 0 calc(var(--space-4) * -1); padding: 2px var(--space-4); scroll-snap-type: x proximity; scrollbar-width: none; }
+  /* "relative" keeps the tiles' hidden words inside the row. Without it they stretch the whole page. */
+  .stat-section .tiles { position: relative; display: flex; overflow-x: auto; margin: 0 calc(var(--space-4) * -1); padding: 2px var(--space-4); scroll-snap-type: x proximity; scrollbar-width: none; }
   .stat-section .rating-tile { flex: 0 0 10.5rem; scroll-snap-align: center; }
   .bars > div, .pair .bars > div { grid-template-columns: minmax(0, 1fr); gap: var(--space-1); }
   .bars dd .quiet { min-width: 5.5rem; }

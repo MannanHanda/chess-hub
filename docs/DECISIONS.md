@@ -275,3 +275,24 @@ Mannan's notes on the first 3D tour. Taken pieces were thrown off the board and 
 
 **90. Every slide of the tour looks like itself.** (25 December 2026)
 Mannan's second round of notes. The first slide's text was three sizes that all shouted, so it is now one headline, one quiet sentence, one button and small print, beside a bigger board that hardly moves. The water keeps up with the mouse: the blocks under it rise at once, and a quick flick is drawn as many small pushes, so it leaves a wake and not a splash (`PACE` in `views.ts` is how fast that wake spreads). The clock got its works, a train of gears that really do turn each other: each wheel's angle is worked out from its neighbour's teeth. The puzzle looked like the first slide again, so it has berry and cream squares and swaps sides. In the hall the camera travels, comes down to a game, watches a few moves and climbs again. Its blurred patch behind the words is gone: the words have a plate like the card beside them. Colours made for one scene are written in `views.ts`, and the app's own boards keep the theme's.
+
+**91. No bar across the top of the tour.** (25 December 2026)
+The bar was a strip that faded out behind its own words, so gears and boards ran into "Skip the tour" and the top of each scene looked foggy. Now the logo, the steps and the way out each stand on a small solid plate in the slide's colour. On a plain slide the plates can't be seen, and over a scene they keep the words clear. Without 3D the solid bar stays. On a phone a slide that scrolls stops below the plates.
+
+**92. Imports replay games with our own quick code, and chess.js is the judge.** (25 December 2026)
+Mannan's 43 months took 115 seconds to import, and about 94 of them went on chess.js, which lists every legal move twice for each move played. An import only needs the opening's name and the final position, from games the sites have already checked. `quick-replay.ts` finds the one piece that can make each move and is about 25 times faster. If it isn't sure, that game goes to chess.js. A test compares the two on random games, and `server/src/testing/replay-all.ts` does it on every saved game: all 879,319 positions matched. Doing the old work in several threads was the other choice, but the small server has two slow processors to share between everyone. Boards and puzzles still use chess.js.
+
+**93. Slow work is cut into steps, so nobody waits for somebody else.** (25 December 2026)
+Found by asking for something small while each heavy action ran. Removing 13,000 games held everyone up for 1.3 seconds, and the data download said it let others in but didn't. Both now stop for breath every few hundred games. Heavy pages wait in one line and quick requests slip between them, and a request nobody is waiting for any more is skipped. The cost is that removing an account takes longer in total, and can be cut off part-way. So the first thing it forgets is how far the import got: whatever was lost comes back with the next check for new games.
+
+**94. Histories are kept in memory by number of games, not number of players.** (25 December 2026)
+Only five histories were kept, so a sixth active player pushed out the first, and everybody's was read again and again. Most players have a few hundred games, so a limit on games fits far more people in the same memory.
+
+**95. One place notices new games.** (25 December 2026)
+Every part of a page that showed an account also marked everything out of date as it appeared, so the Games page asked for the same list four times. The menu bar does it now, and only when the number of games has really changed (`client/src/freshGames.ts`). During a first import the list says "so far", because it is refreshed as the games double and not every second.
+
+**96. "Less motion" means no transitions, not very short ones.** (25 December 2026)
+The usual advice is to shorten them to 1ms. But the wall, the year story and the tour set a colour and read it straight back, and even a 1ms transition hands them the old one. For anyone who had asked for less motion, every square was the same colour.
+
+**97. "Can't reach the server" takes two misses.** (25 December 2026)
+One slow answer was enough to show it, and online it would have told visitors to run `npm run dev`. Now it takes two misses in a row, and only says that during development. The page asks every ten seconds instead of three, and not at all while it is out of sight. When the server is back, everything that failed is asked for again.

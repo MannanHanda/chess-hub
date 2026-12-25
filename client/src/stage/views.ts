@@ -320,8 +320,9 @@ export class ClockView extends View {
 interface Wheel { teeth: number; colour: string; at: [x: number, y: number] | { angle: number; on: number } }
 const [VIOLET, ROSE, PEARL, NIGHT] = ["#5a54c9", "#e0709f", "#f6f3ff", "#2a2666"];
 const WIDE_WORKS: Wheel[] = [
-  { teeth: 25, colour: VIOLET, at: [8.8, -0.5] },
-  { teeth: 15, colour: ROSE, at: { angle: 147, on: 0 } },
+  // Low enough that its teeth stay clear of "Skip the tour".
+  { teeth: 23, colour: VIOLET, at: [8.9, -1.7] },
+  { teeth: 15, colour: ROSE, at: { angle: 145, on: 0 } },
   { teeth: 18, colour: NIGHT, at: { angle: -76, on: 0 } },
   { teeth: 13, colour: ROSE, at: { angle: 190, on: 2 } },
   { teeth: 16, colour: PEARL, at: { angle: 172, on: 3 } },

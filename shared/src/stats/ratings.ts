@@ -46,8 +46,7 @@ const DAY_MS = 86_400_000;
 const point = (game: Rated): RatingPoint => ({ at: game.playedAt, rating: game.rating });
 
 /** How each rating moved over the chosen games. One entry per account and time control. */
-export function ratingProgress(history: readonly StatGame[], chosen: ReadonlySet<number>, periodStart: number | null): RatingProgress[] {
-  const changes = ratingChanges(history);
+export function ratingProgress(history: readonly StatGame[], chosen: ReadonlySet<number>, periodStart: number | null, changes = ratingChanges(history)): RatingProgress[] {
   const result: RatingProgress[] = [];
   for (const pool of groupBy(history.filter(isRated), ratingPool).values()) {
     const all = inOrder(pool) as Rated[];

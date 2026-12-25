@@ -102,13 +102,13 @@ export default function YearPage() {
   const stats = useStats({ from: `${year}-01-01`, to: `${year}-12-31` });
   const wall = useWall();
   const results = useMemo(() => {
-    const band = wall.data && wallYears(wall.data, Intl.DateTimeFormat().resolvedOptions().timeZone).find((one) => one.year === year);
+    const band = wall.data && wallYears(wall.data).find((one) => one.year === year);
     return band ? wall.data!.results.slice(band.from, band.to) : "";
   }, [wall.data, year]);
 
   const error = answer.error ?? stats.error;
   const story = answer.data?.story;
-  const page = (content: ReactNode) => <main className="page">{content}</main>;
+  const page = (content: ReactNode) => <main className="page"><title>{`Your ${year} | Chess Hub`}</title>{content}</main>;
   if (error) return page(<p className="notice bad" role="alert">{error.message}</p>);
   if (!answer.data || !stats.data || stats.isPlaceholderData || wall.isPending) return page(<Bones heights={[420]} label="Looking back over your year" />);
   if (!story || stats.data.overall.games === 0) return page(<Empty title={`No games in ${year}`} action={<Link className="btn" to="/">Go home</Link>}>There's no story to tell about this one.</Empty>);

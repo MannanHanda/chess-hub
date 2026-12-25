@@ -72,7 +72,7 @@ export function App() {
         <div className="mobile-bar"><Wordmark /><span className="mobile-actions">{signedIn && <button type="button" className="btn bare icon-only" aria-label="Search" onClick={() => setSearching(true)}><Icon name="search" /></button>}{signedIn && <Link className="btn bare icon-only" to="/account" aria-label="Your account"><Icon name="person" /></Link>}<ThemeButton /></span></div>
         {status === "disconnected" && (
           <div className="page" style={{ paddingBottom: 0 }}>
-            <p className="notice bad" role="status">Can't reach the server. Start it with npm run dev, and this page will reconnect.</p>
+            <p className="notice bad" role="status">Can't reach the server. {import.meta.env.DEV ? "Start it with npm run dev, and this page will reconnect." : "This page will reconnect by itself when it's back."}</p>
           </div>
         )}
         <Routes>

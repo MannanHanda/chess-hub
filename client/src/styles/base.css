@@ -107,7 +107,8 @@ progress::-moz-progress-bar { background: var(--accent); }
 @keyframes arrive { from { opacity: 0; translate: 0 6px; } }
 @keyframes grow { from { scale: 0 1; } }
 
+/* No transitions at all, not very short ones: even 1ms gives the old colour to code that sets a colour and reads it straight back, as the wall does. */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
+  *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition: none !important; }
 }

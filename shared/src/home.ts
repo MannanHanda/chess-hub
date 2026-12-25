@@ -29,6 +29,8 @@ export const wallSchema = z.object({
   results: z.string(),
   /** When each ended, in seconds. */
   at: z.array(z.number()),
+  /** The player's, the same one their stats use. */
+  timeZone: z.string(),
 });
 export type Wall = z.infer<typeof wallSchema>;
 

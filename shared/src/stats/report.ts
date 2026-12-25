@@ -46,7 +46,7 @@ export function buildReport({ history, chosen, periodStart, skipped }: Inputs): 
     overall: { ...overall, score: score(overall) },
     skipped,
     findings: findings({ games, openings: families, after, clock: byClock }),
-    ratings: ratingProgress(history, chosen, periodStart),
+    ratings: ratingProgress(history, chosen, periodStart, changes),
     openings: { families: mostPlayed(families), lines: mostPlayed(openingTable(games, changes, "line")) },
     losses: lossSplit(games),
     time: { use: timeUse(games), byClock },

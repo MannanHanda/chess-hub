@@ -1,5 +1,5 @@
 import type { Account } from "@chess-hub/shared";
-import { useAccounts, useSyncAccount } from "../api.ts";
+import { useAccounts, useFreshGames, useSyncAccount } from "../api.ts";
 import { formatAgo, formatNumber, sourceNames } from "../format.ts";
 import { Icon } from "./Icon.tsx";
 
@@ -16,9 +16,11 @@ export function ImportProgress({ account }: { account: Account }) {
   );
 }
 
-/** Always in view: how fresh the games are, and a button to fetch new ones. */
+/** Always on the page: how fresh the games are, and a button to fetch new ones. It also refreshes everything else when games arrive. */
 export function SyncStatus() {
-  const accounts = useAccounts().data ?? [];
+  const { data } = useAccounts();
+  useFreshGames(data);
+  const accounts = data ?? [];
   const sync = useSyncAccount();
   if (accounts.length === 0) return null;
   const busy = accounts.filter(isBusy);

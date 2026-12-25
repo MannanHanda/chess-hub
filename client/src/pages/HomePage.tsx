@@ -161,9 +161,8 @@ function Dashboard({ accounts }: { accounts: Account[] }) {
 
 /** Offered in December and January, to anyone who played enough to have a story. */
 function YearLink({ wall }: { wall: Wall }) {
-  const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-  const year = yearToLookBackOn(localDay(Date.now(), zone));
-  const games = useMemo(() => wallYears(wall, zone).find((one) => one.year === year)?.games ?? 0, [wall, zone, year]);
+  const year = yearToLookBackOn(localDay(Date.now(), wall.timeZone));
+  const games = useMemo(() => wallYears(wall).find((one) => one.year === year)?.games ?? 0, [wall, year]);
   if (year === null || games < SMALL_SAMPLE) return null;
   return <Link className="year-link" data-tone="violet" to={`/year/${year}`}><span><strong>Your {year}</strong>Look back on the year, one screen at a time.</span><Icon name="arrow" /></Link>;
 }

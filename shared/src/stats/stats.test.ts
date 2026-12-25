@@ -138,14 +138,14 @@ test("best wins keep sites and time controls apart, and ignore unrated and aband
 test("the wall is cut into years by the player's own clock", () => {
   // Half an hour into 2026 in Glasgow, and the same moment is still 2025 in New York.
   const at = ["2023-06-01T12:00:00Z", "2025-12-31T23:59:00Z", "2026-01-01T00:30:00Z", "2026-05-05T12:00:00Z"].map((time) => Date.parse(time) / 1000);
-  const wall = { ids: [1, 2, 3, 4], results: "wld-", at };
-  expect(wallYears(wall, "Europe/London")).toEqual([
+  const wall = { ids: [1, 2, 3, 4], results: "wld-", at, timeZone: "Europe/London" };
+  expect(wallYears(wall)).toEqual([
     { year: 2023, from: 0, to: 1, games: 1, wins: 1, draws: 0, losses: 0 },
     { year: 2025, from: 1, to: 2, games: 1, wins: 0, draws: 0, losses: 1 },
     { year: 2026, from: 2, to: 4, games: 2, wins: 0, draws: 1, losses: 0 },
   ]);
-  expect(wallYears(wall, "America/New_York").map((year) => year.games)).toEqual([1, 2, 1]);
-  expect(wallYears({ ids: [], results: "", at: [] }, "Europe/London")).toEqual([]);
+  expect(wallYears({ ...wall, timeZone: "America/New_York" }).map((year) => year.games)).toEqual([1, 2, 1]);
+  expect(wallYears({ ids: [], results: "", at: [], timeZone: "Europe/London" })).toEqual([]);
 });
 
 test("a year's story uses only that year, by the player's own clock", () => {

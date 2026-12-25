@@ -1,12 +1,13 @@
 import {
   boardListSchema, searchAnswerSchema, tournamentsSchema, wallGameSchema, wallSchema, type Home, type YearAnswer,
   accountListSchema, chatEventSchema, chatInfoSchema, dashboardListSchema, dashboardSchema, gameDetailSchema, gamePageSchema, meSchema, ownerReportSchema, placeListSchema, reportListSchema,
-  type ChatEvent, type ChatRequest, type GameFilter, type LinkAccount, type NewDashboard, type NewReport, type PlaceInput, type StatsReport,
+  type Account, type ChatEvent, type ChatRequest, type GameFilter, type LinkAccount, type NewDashboard, type NewReport, type PlaceInput, type StatsReport,
 } from "@chess-hub/shared";
 import type { Find, PuzzleList, TryResult } from "@chess-hub/shared/puzzles";
 import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient, queryOptions } from "@tanstack/react-query";
 import { useEffect } from "react";
 import type { z } from "zod";
+import { countsOf, worthRefreshing, type Counts } from "./freshGames.ts";
 
 export class ApiError extends Error {
   readonly status: number;
@@ -44,8 +45,7 @@ export const useOwnerReport = () => useQuery({ queryKey: ["owner"], queryFn: () 
 
 export function useAccounts() {
   const signedIn = useMe().data?.signedIn ?? false;
-  const queries = useQueryClient();
-  const accounts = useQuery({
+  return useQuery({
     queryKey: ["accounts"],
     queryFn: () => read("/accounts", accountListSchema),
     enabled: signedIn,
@@ -53,21 +53,22 @@ export function useAccounts() {
     refetchInterval: ({ state }) =>
       state.data?.some(({ job }) => job?.status === "queued" || job?.status === "running") ? 1000 : false,
   });
+}
 
-  // New games make the list out of date straight away. Stats take real work, so during
-  // an import they are only worked out again each time the number of games doubles. A new
-  // player sees their first stats after one month of games, not after ten years of them.
-  const arrived = accounts.data?.map((account) => `${account.id}:${account.gameCount}`).join();
-  const worthCounting = accounts.data?.map((account) => `${account.id}:${account.lastSyncedAt}:${account.job?.status === "running" ? Math.floor(Math.log2(account.gameCount + 1)) : ""}`).join();
+/** Everything worked out from the player's games. */
+const madeFromGames = ["games", "stats", "home", "tournaments", "chat"];
+/** Kept outside the page, so an import that finishes during the tour is still noticed afterwards. */
+let seen: Counts | null = null;
+
+/** Asks for everything again when the player's games change. Used in one place only, or each page would ask once for every part it has. */
+export function useFreshGames(accounts: Account[] | undefined) {
+  const queries = useQueryClient();
   useEffect(() => {
-    if (arrived !== undefined) void queries.invalidateQueries({ queryKey: ["games"] });
-  }, [queries, arrived]);
-  useEffect(() => {
-    if (worthCounting === undefined) return;
-    void queries.invalidateQueries({ queryKey: ["stats"] });
-    void queries.invalidateQueries({ queryKey: ["home"] });
-  }, [queries, worthCounting]);
-  return accounts;
+    if (!accounts || (seen && !worthRefreshing(seen, accounts))) return;
+    const first = seen === null; // the page has only just asked for it all
+    seen = countsOf(accounts);
+    if (!first) for (const name of madeFromGames) void queries.invalidateQueries({ queryKey: [name] });
+  }, [queries, accounts]);
 }
 
 function useAccountChange<Input>(change: (input: Input) => Promise<unknown>) {
@@ -84,7 +85,7 @@ export const useUnlinkAccount = () => useAccountChange((id: number) => send(`/ac
 export function useGames(filter: GameFilter) {
   return useInfiniteQuery({
     queryKey: ["games", filter],
-    queryFn: ({ pageParam }) => read(`/games?${filterQuery({ ...filter, cursor: pageParam })}`, gamePageSchema),
+    queryFn: ({ pageParam, signal }) => read(`/games?${filterQuery({ ...filter, cursor: pageParam })}`, gamePageSchema, { signal }),
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (page) => page.nextCursor ?? undefined,
     placeholderData: keepPreviousData,
@@ -101,7 +102,8 @@ export function useStats(filter: GameFilter) {
   return useQuery({
     queryKey: ["stats", filter],
     // Not checked with zod: it is large, comes from our own server, and shares its type.
-    queryFn: async () => (await call(`/stats?${filterQuery(filter)}`)) as StatsReport,
+    // The signal gives up on an old filter when a new one is picked, and the server skips it.
+    queryFn: async ({ signal }) => (await call(`/stats?${filterQuery(filter)}`, { signal })) as StatsReport,
     placeholderData: keepPreviousData,
   });
 }

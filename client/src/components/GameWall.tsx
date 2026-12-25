@@ -31,7 +31,7 @@ export function GameWall({ wall }: { wall: Wall }) {
   useEffect(() => { looked = { id: wall.ids[picked]!, held }; }, [wall, picked, held]);
   const panel = useRef<HTMLElement>(null);
   const door = useGameDoor();
-  const years = useMemo(() => wallYears(wall, Intl.DateTimeFormat().resolvedOptions().timeZone), [wall]);
+  const years = useMemo(() => wallYears(wall), [wall]);
   const count = wall.ids.length;
   const plan = useMemo(() => layout(years, width), [years, width]);
   const { size, columns, bands, height } = plan;

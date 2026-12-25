@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Link } from "react-router";
 import { useSyncAccount, useUnlinkAccount } from "../api.ts";
 import { formatAgo, plural, sourceNames } from "../format.ts";
+import { forgetPuzzles } from "../puzzleFinder.ts";
 import { Icon } from "./Icon.tsx";
 import { ImportProgress, isBusy } from "./SyncStatus.tsx";
 
@@ -40,8 +41,8 @@ function AccountRow({ account }: { account: Account }) {
         <div className="notice bad">
           <span>Remove this account and its {plural(account.gameCount, "game")} from Chess Hub?</span>
           <div className="account-actions">
-            <button type="button" className="btn small" onClick={() => unlink.mutate(account.id)} disabled={unlink.isPending}>Remove</button>
-            <button type="button" className="btn small bare" onClick={() => setRemoving(false)}>Keep</button>
+            <button type="button" className="btn small" onClick={() => { forgetPuzzles(); unlink.mutate(account.id); }} disabled={unlink.isPending}>{unlink.isPending ? "Removing" : "Remove"}</button>
+            <button type="button" className="btn small bare" onClick={() => setRemoving(false)} disabled={unlink.isPending}>Keep</button>
           </div>
         </div>
       )}

@@ -60,7 +60,6 @@ export function createAccountRepository(db: Db) {
       if (!byName.get(userId, source, username)) create(userId, source, username);
       return byName.get(userId, source, username) as AccountRow;
     },
-    unlink: (id: number) => void db.prepare("DELETE FROM linked_accounts WHERE id = ?").run(id),
     markVerified: (id: number) => void db.prepare("UPDATE linked_accounts SET verified_at = ? WHERE id = ?").run(Date.now(), id),
     markSynced: (id: number) => void db.prepare("UPDATE linked_accounts SET last_synced_at = ? WHERE id = ?").run(Date.now(), id),
     markChanged: (id: number) => void db.prepare("UPDATE linked_accounts SET data_version = data_version + 1 WHERE id = ?").run(id),

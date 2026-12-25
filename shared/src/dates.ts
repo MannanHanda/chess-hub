@@ -1,10 +1,19 @@
+const DAY_MS = 86_400_000;
+/** One for each time zone asked about, because making one is far slower than using it. */
+const formats = new Map<string, Intl.DateTimeFormat>();
+
 /** Minutes-and-all offset of a time zone from UTC at one moment, in milliseconds. */
 function zoneOffset(at: number, timeZone: string): number {
-  const parts = new Intl.DateTimeFormat("en-GB", {
-    timeZone, hourCycle: "h23",
-    year: "numeric", month: "2-digit", day: "2-digit",
-    hour: "2-digit", minute: "2-digit", second: "2-digit",
-  }).formatToParts(at);
+  let format = formats.get(timeZone);
+  if (!format) {
+    format = new Intl.DateTimeFormat("en-GB", {
+      timeZone, hourCycle: "h23",
+      year: "numeric", month: "2-digit", day: "2-digit",
+      hour: "2-digit", minute: "2-digit", second: "2-digit",
+    });
+    formats.set(timeZone, format);
+  }
+  const parts = format.formatToParts(at);
   const get = (type: string) => Number(parts.find((part) => part.type === type)?.value);
   const local = Date.UTC(get("year"), get("month") - 1, get("day"), get("hour"), get("minute"), get("second"));
   return local - Math.floor(at / 1000) * 1000;
@@ -20,17 +29,25 @@ export function startOfDay(day: string, timeZone: string): number {
 
 /** The calendar day after this one. */
 export function nextDay(day: string): string {
-  return new Date(Date.parse(`${day}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
+  return new Date(Date.parse(`${day}T00:00:00Z`) + DAY_MS).toISOString().slice(0, 10);
 }
 
 /** A reader for the local hour (0 to 23), day ("2026-12-23") and month ("2026-12") of a moment. Make it once and reuse it. */
 export function localClock(timeZone: string) {
-  const format = new Intl.DateTimeFormat("en-GB", { timeZone, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit" });
+  // The offset is the same all day, except on the two days a year the clocks change. So it is
+  // looked up once a day instead of once a game. Null marks a day that has to be asked every time.
+  const offsets = new Map<number, number | null>();
   return (at: number) => {
-    const parts = format.formatToParts(at);
-    const get = (type: string) => parts.find((part) => part.type === type)!.value;
-    const month = `${get("year")}-${get("month")}`;
-    return { hour: Number(get("hour")), month, day: `${month}-${get("day")}` };
+    const day = Math.floor(at / DAY_MS);
+    let offset = offsets.get(day);
+    if (offset === undefined) {
+      const start = zoneOffset(day * DAY_MS, timeZone);
+      offset = start === zoneOffset((day + 1) * DAY_MS, timeZone) ? start : null;
+      offsets.set(day, offset);
+    }
+    const local = new Date(at + (offset ?? zoneOffset(at, timeZone)));
+    const text = local.toISOString();
+    return { hour: local.getUTCHours(), month: text.slice(0, 7), day: text.slice(0, 10) };
   };
 }
 

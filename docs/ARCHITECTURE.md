@@ -42,7 +42,7 @@ flowchart LR
 2. A row goes into `sync_jobs` and the server answers `202` ("accepted") straight away.
 3. The runner takes the job and asks the source for **steps**. For Chess.com a step is one month, newest first.
 4. Each step's games, checkpoint and progress are saved in **one transaction**: all of it or none of it.
-5. The page asks `GET /api/accounts` every second while a job is active, and redraws when more games arrive.
+5. The page asks `GET /api/accounts` every second while a job is active. Everything else is asked for again each time the number of games doubles, and at the end. One place decides that: `useFreshGames` in `client/src/api.ts`.
 
 If the server stops half-way, the job goes back in the queue at the next start, and finished steps are skipped.
 
@@ -63,7 +63,8 @@ What is already in place, and what to change when it stops being enough.
 | Many imports at once | A database queue with one lane per site. Claiming a job is a single statement | Run `runner.start()` in its own process. Keep **one** per site: the sites allow one request at a time, so more workers would not help |
 | One huge account blocks others | Work is saved in small steps | Put a job back in the queue after N steps so accounts take turns |
 | More than one server | Only rate limit counts and the stats cache are kept in memory | Move from SQLite to Postgres. Only the repositories and `db/` hold SQL, though they would need to become `async` |
-| Imports use a whole processor core | Replaying pauses between games so pages still load | Do the replaying in a worker thread, or run the importer as its own process |
+| Imports use a whole processor core | Replaying is quick (decision 92) and pauses between games so pages still load | Do the replaying in a worker thread, or run the importer as its own process |
+| Many people opening Stats at once | Heavy requests go one by one and quick ones slip in between (`takeTurns` in `server/src/http/turns.ts`). Histories stay in memory up to 150,000 games in total, about 110 MB | Raise `GAMES_IN_MEMORY` if the server has more memory |
 | A player with over 100,000 games | Stats are cached. Each game's row holds its own move times and final position, so nothing reads every move | Work the stats out in a worker thread, so nobody else waits |
 | The file gets too big | About 3 KB a game. The original text is squashed and in its own table, `game_texts` | Keep the text somewhere cheaper. Only the data download reads it |
 | A third chess site | The `GameSource` interface | Write one file and list it in `sources/index.ts` |
@@ -78,7 +79,18 @@ Measured on a laptop on 24 December 2026, with a copy of the real database made 
 | Stats for one site | 0.1 s | 5.0 s | 1.3 s |
 | Stats for one time control | 0.04 s | 1.4 s | 0.4 s |
 
-There is one process and it does one thing at a time. While it adds up one huge history, everybody else waits.
+Measured on 25 December 2026, before and after decisions 93 and 94, on a copy of the real database with 13,314 games:
+
+| | Before | Now |
+| --- | --- | --- |
+| Longest wait for others while an account is removed | 1.3 s | 0.1 s |
+| Longest wait for others while someone downloads their data | 0.9 s | 0.1 s |
+| Longest wait for others while 20 stats filters are worked out | 1.4 s | 0.2 s |
+| Ten players with 13,000 games each come back to Home together | 3.7 s | 0.3 s |
+
+Removing an account takes longer in total: about 3 seconds instead of 1.3.
+
+There is one process and it does one thing at a time. While it adds up one huge history, everybody else waits: about a second for a player with 130,000 games.
 
 ## The board
 
@@ -86,7 +98,7 @@ There is one process and it does one thing at a time. While it adds up one huge 
 
 The engine runs in a **Web Worker**, a second thread. The page's own thread is the one that draws and answers clicks. Stockfish would keep it busy for seconds at a time, and the page would freeze.
 
-To check every saved game replays legally: `npx tsx server/src/testing/replay-all.ts` (about a minute for 13,000 games).
+To check every saved game replays legally, and that the quick replay used for imports agrees with chess.js: `npx tsx server/src/testing/replay-all.ts` (a minute or two for 13,000 games).
 
 ## The look
 

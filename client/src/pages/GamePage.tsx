@@ -28,7 +28,7 @@ export default function GamePage() {
 
   const from = (state as { from?: string } | null)?.from ?? "/games";
 
-  if (error) return <main className="page"><Empty title={error.message} action={<Link className="btn" to="/games">All games</Link>} /></main>;
+  if (error) return <main className="page"><title>{`${error.message} | Chess Hub`}</title><Empty title={error.message} action={<Link className="btn" to="/games">All games</Link>} /></main>;
   if (!game) return <main className="page"><Bones heights={[60, 480]} label="Loading the game" /></main>;
 
   return (

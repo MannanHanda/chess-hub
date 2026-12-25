@@ -35,6 +35,8 @@ function change(next: Partial<Finder>) {
   for (const listener of listeners) listener();
 }
 
+/** Starts again from what the server has. For when games have been removed, and their puzzles with them. */
+export const forgetPuzzles = () => change({ tries: [], at: 0, checked: 0, status: "looking" });
 export const nextPuzzle = () => change({ at: finder.at + 1 });
 export const updateTry = (id: number, next: Partial<Try>) => change({ tries: finder.tries.map((one) => (one.id === id && one.dueAt === undefined ? { ...one, ...next } : one)) });
 

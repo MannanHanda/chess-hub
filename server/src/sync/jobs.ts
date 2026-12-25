@@ -26,6 +26,8 @@ export function createJobQueue(db: Db, now = Date.now) {
       db.prepare("UPDATE sync_jobs SET done = ?, total = ?, unit = ?, added = added + ?, updated_at = ? WHERE id = ?")
         .run(progress.done, progress.total, progress.unit, added, now(), id);
     },
+    /** False once the account has been removed, or is on its way out. */
+    exists: (id: number) => db.prepare("SELECT 1 FROM sync_jobs WHERE id = ?").get(id) !== undefined,
     finish(id: number, error: string | null) {
       db.prepare("UPDATE sync_jobs SET status = ?, error = ?, updated_at = ? WHERE id = ?")
         .run(error === null ? "done" : "failed", error, now(), id);

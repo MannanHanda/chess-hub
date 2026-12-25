@@ -13,7 +13,7 @@ export default function DashboardPage() {
   const go = useNavigate();
   const [sure, setSure] = useState(false);
 
-  if (error) return <main className="page"><Empty title={error.message} action={<Link className="btn" to="/ask">Back to Ask</Link>} /></main>;
+  if (error) return <main className="page"><title>{`${error.message} | Chess Hub`}</title><Empty title={error.message} action={<Link className="btn" to="/ask">Back to Ask</Link>} /></main>;
   if (!dashboard) return <main className="page"><Bones heights={[60, 320]} label="Building your dashboard" /></main>;
   return (
     <main className="page">

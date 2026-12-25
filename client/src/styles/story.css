@@ -97,6 +97,13 @@
 .story-top .wordmark { flex: none; padding: 0; }
 .story-top .wordmark + .story-steps { flex: 0 1 13rem; }
 .story-top .wordmark ~ .btn { flex: none; }
+/* Over a 3D scene there is no bar: the logo, the steps and the way out each stand on a small plate, so the scene is never cut or veiled. */
+.story[data-controls="arrows"] .story-top { display: grid; grid-template-columns: 1fr minmax(0, 13rem) 1fr; pointer-events: none; }
+.story[data-controls="arrows"] .story-top > * { display: flex; align-items: center; height: 2.5rem; min-height: 0; padding: 0 1rem; border: 0; border-radius: 99px; background: var(--story); transition: background 520ms, color var(--quick); }
+.story[data-controls="arrows"] .story-top > .story-steps { height: 1.5rem; }
+.story[data-controls="arrows"] .story-top > .wordmark { justify-self: start; }
+.story[data-controls="arrows"] .story-top > a { justify-self: end; pointer-events: auto; }
+.story[data-controls="arrows"] .story-top > a:hover { background: var(--ink); color: var(--story); transition-duration: 120ms; }
 .story[data-controls="arrows"] .story-screen { padding: 5rem 6.5rem 3rem; }
 /* Solid, because one slide has squares running underneath. */
 .story-arrow { position: absolute; top: 50%; translate: 0 -50%; display: grid; place-items: center; width: 3.25rem; height: 3.25rem; padding: 0; border: 0; border-radius: 50%; background: color-mix(in oklab, var(--story), var(--ink) 16%); color: var(--ink); transition: background var(--quick), color var(--quick); }
@@ -148,7 +155,6 @@
 .story-depth canvas { display: block; width: 100%; height: 100%; }
 .story[data-depth="true"] :is(.story-screen, .story-top) { background: none; }
 .story[data-depth="true"] .story-screen { animation-duration: 720ms; overflow-x: hidden; }
-.story[data-depth="true"] .story-top { background: linear-gradient(var(--story) 50%, transparent); }
 .story[data-depth="true"] .story-body:has(> .tour-starts, > .link-form) { position: relative; isolation: isolate; }
 .story[data-depth="true"] .story-body:has(> .tour-starts, > .link-form)::before { content: ""; position: absolute; z-index: -1; animation: none; inset: -5rem 22% -5rem -8rem; background: radial-gradient(closest-side, color-mix(in oklab, var(--story) 94%, transparent) 45%, transparent); }
 .tour-puzzle > .stage-window { width: 100%; }
@@ -175,7 +181,11 @@
   .stage-window[data-shape="wide"] { width: min(100%, 28dvh); margin-inline: auto; }
   .story[data-depth="true"] .story-body:has(> .tour-starts, > .link-form)::before { inset: -4rem -9rem -3rem; }
   /* No room beside the words, so the arrows sit in the bottom corners, where thumbs are. */
-  .story[data-controls="arrows"] .story-screen { padding: 4.5rem var(--space-5) 5.5rem; }
+  /* A slide that scrolls stops below the logo, so its words never run behind it. */
+  .story[data-controls="arrows"] .story-screen { top: 3.5rem; padding: 1rem var(--space-5) 5.5rem; }
+  .story[data-controls="arrows"] .story-top { grid-template-columns: auto minmax(0, 13rem) auto; justify-content: space-between; gap: var(--space-2); padding: var(--space-3); }
+  .story[data-controls="arrows"] .story-top > * { padding: 0 0.75rem; }
+  .story[data-controls="arrows"] .story-top > .story-steps { gap: 3px; padding: 0 0.5rem; }
   /* The first slide's own button is enough, and leaves room for the board. */
   .story[data-controls="arrows"]:has(.tour-begin) .story-screen { padding-bottom: var(--space-4); }
   .story:has(.tour-begin) .story-arrow { display: none; }

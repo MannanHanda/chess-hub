@@ -167,7 +167,7 @@ export function createGameRepository(db: Db) {
     /** Every game, variants included, as small as we can make it. */
     wall(user: User): Wall {
       const rows = everyGame.all(user.id) as { id: number; result: string | null; at: number }[];
-      return { ids: rows.map((row) => row.id), results: rows.map((row) => row.result?.[0] ?? "-").join(""), at: rows.map((row) => row.at) };
+      return { ids: rows.map((row) => row.id), results: rows.map((row) => row.result?.[0] ?? "-").join(""), at: rows.map((row) => row.at), timeZone: user.timezone };
     },
 
     find(user: User, id: number): GameDetail | undefined {

@@ -6,11 +6,12 @@ import { currentUser } from "../http/user.ts";
 import type { GameSource } from "../sources/types.ts";
 import type { JobQueue } from "../sync/jobs.ts";
 import type { SyncRunner } from "../sync/runner.ts";
+import type { RemoveAccount } from "./removal.ts";
 import type { AccountRepository } from "./repository.ts";
 
-interface Parts { accounts: AccountRepository; jobs: JobQueue; runner: SyncRunner; sources: Record<Source, GameSource> }
+interface Parts { accounts: AccountRepository; removeAccount: RemoveAccount; jobs: JobQueue; runner: SyncRunner; sources: Record<Source, GameSource> }
 
-export function accountRoutes({ accounts, jobs, runner, sources }: Parts) {
+export function accountRoutes({ accounts, removeAccount, jobs, runner, sources }: Parts) {
   const router = Router();
 
   function ownAccount(request: Request) {
@@ -43,8 +44,8 @@ export function accountRoutes({ accounts, jobs, runner, sources }: Parts) {
     response.status(202).json({ id: account.id });
   });
 
-  router.delete("/:id", (request, response) => {
-    accounts.unlink(ownAccount(request).id);
+  router.delete("/:id", async (request, response) => {
+    await removeAccount(ownAccount(request).id);
     response.status(204).end();
   });
 

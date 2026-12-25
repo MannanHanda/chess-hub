@@ -5,7 +5,7 @@ import { useAccounts, useGames } from "../api.ts";
 import { Bones, Empty } from "../components/Bits.tsx";
 import { FilterBar } from "../components/FilterBar.tsx";
 import { GameRow } from "../components/GameRow.tsx";
-import { ImportProgress } from "../components/SyncStatus.tsx";
+import { ImportProgress, isBusy } from "../components/SyncStatus.tsx";
 import { formatAgo, formatDay, plural } from "../format.ts";
 import { useGameFilter } from "../useGameFilter.ts";
 
@@ -14,6 +14,7 @@ export function GamesPage() {
   const accounts = useAccounts().data;
   const { data, error, isPending, isPlaceholderData, hasNextPage, fetchNextPage, isFetchingNextPage } = useGames(filter);
   const games = data?.pages.flatMap((page) => page.games) ?? [];
+  const arriving = accounts?.some((account) => isBusy(account) && account.lastSyncedAt === null);
   const updated = Math.max(0, ...(accounts ?? []).map((account) => account.lastSyncedAt ?? 0));
 
   // Load the next page just before the end comes into view. The button still works by itself.
@@ -37,7 +38,7 @@ export function GamesPage() {
       <header className="page-head">
         <div>
           <h1>Games</h1>
-          <p>{data ? plural(data.pages[0]!.total, "game") : "Loading"}{updated > 0 && `. Last updated ${formatAgo(updated)}`}</p>
+          <p>{data ? `${plural(data.pages[0]!.total, "game")}${arriving ? " so far" : ""}` : isPending && "Loading"}{data && updated > 0 && `. Last updated ${formatAgo(updated)}`}</p>
         </div>
       </header>
       {accounts?.map((account) => <ImportProgress key={account.id} account={account} />)}

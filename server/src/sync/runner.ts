@@ -24,7 +24,7 @@ export function createSyncRunner({ db, accounts, games, jobs, sources }: Parts) 
   /** Saves one step whole or not at all. Returns false if the account has been removed. */
   const saveStep = db.transaction((job: Job, step: SyncStep & { games: ReplayedGame[] }): boolean => {
     const account = accounts.find(job.accountId);
-    if (!account) return false;
+    if (!account || !jobs.exists(job.id)) return false;
     const added = games.saveNew(account, step.games);
     if (step.checkpoint) accounts.saveCheckpoint(account.id, step.checkpoint);
     if (added > 0) accounts.markChanged(account.id);
@@ -63,7 +63,10 @@ export function createSyncRunner({ db, accounts, games, jobs, sources }: Parts) 
   function wake() {
     for (const source of Object.values(sources)) {
       if (lanes.has(source.id)) continue;
-      lanes.set(source.id, drain(source).finally(() => lanes.delete(source.id)));
+      lanes.set(source.id, drain(source)
+        // Only the database itself failing gets here. Left alone, it would bring the whole server down.
+        .catch((error: unknown) => console.error(`The ${source.name} imports stopped`, error))
+        .finally(() => lanes.delete(source.id)));
     }
   }
 

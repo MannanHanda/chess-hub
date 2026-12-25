@@ -44,5 +44,5 @@ test("introduces the page differently to a stranger, a regular and someone still
 });
 
 test("knows when the story began", () => {
-  expect(firstMonth({ ids: [1, 2], results: "wl", at: [new Date(2021, 4, 9).getTime() / 1000, noon(1) / 1000] })).toBe("May 2021");
+  expect(firstMonth({ ids: [1, 2], results: "wl", at: [new Date(2021, 4, 9).getTime() / 1000, noon(1) / 1000], timeZone: "Europe/London" })).toBe("May 2021");
 });

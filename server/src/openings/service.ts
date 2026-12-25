@@ -2,6 +2,7 @@ import { replay } from "@chess-hub/shared/replay";
 import type { Db } from "../db/connect.ts";
 import type { ImportedGame } from "../sources/types.ts";
 import { nameOpening, openingLookup, OPENINGS_VERSION, type OpeningName } from "./names.ts";
+import { quickReplay } from "./quick-replay.ts";
 
 type Playable = Pick<ImportedGame, "variant" | "initialFen"> & { sans: string[] };
 /** An imported game after we have played it through ourselves. */
@@ -12,7 +13,8 @@ const breathe = () => new Promise((next) => setImmediate(next));
 /** Plays a game through once, for its opening's name and where it ended. We only know the rules of normal chess. */
 function playThrough(game: Playable): { opening: OpeningName | null; endPosition: string } {
   if (game.variant !== "standard") return { opening: null, endPosition: "" };
-  const { fens, squares, cutShort } = replay(game.sans, game.initialFen);
+  // chess.js takes over for a game from another start, or with a move the quick way isn't sure of.
+  const { fens, squares, cutShort } = (game.initialFen ? null : quickReplay(game.sans)) ?? replay(game.sans, game.initialFen);
   const last = squares.at(-1);
   const pieces = fens.at(-1)?.split(" ", 1)[0] ?? "";
   return {
@@ -28,7 +30,7 @@ export async function replayImported(games: ImportedGame[]): Promise<ReplayedGam
   for (const game of games) {
     const { opening, endPosition } = playThrough({ ...game, sans: game.moves.map((move) => move.san) });
     replayed.push({ ...game, openingName: opening?.name ?? null, eco: opening?.eco ?? null, endPosition });
-    await breathe(); // replaying takes about 5 ms a game: let web requests in between
+    await breathe(); // a busy month is hundreds of games: let web requests in between
   }
   return replayed;
 }

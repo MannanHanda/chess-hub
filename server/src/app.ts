@@ -1,6 +1,7 @@
 import type Anthropic from "@anthropic-ai/sdk";
 import express from "express";
 import type { Health } from "@chess-hub/shared";
+import { createRemoval } from "./accounts/removal.ts";
 import { createAccountRepository } from "./accounts/repository.ts";
 import { accountRoutes } from "./accounts/routes.ts";
 import { lichessLogin } from "./auth/lichess.ts";
@@ -18,6 +19,7 @@ import { createLimits, safeHeaders, sameSiteOnly } from "./http/guards.ts";
 import { builtPages } from "./http/pages.ts";
 import { homeRoutes } from "./home/routes.ts";
 import { eventsFrom } from "./tournaments/board-events.ts";
+import { takeTurns } from "./http/turns.ts";
 import { identify, requireSignIn } from "./http/user.ts";
 import { meRoutes } from "./me/routes.ts";
 import { createErrorLog } from "./ops/errors.ts";
@@ -58,6 +60,7 @@ interface Outside extends Sites {
  */
 export function createApp({ db, sources, lichessClient, appOrigin, claude, chatSettings, videos, signIn, ownerEmail, trustProxy = 0, backupFolder = null, pagesFolder = null, now = Date.now }: Outside) {
   const accounts = createAccountRepository(db);
+  const removeAccount = createRemoval(db);
   const games = createGameRepository(db);
   const jobs = createJobQueue(db);
   const stats = createStatsService(createStatsRepository(db));
@@ -85,18 +88,19 @@ export function createApp({ db, sources, lichessClient, appOrigin, claude, chatS
 
   // From here on every request is identified, counted, and refused unless signed in.
   app.use("/api", who, limits.everything, requireSignIn, express.json());
-  app.use("/api/me", meRoutes({ db, signInNeeded: signIn !== null, limits }));
+  app.use("/api/me", meRoutes({ db, removeAccount, signInNeeded: signIn !== null, limits }));
   app.post("/api/accounts", limits.linking);
-  app.use("/api/accounts", accountRoutes({ accounts, jobs, runner, sources }));
+  app.use("/api/accounts", accountRoutes({ accounts, removeAccount, jobs, runner, sources }));
   app.use("/api/games", gameRoutes({ games }));
   app.use("/api/puzzles", puzzleRoutes({ puzzles: createPuzzleRepository(db, games, now) }));
-  app.use("/api/stats", statsRoutes({ stats }));
+  const turns = takeTurns(); // one queue for everything that reads a whole history
+  app.use("/api/stats", turns, statsRoutes({ stats }));
   app.get("/api/events", (_request, response) => void response.json(eventsFrom(now()))); // for the tour, before anyone signs in
-  app.use("/api/home", homeRoutes({ games, stats, lichessClient, now }));
+  app.use("/api/home", turns, homeRoutes({ games, stats, lichessClient, now }));
   app.post("/api/chat", limits.chat);
-  app.use("/api/chat", chatRoutes({ chat, stats, now }));
+  app.use("/api/chat", turns, chatRoutes({ chat, stats, now }));
   app.use("/api/places", placeRoutes({ places, limits, appOrigin, now }));
-  app.use("/api/dashboards", dashboardRoutes({ db, tools }));
+  app.use("/api/dashboards", turns, dashboardRoutes({ db, tools }));
   app.use("/api/owner", ownerRoutes({ db, backupFolder, now }));
 
   app.use("/api", (_request, response) => {
