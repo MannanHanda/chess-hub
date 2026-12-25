@@ -43,7 +43,7 @@ test("user B can't read, change or delete anything of user A's", async () => {
 
 test("without signing in, only the listed addresses answer", async () => {
   await twoPeople();
-  for (const path of ["/api/accounts", "/api/games", "/api/games/1", "/api/stats", "/api/chat", "/api/dashboards", "/api/me/data", "/api/owner/report", "/api/auth/lichess", "/api/anything-new"]) {
+  for (const path of ["/api/accounts", "/api/games", "/api/games/1", "/api/stats", "/api/chat", "/api/dashboards", "/api/me/data", "/api/owner/report", "/api/positions", "/api/auth/lichess", "/api/anything-new"]) {
     expect((await server.call(path)).status, path).toBe(401);
   }
   expect((await server.call("/api/me")).body).toEqual({ signInNeeded: true, signedIn: false, owner: false, name: null, email: null });
@@ -65,7 +65,7 @@ test("deleting an account removes every row, and its number is never used again"
   expect((await server.call("/api/me", "DELETE", { confirm: "yes" }, ann)).status).toBe(400);
   const [old, oldAccount] = server.db.prepare("SELECT user_id, id FROM linked_accounts").raw().get() as [number, number];
   expect((await server.call("/api/me", "DELETE", { confirm: "delete" }, ann)).status).toBe(204);
-  for (const table of ["linked_accounts", "games", "game_moves", "sync_jobs", "sync_state", "dashboards", "ai_usage"]) expect(rows(table), table).toBe(0);
+  for (const table of ["linked_accounts", "games", "game_moves", "game_positions", "sync_jobs", "sync_state", "dashboards", "ai_usage"]) expect(rows(table), table).toBe(0);
   // Every table with a user_id, including any added later.
   const tables = server.db.prepare("SELECT m.name FROM sqlite_master m, pragma_table_info(m.name) c WHERE m.type = 'table' AND c.name = 'user_id'").pluck().all() as string[];
   expect(tables.length).toBeGreaterThan(4);

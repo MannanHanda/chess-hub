@@ -353,6 +353,11 @@ Build it backwards: the pieces first, the AI last. That way everything visible w
 - [x] 6. **A clear story when you open the app.** Home is five chapters in order, each with a sentence of context, and the page for strangers promises the same. *Asked for by Mannan on 25 December 2026.*
 - [x] 7. **A tour for newcomers.** Six slides that open on a first visit, like Glasgow Case Files, with a puzzle to try. *Asked for by Mannan on 25 December 2026.* When the chat works (5.4) and the map has confirmed places (6.8), give each a slide in `TourPage.tsx`.
 - [x] 8. **The tour in 3D.** A real 3D scene behind every slide, with the puzzle playable on a 3D board. The flat pictures stay for browsers that can't show it. *Asked for by Mannan on 25 December 2026.*
+- [x] 9. **Your openings on a board.** Every early position from every game is remembered, so any board can say "you've been here before". *Mannan asked for a significant upgrade from outside this plan on 25 December 2026. It also does the groundwork for 9.6 and 12.3.*
+  - [x] 9a. **The index.** One row per early position per game, filled in as games arrive. Older games are gone through once, in the background.
+  - [x] 9b. **The Openings page** at `/openings`. Play moves and see what was played from there and how it went, by colour and filter.
+  - [x] 9c. **Beside every game:** what your other games did from this position, and the move where this game left them all behind.
+  - [x] 9d. **Two moves, one position.** Where you have two habits, compared, with a fair allowance for luck.
 
 Not doing: streaks or messages that make someone feel bad for missing a day. Many players are children.
 
@@ -460,6 +465,7 @@ Every private table has a `user_id` from the start, even when there is only one 
 | `games` | id, user_id, account_id, source, source_game_id, url, started_at, played_at (when it ended), variant, initial_fen, time_class, base_seconds, increment_seconds, rated, my_colour, my_rating, opp_name, opp_rating, result, ending, opening_name, eco, ply_count, end_position, my_spent, my_clock_at_20 |
 | `game_texts` | game_id, pgn (the original text, squashed) |
 | `game_moves` | game_id, ply, san, clock_ms, spent_ms |
+| `game_positions` | account_id, position (a fingerprint), game_id, ply, move (played next), as_white, points (2, 1 or 0). The first 15 moves of each game |
 | `places` | id, name, kind, lat, lng, address, website, suits, notes, beginners, boards, style, status (draft, live or closed), source, last_checked |
 | `place_closures` | id, place_id, from_day, to_day, reason |
 | `place_reports` | id, place_id (empty for a new place), message, status, created_at |

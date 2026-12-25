@@ -7,6 +7,7 @@ const waiting = <main className="page"><Bones heights={[40, 120, 320]} /></main>
 export const GamePage = later(() => import("./pages/GamePage.tsx"), waiting);
 export const StyleCardPage = later(() => import("./pages/StyleCardPage.tsx"), waiting);
 export const StatsPage = later(() => import("./pages/StatsPage.tsx"), waiting);
+export const OpeningsPage = later(() => import("./pages/OpeningsPage.tsx"), waiting);
 export const PuzzlesPage = later(() => import("./pages/PuzzlesPage.tsx"), waiting);
 export const TourPage = later(() => import("./pages/TourPage.tsx"), <main className="story" data-tone="violet" />);
 export const YearPage = later(() => import("./pages/YearPage.tsx"), waiting);

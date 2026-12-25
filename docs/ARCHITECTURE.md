@@ -65,6 +65,7 @@ What is already in place, and what to change when it stops being enough.
 | More than one server | Only rate limit counts and the stats cache are kept in memory | Move from SQLite to Postgres. Only the repositories and `db/` hold SQL, though they would need to become `async` |
 | Imports use a whole processor core | Replaying is quick (decision 92) and pauses between games so pages still load | Do the replaying in a worker thread, or run the importer as its own process |
 | Many people opening Stats at once | Heavy requests go one by one and quick ones slip in between (`takeTurns` in `server/src/http/turns.ts`). Histories stay in memory up to 150,000 games in total, about 110 MB | Raise `GAMES_IN_MEMORY` if the server has more memory |
+| Comparing moves for a player with over 100,000 games | About 1.7 seconds, once after new games, then from memory. It waits in line with the other heavy pages | Keep running totals for each position and move, and add to them as games arrive |
 | A player with over 100,000 games | Stats are cached. Each game's row holds its own move times and final position, so nothing reads every move | Work the stats out in a worker thread, so nobody else waits |
 | The file gets too big | About 3 KB a game. The original text is squashed and in its own table, `game_texts` | Keep the text somewhere cheaper. Only the data download reads it |
 | A third chess site | The `GameSource` interface | Write one file and list it in `sources/index.ts` |
@@ -153,6 +154,31 @@ In Phase 5 the AI will choose which of these results to show. It never does the 
 
 To rebuild the opening names after Lichess updates its list, follow the note at the top of `server/src/openings/build.ts`, then raise `OPENINGS_VERSION`.
 
+## Positions you've had before
+
+```
+a game arrives -> played through once -> its first 31 positions -> a fingerprint of each -> game_positions
+a board asks   -> play the line -> fingerprint of the last position -> one short stretch of game_positions
+```
+
+- **What is kept.** One row for each early position of each game: the position, what was played next, your colour and the result. Two orders of moves that reach the same position give the same fingerprint, so they are counted together. `server/src/openings/positions.ts` makes the fingerprint and `server/src/positions/repository.ts` asks the questions.
+- **Why it is quick.** The table is sorted by account and then position, so everything about one position sits together on disk. The colour and result are copied in, so most answers never open the games.
+- **Three questions.** `GET /api/positions?line=e4.c5` for the Openings page, `/api/positions/game/:id` for the panel beside a game, and `/api/positions/choices` for the comparisons.
+- **Older games** are gone through at the next start by `replayOldGames`, the same way opening names are. Until it finishes, answers carry `waiting`, and the page says so.
+- **To change what is kept,** add a migration that empties `game_positions` and raise `OPENINGS_VERSION`.
+- **Left out:** variants, games without a result, and games that began from a set-up position. So Stats can count a game or two more.
+
+Measured on a laptop on 25 December 2026, on a copy of the real database. The larger one repeats the same games ten times, so its positions come up far more often than a real player's would.
+
+| | 13,314 games | 133,140 games |
+| --- | --- | --- |
+| Rows, and what they add to the file | 395,000, 11 MB | 3,950,000 |
+| The starting position | 5 ms | 62 ms |
+| A rare position | 1 ms | 3 ms |
+| The panel beside a game | 16 ms | 101 ms |
+| Comparing every pair of moves, once after new games | 0.2 s | 1.7 s |
+| Going through older games once, in the background | 13 s | not measured |
+
 ## Two sites, one interface
 
 `GameSource` in `server/src/sources/types.ts` asks two things of a site: `findPlayer` and `sync`. The runner, database, stats and pages only ever see `ImportedGame`. The differences are hidden inside each file:
@@ -235,6 +261,8 @@ Everything is in one SQLite file. On a host it must be on a permanent disk, or e
 - A group that meets every second week has no night listed, because we can't yet say which weeks.
 - OpenFreeMap doesn't promise to be up. If it's down the map is blank, and the list still works.
 
+- Openings remembers the first 15 moves of a game. Deeper than that, almost no position ever comes up twice.
+- The allowance for luck covers one list. Someone who tries ten filters is looking at ten lists, and one of them may flatter a move.
 - The number check can't tell that a true number was used about the wrong thing. The chart beside it can.
 - An opening outside a player's 200 most played exact lines can't be asked about by its exact name.
 - The daily question limit is per user. The monthly spending cap must be set in the Claude Console.

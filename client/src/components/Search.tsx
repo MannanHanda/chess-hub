@@ -16,7 +16,8 @@ interface Group { name: string; rows: Row[] }
 const pages: (Row & { words: string })[] = [
   { to: "/", icon: "home", title: "Home", words: "start new recap wall" },
   { to: "/games", icon: "games", title: "Games", words: "list history" },
-  { to: "/stats", icon: "stats", title: "Stats", words: "statistics rating openings losses time habits" },
+  { to: "/stats", icon: "stats", title: "Stats", words: "statistics rating losses time habits" },
+  { to: "/openings", icon: "openings", title: "Your openings", words: "explorer tree repertoire moves lines position board" },
   { to: "/puzzles", icon: "again", title: "Second chances", words: "puzzles tactics mistakes blunders missed practice training" },
   { to: "/ask", icon: "ask", title: "Ask", words: "chat question ai" },
   { to: "/places", icon: "places", title: "Places to play", words: "map clubs glasgow" },

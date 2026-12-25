@@ -11,6 +11,7 @@ import "./styles/games.css";
 import "./styles/board.css";
 import "./styles/puzzles.css";
 import "./styles/stats.css";
+import "./styles/openings.css";
 import "./styles/ask.css";
 import "./styles/places.css";
 import "./styles/account.css";

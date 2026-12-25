@@ -27,6 +27,8 @@ import { ownerRoutes } from "./ops/routes.ts";
 import { createPlaceRepository } from "./places/repository.ts";
 import { placeRoutes } from "./places/routes.ts";
 import type { Sites } from "./sources/index.ts";
+import { createPositionRepository } from "./positions/repository.ts";
+import { positionRoutes } from "./positions/routes.ts";
 import { createStatsRepository } from "./stats/repository.ts";
 import { statsRoutes } from "./stats/routes.ts";
 import { createStatsService } from "./stats/service.ts";
@@ -63,7 +65,8 @@ export function createApp({ db, sources, lichessClient, appOrigin, claude, chatS
   const removeAccount = createRemoval(db);
   const games = createGameRepository(db);
   const jobs = createJobQueue(db);
-  const stats = createStatsService(createStatsRepository(db));
+  const histories = createStatsRepository(db);
+  const stats = createStatsService(histories);
   const places = createPlaceRepository(db, now);
   const tools: ToolContext = { stats, games, videos, places, now };
   const chat = createChat({ db, client: claude, ...chatSettings, tools });
@@ -95,6 +98,7 @@ export function createApp({ db, sources, lichessClient, appOrigin, claude, chatS
   app.use("/api/puzzles", puzzleRoutes({ puzzles: createPuzzleRepository(db, games, now) }));
   const turns = takeTurns(); // one queue for everything that reads a whole history
   app.use("/api/stats", turns, statsRoutes({ stats }));
+  app.use("/api/positions", positionRoutes({ positions: createPositionRepository(db, games, histories.version), turns }));
   app.get("/api/events", (_request, response) => void response.json(eventsFrom(now()))); // for the tour, before anyone signs in
   app.use("/api/home", turns, homeRoutes({ games, stats, lichessClient, now }));
   app.post("/api/chat", limits.chat);

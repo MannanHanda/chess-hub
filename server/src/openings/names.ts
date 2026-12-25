@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 
-/** Raise this when openings.json, the rule below or what we keep of a game's end changes: every game is then played through again. */
-export const OPENINGS_VERSION = 2;
+/** Raise this when openings.json, the rule below or what we keep of a game's positions changes: every game is then played through again. */
+export const OPENINGS_VERSION = 3;
 
 export interface OpeningName { eco: string; name: string }
 export type OpeningLookup = Record<string, [eco: string, name: string]>;

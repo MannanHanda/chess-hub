@@ -6,6 +6,7 @@ import type { Db } from "../db/connect.ts";
 import type { User } from "../http/user.ts";
 import type { AccountRow } from "../accounts/repository.ts";
 import { OPENINGS_VERSION } from "../openings/names.ts";
+import { createPositionWriter } from "../openings/positions.ts";
 import type { ReplayedGame } from "../openings/service.ts";
 import type { ImportedGame } from "../sources/types.ts";
 
@@ -75,6 +76,7 @@ export function createGameRepository(db: Db) {
       @baseSeconds, @incrementSeconds, @rated, @variant, @initialFen, @myColour, @myRating, @oppName, @oppRating,
       @result, @ending, @openingName, @eco, @openingVersion, @plyCount, @endPosition, @mySpent, @myClockAt20)
     ON CONFLICT (account_id, source_game_id) DO NOTHING`);
+  const remember = createPositionWriter(db);
   const insertText = db.prepare("INSERT INTO game_texts (game_id, pgn) VALUES (?, squash(?))");
   const insertMove = db.prepare("INSERT INTO game_moves (game_id, ply, san, clock_ms, spent_ms) VALUES (?, ?, ?, ?, ?)");
   const findOne = db.prepare(`
@@ -105,7 +107,7 @@ export function createGameRepository(db: Db) {
     /** Saves games that aren't there yet and says how many were new. Call inside a transaction. */
     saveNew(account: AccountRow, games: ReplayedGame[]): number {
       let added = 0;
-      for (const { moves, pgn, ...game } of games) {
+      for (const { moves, pgn, positions, ...game } of games) {
         const saved = insertGame.run({
           ...game, userId: account.userId, accountId: account.id, source: account.source,
           rated: game.rated ? 1 : 0, plyCount: moves.length, openingVersion: OPENINGS_VERSION, ...myTimes(game, moves),
@@ -113,6 +115,7 @@ export function createGameRepository(db: Db) {
         if (saved.changes === 0) continue;
         added++;
         insertText.run(saved.lastInsertRowid, pgn);
+        remember({ id: saved.lastInsertRowid, accountId: account.id, myColour: game.myColour, result: game.result }, positions);
         for (const move of moves) insertMove.run(saved.lastInsertRowid, move.ply, move.san, move.clockMs, move.spentMs);
       }
       return added;

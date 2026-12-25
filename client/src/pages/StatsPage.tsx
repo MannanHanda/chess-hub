@@ -143,7 +143,7 @@ function Openings({ stats }: { stats: StatsReport }) {
   const sites = (["chesscom", "lichess"] as const).filter((site) => stats.ratings.some((rating) => rating.source === site));
   if (rows.length === 0) return null;
   return (
-    <Section id="openings" title="Openings" note="Click an opening to see its games."
+    <Section id="openings" title="Openings" note={<>Click an opening to see its games, or <Link className="link" to="/openings">follow your moves on a board</Link>.</>}
       side={<Segments<"families" | "lines"> label="Detail" value={detail} options={[["families", "Openings"], ["lines", "Exact lines"]]} onChange={setDetail} />}>
       <div className="panel flush">
         <OpeningTable rows={rows.slice(0, shown)} filter={filter} sites={sites} />

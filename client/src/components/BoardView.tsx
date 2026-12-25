@@ -15,6 +15,10 @@ interface Props {
   onTap?: (square: string) => void;
   /** Extra looks for single squares, such as the piece being moved. */
   marks?: Record<string, CSSProperties>;
+  /** Whose pieces can be dragged. The side at the bottom unless told otherwise. */
+  mover?: Colour;
+  /** An arrow for the move being pointed at somewhere else on the page. */
+  pointer?: { from: string; to: string } | undefined;
   /** Lets arrows and marked squares be drawn with the right mouse button. */
   drawing?: boolean;
 }
@@ -29,7 +33,7 @@ const movedLook = (square: string) => ({ backgroundColor: shade("moved", square)
 const DRAG_FROM = 6;
 
 /** Draws a position. Every board but the wall's goes through here, so they all look the same. Skips redrawing if nothing about it changed. */
-export const BoardView = memo(function BoardView({ fen, orientation = "white", lastMove, labels = false, id = "board", onMove, onPress, onTap, marks, drawing = false }: Props) {
+export const BoardView = memo(function BoardView({ fen, orientation = "white", lastMove, labels = false, id = "board", onMove, onPress, onTap, marks, mover = orientation, pointer, drawing = false }: Props) {
   // The library reports the square from its last redraw, so a quick flick can land one square short, or be lost.
   // We note the square under the pointer when it is let go, and trust that. Moving by keyboard has no pointer.
   const letGo = useRef<string | null>(null);
@@ -64,7 +68,7 @@ export const BoardView = memo(function BoardView({ fen, orientation = "white", l
         options={{
           id, position: fen, boardOrientation: orientation, allowDrawingArrows: false,
           allowDragging: onMove !== undefined, allowDragOffBoard: false, allowAutoScroll: false,
-          canDragPiece: ({ piece }) => piece.pieceType[0] === orientation[0],
+          canDragPiece: ({ piece }) => piece.pieceType[0] === mover[0],
           onPieceDrop: ({ sourceSquare, targetSquare }) => drop(sourceSquare, targetSquare),
           dragActivationDistance: DRAG_FROM, dropSquareStyle: { boxShadow: "inset 0 0 0 0.25rem var(--on-board)" },
           animationDurationInMs: 140, showNotation: labels, darkSquareStyle: dark, lightSquareStyle: light,
@@ -73,7 +77,7 @@ export const BoardView = memo(function BoardView({ fen, orientation = "white", l
           squareStyles: looks,
         }}
       />
-      <ArrowLayer arrows={arrows} orientation={orientation} />
+      <ArrowLayer arrows={pointer ? [...arrows, { ...pointer, second: false }] : arrows} orientation={orientation} />
     </div>
   );
 });

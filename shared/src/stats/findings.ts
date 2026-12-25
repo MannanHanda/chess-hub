@@ -32,10 +32,16 @@ function spread(group: Tally): number {
   return (group.wins * (1 - mean) ** 2 + group.draws * (0.5 - mean) ** 2 + group.losses * mean ** 2) / group.games;
 }
 
-/** How many "standard errors" apart two groups' scores are. About 2 is where luck gets unlikely. */
+/**
+ * How many "standard errors" apart two groups' scores are. About 2 is where luck gets unlikely.
+ * We ask "if there were no real difference, how far apart would luck put them?", so the wobble
+ * comes from both groups put together. Measuring each group's own instead makes a small one look
+ * far too sure of itself: 20 losses in a row would count as having no luck in it at all.
+ */
 export function gapStrength(a: Tally, b: Tally): number {
   if (a.games < SMALL_SAMPLE || b.games < SMALL_SAMPLE) return 0;
-  const wobble = Math.sqrt(spread(a) / a.games + spread(b) / b.games);
+  const both = { games: a.games + b.games, wins: a.wins + b.wins, draws: a.draws + b.draws, losses: a.losses + b.losses };
+  const wobble = Math.sqrt(spread(both) * (1 / a.games + 1 / b.games));
   return wobble === 0 ? 0 : Math.abs(score(a)! - score(b)!) / wobble;
 }
 

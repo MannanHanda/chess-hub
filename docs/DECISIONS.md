@@ -296,3 +296,15 @@ The usual advice is to shorten them to 1ms. But the wall, the year story and the
 
 **97. "Can't reach the server" takes two misses.** (25 December 2026)
 One slow answer was enough to show it, and online it would have told visitors to run `npm run dev`. Now it takes two misses in a row, and only says that during development. The page asks every ten seconds instead of three, and not at all while it is out of sight. When the server is back, everything that failed is asked for again.
+
+**98. Every early position is remembered, as a number, beside its result.** (25 December 2026)
+Opening names can't answer "what do I play here, and does it work?", because a name covers many positions. We looked at the real games first: after 2 moves each, 93% of positions had come up before, after 6 it was 19%, and after 12 it was 1 in 500. So only the first 15 moves are kept, a little under half of all positions. Each is stored as a 53-bit number made from the position, a fifth of the size of the text. Two different positions could in theory get the same number, but the chance of it happening anywhere among a million is about 1 in 18,000. We compared two layouts. One sorted by position is smaller and quicker to write than one sorted by game, and answers without opening the games. The price is that it has no link the database can check, so removing an account deletes the positions before any game. If that is cut off, the next start puts back whatever should still be there.
+
+**99. Pick the games first, then tick positions off.** (25 December 2026)
+Filtering the comparison to blitz took 9 seconds with 133,000 games, because for each of two million rows the database looked up a game somewhere else in the file. Reading the games once, keeping a list of the ones that match and checking each row against it takes about 1.5.
+
+**100. A gap between two scores is judged by both groups together.** (25 December 2026)
+`gapStrength` measured each group's own luck. A small group that had only lost then looked as if there were no luck in it at all. We tested it on thousands of pretend players for whom the move made no difference. It was meant to mislead at most 22% of them, and misled between 31% and 80%. Measuring luck from both groups together gives 20% to 22%. The Stats page uses the same formula. On the real games it shows the same findings as before, a little less strongly.
+
+**101. The more pairs we compare, the bigger a gap has to be.** (25 December 2026)
+Compare 97 pairs of moves and a few will look impressive by luck. So a gap stands out only if luck alone would put 0.25 or fewer that big in the whole list, and both colours share one list so none are left out of the count. On the real games nothing passes, not even 68% against 46%, and the page says so. That is less exciting than an arrow saying "play this", but it is true.

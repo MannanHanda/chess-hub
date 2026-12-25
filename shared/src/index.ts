@@ -14,3 +14,4 @@ export * from "./calendar.ts";
 export * from "./me.ts";
 export * from "./home.ts";
 export * from "./search.ts";
+export * from "./positions.ts";

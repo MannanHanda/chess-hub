@@ -20,7 +20,7 @@ const periodNames = { all: "All time", year: "This year", 90: "90 days", month: 
 const periods: Period[] = ["all", "year", "90", "month", "custom"];
 
 /** The one filter bar. Games and stats both use it, and it keeps its state in the address. */
-export function FilterBar() {
+export function FilterBar({ colours = true }: { /** Off where the page has its own choice of colour. */ colours?: boolean }) {
   const { filter, change } = useGameFilter();
   const accounts = useAccounts().data ?? [];
   const [open, setOpen] = useState(false); // only matters on a small screen
@@ -45,7 +45,7 @@ export function FilterBar() {
 
   const active = [
     filter.timeClass && timeClassNames[filter.timeClass], filter.source && sourceNames[filter.source],
-    filter.colour && (filter.colour === "white" ? "As White" : "As Black"),
+    colours && filter.colour && (filter.colour === "white" ? "As White" : "As Black"),
     (filter.from ?? filter.to) && (preset ? periodNames[preset] : [filter.from, filter.to].map((day) => (day ? formatDate(Date.parse(`${day}T12:00`)) : "")).join(" to ").trim()),
     filter.rated && "Rated only", filter.opening, ...extras.map(([, name]) => name),
   ].filter(Boolean);
@@ -67,8 +67,10 @@ export function FilterBar() {
           <Segments<Source | ""> label="Site" value={filter.source ?? ""} onChange={(value) => change({ source: value })}
             options={[["", "Both sites"], ["chesscom", sourceNames.chesscom], ["lichess", sourceNames.lichess]]} />
         )}
-        <Segments label="Colour" value={filter.colour ?? ""} onChange={(value) => change({ colour: value })}
-          options={[["", "Both colours"], ["white", "White"], ["black", "Black"]]} />
+        {colours && (
+          <Segments label="Colour" value={filter.colour ?? ""} onChange={(value) => change({ colour: value })}
+            options={[["", "Both colours"], ["white", "White"], ["black", "Black"]]} />
+        )}
         <label className="switch"><input type="checkbox" checked={Boolean(filter.rated)} onChange={(event) => change({ rated: event.target.checked ? "true" : undefined })} /> Rated only</label>
         {period === "custom" && (
           <div className="date-range">
@@ -81,7 +83,7 @@ export function FilterBar() {
         {active.length > 0 && (
           <button type="button" className="btn small bare" onClick={() => {
             setPicking(false);
-            change({ source: undefined, timeClass: undefined, colour: undefined, opening: undefined, opponent: undefined, from: undefined, to: undefined, rated: undefined, result: undefined, ending: undefined, hour: undefined });
+            change({ source: undefined, timeClass: undefined, ...(colours && { colour: undefined }), opening: undefined, opponent: undefined, from: undefined, to: undefined, rated: undefined, result: undefined, ending: undefined, hour: undefined });
           }}>Clear</button>
         )}
       </div>

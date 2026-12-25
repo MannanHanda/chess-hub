@@ -1,7 +1,7 @@
 import {
-  boardListSchema, searchAnswerSchema, tournamentsSchema, wallGameSchema, wallSchema, type Home, type YearAnswer,
+  writeLine, boardListSchema, searchAnswerSchema, tournamentsSchema, wallGameSchema, wallSchema, type Home, type YearAnswer,
   accountListSchema, chatEventSchema, chatInfoSchema, dashboardListSchema, dashboardSchema, gameDetailSchema, gamePageSchema, meSchema, ownerReportSchema, placeListSchema, reportListSchema,
-  type Account, type ChatEvent, type ChatRequest, type GameFilter, type LinkAccount, type NewDashboard, type NewReport, type PlaceInput, type StatsReport,
+  type Account, type ChatEvent, type ChatRequest, type ChoicesReport, type Colour, type GameMemory, type GameFilter, type LinkAccount, type NewDashboard, type NewReport, type PlaceInput, type PositionReport, type StatsReport,
 } from "@chess-hub/shared";
 import type { Find, PuzzleList, TryResult } from "@chess-hub/shared/puzzles";
 import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient, queryOptions } from "@tanstack/react-query";
@@ -56,7 +56,7 @@ export function useAccounts() {
 }
 
 /** Everything worked out from the player's games. */
-const madeFromGames = ["games", "stats", "home", "tournaments", "chat"];
+const madeFromGames = ["games", "positions", "stats", "home", "tournaments", "chat"];
 /** Kept outside the page, so an import that finishes during the tour is still noticed afterwards. */
 let seen: Counts | null = null;
 
@@ -107,6 +107,21 @@ export function useStats(filter: GameFilter) {
     placeholderData: keepPreviousData,
   });
 }
+
+/** Asked again every two seconds while older games are still being gone through. */
+const untilReady = ({ state }: { state: { data?: { waiting: number } | undefined } }) => (state.data && state.data.waiting > 0 ? 2000 : false);
+// Not checked with zod, for the same reason as the stats.
+export const positionQuery = (line: readonly string[], filter: GameFilter & { colour: Colour }) => queryOptions({
+  queryKey: ["positions", "at", writeLine(line), filter],
+  queryFn: async ({ signal }) => (await call(`/positions?${filterQuery({ ...filter, line: writeLine(line) })}`, { signal })) as PositionReport,
+});
+export const usePosition = (line: readonly string[], filter: GameFilter & { colour: Colour }) =>
+  useQuery({ ...positionQuery(line, filter), placeholderData: keepPreviousData, refetchInterval: untilReady });
+export const useChoices = ({ colour: _both, ...filter }: GameFilter) => useQuery({
+  queryKey: ["positions", "choices", filter], placeholderData: keepPreviousData,
+  queryFn: async ({ signal }) => (await call(`/positions/choices?${filterQuery(filter)}`, { signal })) as ChoicesReport,
+});
+export const useGameMemory = (id: number) => useQuery({ queryKey: ["positions", "game", id], queryFn: async () => (await call(`/positions/game/${id}`)) as GameMemory });
 
 export const useHome = (since: number | undefined) => useQuery({
   queryKey: ["home", "top", since],

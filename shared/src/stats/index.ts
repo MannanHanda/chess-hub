@@ -5,6 +5,7 @@ export * from "./losses.ts";
 export * from "./time.ts";
 export * from "./habits.ts";
 export * from "./findings.ts";
+export * from "./choices.ts";
 export * from "./style.ts";
 export * from "./recap.ts";
 export * from "./wall.ts";

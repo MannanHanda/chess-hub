@@ -4,6 +4,7 @@ import { useGame } from "../api.ts";
 import { BackLink } from "../components/BackLink.tsx";
 import { Bones, Empty } from "../components/Bits.tsx";
 import { GameBoard } from "../components/GameBoard.tsx";
+import { GameMemory } from "../components/GameMemory.tsx";
 import { Icon } from "../components/Icon.tsx";
 import { useGameDoor } from "../gameDoor.ts";
 import { formatDate, outcome, sourceNames, timeClassNames, timeControl } from "../format.ts";
@@ -44,7 +45,9 @@ export default function GamePage() {
           {game.url && <a href={game.url} target="_blank" rel="noreferrer">See it on {sourceNames[game.source]} <Icon name="out" /></a>}
         </p>
       </header>
-      <GameBoard key={game.id} game={game} position={position} onPosition={setPosition} />
+      <GameBoard key={game.id} game={game} position={position} onPosition={setPosition}>
+        <GameMemory game={game} at={position} onPosition={setPosition} />
+      </GameBoard>
     </main>
   );
 }

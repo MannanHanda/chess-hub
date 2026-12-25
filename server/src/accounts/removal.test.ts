@@ -24,7 +24,7 @@ test("a big account goes a few games at a time, and leaves nothing behind", asyn
   await createRemoval(server.db)(id);
   clearInterval(watch);
   expect(left.some((games) => games > 0 && games < 600)).toBe(true); // something else had its turn part-way through
-  for (const table of ["linked_accounts", "games", "game_moves", "game_texts", "sync_jobs", "sync_state"]) expect(count(table), table).toBe(0);
+  for (const table of ["linked_accounts", "games", "game_moves", "game_texts", "game_positions", "sync_jobs", "sync_state"]) expect(count(table), table).toBe(0);
 });
 
 test("a removal cut off part-way loses nothing for good: the next check reads the games again", async () => {

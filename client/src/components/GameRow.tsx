@@ -3,10 +3,10 @@ import { endingNames, formatTime, resultWords, sourceNames, timeClassNames, time
 import { GameLink } from "./GameLink.tsx";
 
 /** One game as one big link. The opponent, result and opening matter most, so they lead. */
-export function GameRow({ game }: { game: GameSummary }) {
+export function GameRow({ game, move }: { game: GameSummary; /** Opens it after this many moves. */ move?: number }) {
   return (
     <li>
-      <GameLink id={game.id} door="row" className="game-row">
+      <GameLink id={game.id} door="row" className="game-row" {...(move !== undefined && { move })}>
         <span className="game-mark" data-result={game.result ?? "none"} aria-hidden="true" />
         <span className="game-who">
           <span><span className="piece-colour" data-colour={game.myColour} title={`You played ${game.myColour}`} /> <strong>{game.oppName}</strong> <span className="quiet">{game.oppRating}</span></span>

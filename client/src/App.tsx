@@ -11,7 +11,7 @@ import { HomePage } from "./pages/HomePage.tsx";
 import { OpenSourcePage } from "./pages/OpenSourcePage.tsx";
 import { useMe } from "./api.ts";
 import {
-  GamePage, StyleCardPage, StatsPage, PuzzlesPage, TourPage, YearPage, AskPage, DashboardPage,
+  GamePage, StyleCardPage, StatsPage, OpeningsPage, PuzzlesPage, TourPage, YearPage, AskPage, DashboardPage,
   PlacesPage, PlacePage, ManagePlacesPage, AccountPage, PrivacyPage, OwnerPage, DevPiecesPage,
 } from "./pages.tsx";
 import { useScrollMemory } from "./scrollMemory.ts";
@@ -55,6 +55,7 @@ export function App() {
               <NavLink to="/ask"><Icon name="ask" /> Ask</NavLink>
               <NavLink to="/games"><Icon name="games" /> Games</NavLink>
               <NavLink to="/stats"><Icon name="stats" /> Stats</NavLink>
+              <NavLink to="/openings" className="wide-only"><Icon name="openings" /> Openings</NavLink>
               <NavLink to="/puzzles" className="wide-only"><Icon name="again" /> Second chances</NavLink>
             </>
           )}
@@ -80,6 +81,7 @@ export function App() {
           <Route path="games" element={titled("Games | Chess Hub", mine(<GamesPage />))} />
           <Route path="games/:id" element={mine(<GamePage />)} />
           <Route path="puzzles" element={titled("Second chances | Chess Hub", mine(<PuzzlesPage />))} />
+          <Route path="openings" element={titled("Your openings | Chess Hub", mine(<OpeningsPage />))} />
           <Route path="stats" element={titled("Stats | Chess Hub", mine(<StatsPage />))} />
           <Route path="stats/card" element={titled("Your style card | Chess Hub", mine(<StyleCardPage />))} />
           <Route path="year/:year" element={mine(<YearPage />)} />

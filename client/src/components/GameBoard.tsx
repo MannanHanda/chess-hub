@@ -1,6 +1,6 @@
 import type { Colour, GameDetail } from "@chess-hub/shared";
 import { replay } from "@chess-hub/shared/replay";
-import { memo, useEffect, useMemo, useRef, useState } from "react";
+import { memo, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { playMove } from "../sound.ts";
 import { useEngine, useEngineSwitch } from "../useEngine.ts";
 import { ArrowTip } from "./ArrowTip.tsx";
@@ -20,12 +20,14 @@ interface Props {
   onPosition(position: number): void;
   /** Whose side is at the bottom. The player's own unless told otherwise. */
   orientation?: Colour;
+  /** Shown between the moves and the engine. */
+  children?: ReactNode;
 }
 
 const START = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 
 /** A game you can play through, with its clocks, moves and engine. */
-export function GameBoard({ game, position, onPosition, orientation = game.myColour }: Props) {
+export function GameBoard({ game, position, onPosition, orientation = game.myColour, children }: Props) {
   const played = useMemo(() => replay(game.moves.map((move) => move.san), game.initialFen), [game]);
   const last = Math.max(0, played.fens.length - 1);
   const at = Math.min(Math.max(0, position), last);
@@ -93,6 +95,7 @@ export function GameBoard({ game, position, onPosition, orientation = game.myCol
         </div>
         <MoveList game={game} count={last} at={at} onPosition={onPosition} />
         {played.cutShort && <p className="notice">This board only knows standard chess, so it stops where the variant's rules differ.</p>}
+        {children}
         <EnginePanel on={checking} onChange={setChecking} engine={engine} />
       </div>
     </div>
