@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { opera } from "../opera.ts";
-import { changeBetween, clearWay, menOf } from "./men.ts";
+import { changeBetween, clearWay, journeys, menOf } from "./men.ts";
 
 const between = (before: string, after: string) => changeBetween(menOf(before), menOf(after));
 
@@ -46,5 +46,28 @@ describe("the pieces on the 3D board", () => {
     for (const { from, to } of moved) men.set(to, ending.get(from)!);
     for (const { square, letter } of added) men.set(square, letter);
     expect([...men].sort()).toEqual([...menOf(opera.fens[0]!)].sort());
+  });
+});
+
+describe("journeys", () => {
+  const all = journeys(opera.fens);
+  it("follows every piece, and agrees with every position of the famous game", () => {
+    expect(all).toHaveLength(32);
+    opera.fens.forEach((fen, nth) => {
+      const standing = all.flatMap(({ letter, squares }) => (squares[nth] ? [[squares[nth], letter] as const] : []));
+      expect(new Map(standing)).toEqual(menOf(fen));
+      expect(standing).toHaveLength(menOf(fen).size);
+    });
+  });
+  it("keeps a taken piece off the board for good", () => {
+    for (const { squares } of all) {
+      const taken = squares.indexOf(null);
+      if (taken >= 0) expect(squares.slice(taken).every((square) => square === null)).toBe(true);
+    }
+  });
+  it("lets a piece join later, as when a pawn is promoted", () => {
+    const [king, , queen] = journeys(["8/P7/8/8/8/8/8/K7 w", "Q7/8/8/8/8/8/8/K7 b"]).sort((a, b) => a.letter.localeCompare(b.letter));
+    expect(king).toEqual({ letter: "K", squares: ["a1", "a1"] });
+    expect(queen).toEqual({ letter: "Q", squares: [null, "a8"] });
   });
 });

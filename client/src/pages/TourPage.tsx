@@ -9,7 +9,7 @@ import { LinkForm } from "../components/LinkForm.tsx";
 import { BoardEventRow } from "../components/PlayNext.tsx";
 import { SignInButton } from "../components/SignIn.tsx";
 import { StoryShow, type Screen } from "../components/StoryShow.tsx";
-import { GameWindow, TourDepth, useDepth } from "../components/TourStage.tsx";
+import { GameWindow, SceneWindow, TourDepth, useDepth } from "../components/TourStage.tsx";
 import { Squares } from "../components/YearPictures.tsx";
 import { later } from "../later.tsx";
 import { opera } from "../opera.ts";
@@ -34,8 +34,9 @@ const exampleFinding: Finding = {
   compare: [{ label: "Score with under 10% left", share: 0.31, games: 140 }, { label: "Score with more", share: 0.54, games: 860 }],
 };
 
-const Split = ({ words, picture }: { words: ReactNode; picture: ReactNode }) => (
-  <div className="tour-split"><div className="tour-words">{words}</div><div className="tour-picture">{picture}</div></div>
+/** "look" names the slides that need their own sizes, in story.css. */
+const Split = ({ words, picture, look }: { words: ReactNode; picture: ReactNode; look?: "opening" | "puzzle" | "plate" }) => (
+  <div className="tour-split" data-look={look}><div className="tour-words">{words}</div><div className="tour-picture">{picture}</div></div>
 );
 
 /**
@@ -45,11 +46,11 @@ const Split = ({ words, picture }: { words: ReactNode; picture: ReactNode }) => 
 const screens: Screen[] = [
   { id: "hello", tone: "violet", wide: true, body: (next) => (
     <Split
+      look="opening"
       words={<>
         <h1 className="story-big">Your whole chess life in one place</h1>
         <p className="story-lead">Chess Hub reads your games from Chess.com and Lichess, and tells you the story in them.</p>
-        <p>Here's a quick look at what's inside.</p>
-        <button type="button" className="btn tour-begin" onClick={next}>Show me <Icon name="next" /></button>
+        <button type="button" className="btn tour-begin" onClick={next}>Show me around <Icon name="next" /></button>
         <p className="tour-note">Not affiliated with Chess.com or Lichess.</p>
       </>}
       picture={<FamousGame />}
@@ -71,11 +72,12 @@ const screens: Screen[] = [
         <p>We compare your openings, colours, clock and time of day, then show you the clearest gap in your results.</p>
         <p>Every percentage comes with the number of games behind it, so you know how much to trust it.</p>
       </>}
-      picture={<div className="panel"><FindingCard finding={exampleFinding} /><p className="tour-note">An example, not a real player.</p></div>}
+      picture={<><SceneWindow shape="wide" /><div className="panel"><FindingCard finding={exampleFinding} /><p className="tour-note">An example, not a real player.</p></div></>}
     />
   ) },
   { id: "again", tone: "plum", wide: true, body: (
     <Split
+      look="puzzle"
       words={<>
         <h2 className="story-big">Get a second chance</h2>
         <p>We look for moments in your games where one move was clearly best and you played another. Then you try again.</p>
@@ -86,6 +88,7 @@ const screens: Screen[] = [
   ) },
   { id: "play", tone: "violet", wide: true, body: (
     <Split
+      look="plate"
       words={<>
         <h2 className="story-big">Then go and play</h2>
         <p>Home lists online tournaments that suit your rating, and the next events over the board in Scotland.</p>

@@ -121,10 +121,10 @@ Behind the slides is one 3D canvas, in `client/src/stage/`:
 | File | What it does |
 | --- | --- |
 | `stage.ts` | Owns the canvas. Knows which scene goes with which slide, draws both while a page turns, and lowers the sharpness if the machine can't keep up |
-| `views.ts` | The six scenes: the game, the sea of blocks, the pawns, the puzzle, the hall and the fresh set |
+| `views.ts` | The six scenes: the game, the sea of blocks, the chess clock and its gears, the puzzle, the flight through a hall of games, and the fresh set |
 | `board.ts` | A 3D board that can play from any position to any other, mark squares, and say which square the pointer is over |
 | `pieces.ts` | The chess set, made of code, so there are no model files to download |
-| `men.ts` | Works out which pieces moved between two positions. Plain functions with tests |
+| `men.ts` | Works out which pieces moved between two positions, and follows each piece through a whole game. Plain functions with tests |
 | `motion.ts` | Everything that is on its way somewhere |
 
 `components/TourStage.tsx` joins the two worlds: it decides between 3D and flat, fetches the 3D code, and turns presses on the puzzle into moves. A slide says where its scene goes with an empty box, and the camera lines the scene up with that box.

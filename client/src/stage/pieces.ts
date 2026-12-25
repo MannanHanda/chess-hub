@@ -6,7 +6,7 @@ import { mergeGeometries, mergeVertices } from "three/addons/utils/BufferGeometr
 
 /*
   A Staunton chess set made of code, first written for Mannan's 3D product page. Most pieces are turned, like on a real
-  lathe: draw half an outline, then spin it. Each piece ends up as two shapes, its body and its gold trim, because each
+  lathe: draw half an outline, then spin it. Each piece ends up as two shapes, its body and its trim, because each
   shape can only have one material. Sizes are in the units of that first set, where the king is about 3.8 tall.
 */
 
@@ -17,7 +17,7 @@ type Point = [out: number, up: number];
 
 /** How round things are: sides on the lathe, and how many points each curve gets compared with the finest. */
 interface Detail { sides: number; bends: number }
-const details = { fine: { sides: 56, bends: 1 }, plain: { sides: 16, bends: 0.36 } } satisfies Record<string, Detail>;
+const details = { fine: { sides: 56, bends: 1 }, plain: { sides: 16, bends: 0.36 }, far: { sides: 7, bends: 0.1 } } satisfies Record<string, Detail>;
 
 /** Shorter than the first set, so tall pieces don't hide the squares behind them. */
 const SQUASH = 0.9;
@@ -217,5 +217,16 @@ export function pieceShape(kind: Kind, detail: keyof typeof details = "fine"): P
     made.set(name, piece = shop.finish());
   }
   return piece;
+}
+const joined = new Map<string, BufferGeometry>();
+/** Body and trim in one, for drawing a piece many times over in one colour. */
+export function wholeShape(kind: Kind, detail: keyof typeof details): BufferGeometry {
+  const name = `${kind} ${detail}`;
+  let shape = joined.get(name);
+  if (!shape) {
+    const { body, trim } = pieceShape(kind, detail);
+    joined.set(name, shape = mergeGeometries([body, trim])!);
+  }
+  return shape;
 }
 export const kinds: Kind[] = ["k", "q", "r", "b", "n", "p"];

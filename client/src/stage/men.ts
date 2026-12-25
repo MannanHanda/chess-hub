@@ -57,3 +57,21 @@ export function changeBetween(before: Men, after: Men): Change {
   change.gone = [...spare.keys()];
   return change;
 }
+
+/** One piece's whole game: the square it stands on in each position, or null while it isn't on the board. */
+export interface Journey { letter: string; squares: (string | null)[] }
+export function journeys(fens: string[]): Journey[] {
+  const all: Journey[] = [];
+  let before: Men = new Map();
+  fens.forEach((fen, nth) => {
+    const after = menOf(fen);
+    const { moved, gone, added } = changeBetween(before, after);
+    for (const { squares } of all) {
+      const at = squares[nth - 1] ?? null;
+      squares.push(at === null || gone.includes(at) ? null : moved.find(({ from }) => from === at)?.to ?? at);
+    }
+    for (const { square, letter } of added) all.push({ letter, squares: [...Array<null>(nth).fill(null), square] });
+    before = after;
+  });
+  return all;
+}

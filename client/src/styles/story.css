@@ -108,7 +108,19 @@
 
 .story-body > .tour-split { animation: none; }
 .tour-split { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, min(27rem, 100dvh - 17rem)); gap: var(--space-7); align-items: center; }
+.story[data-controls="arrows"] .story-body[data-wide="true"] { max-width: 70rem; }
+.tour-split[data-look="opening"], .tour-split[data-look="puzzle"] { --picture: min(35rem, 100dvh - 14.5rem); grid-template-columns: minmax(0, 1fr) minmax(0, var(--picture)); }
 .tour-words { display: grid; gap: var(--space-4); justify-items: start; }
+/* One thing to read first, one to read next, one to press. The rest is small print. */
+.tour-split[data-look="opening"] .story-big { font-size: clamp(2.75rem, 6.2vw, 5.5rem); line-height: 0.95; }
+.tour-split[data-look="opening"] .story-lead { max-width: 30ch; color: var(--ink-soft); font-size: clamp(1.0625rem, 1.5vw, 1.3125rem); font-weight: 450; letter-spacing: -0.005em; line-height: 1.5; margin-top: var(--space-2); }
+.tour-split[data-look="opening"] .tour-begin { margin-top: var(--space-3); padding: 0.8rem 1.4rem; font-size: var(--text-l); }
+.tour-split[data-look="opening"] > .tour-words > .tour-note { margin-top: var(--space-5); font-size: var(--text-xs); }
+@media (min-width: 1001px) {
+  /* The puzzle comes first here, so this slide isn't laid out like the ones around it. */
+  .tour-split[data-look="puzzle"] { grid-template-columns: minmax(0, var(--picture)) minmax(0, 1fr); }
+  .tour-split[data-look="puzzle"] > .tour-picture { order: -1; }
+}
 .tour-words > *, .tour-picture { animation: story-rise 600ms cubic-bezier(0.2, 0, 0, 1) 200ms both; }
 .tour-words > :nth-child(2) { animation-delay: 320ms; }
 .tour-words > :nth-child(3) { animation-delay: 440ms; }
@@ -136,28 +148,31 @@
 .story-depth canvas { display: block; width: 100%; height: 100%; }
 .story[data-depth="true"] :is(.story-screen, .story-top) { background: none; }
 .story[data-depth="true"] .story-screen { animation-duration: 720ms; overflow-x: hidden; }
-/* The slide's own colour, faded in behind the words so the scene never gets in their way. */
-.story[data-depth="true"] .story-top { background: linear-gradient(var(--story) 25%, transparent); }
-.story[data-depth="true"] :is(.tour-words, .story-body:has(> .tour-starts, > .link-form)) { position: relative; isolation: isolate; }
-.story[data-depth="true"] :is(.tour-words, .story-body:has(> .tour-starts, > .link-form))::before { content: ""; position: absolute; z-index: -1; inset: -5rem -4rem -5rem -8rem; background: radial-gradient(closest-side, color-mix(in oklab, var(--story) 94%, transparent) 45%, transparent); animation: none; }
-.story[data-depth="true"] .story-body:has(> .tour-starts, > .link-form)::before { right: 22%; }
+.story[data-depth="true"] .story-top { background: linear-gradient(var(--story) 50%, transparent); }
+.story[data-depth="true"] .story-body:has(> .tour-starts, > .link-form) { position: relative; isolation: isolate; }
+.story[data-depth="true"] .story-body:has(> .tour-starts, > .link-form)::before { content: ""; position: absolute; z-index: -1; animation: none; inset: -5rem 22% -5rem -8rem; background: radial-gradient(closest-side, color-mix(in oklab, var(--story) 94%, transparent) 45%, transparent); }
 .tour-puzzle > .stage-window { width: 100%; }
 .stage-window { aspect-ratio: 1; touch-action: pan-y; }
+.stage-window[data-shape="wide"] { aspect-ratio: 9 / 5; }
 .stage-window[data-drag] { cursor: grab; }
 .stage-window[data-drag]:active { cursor: grabbing; }
 .stage-window[data-live="true"] { touch-action: none; }
 .stage-window[data-over="true"] { cursor: pointer; }
 .type-instead:not(:focus-within) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 /* Words stay still, whatever the scene does. The shadow lifts them off it. */
-.story[data-depth="true"] :is(.tour-picture > .panel, .tour-plate) { box-shadow: 0 2rem 4rem -1.5rem #0b0a2499; }
+.story[data-depth="true"] :is(.tour-picture > .panel, .tour-plate, .tour-split[data-look="plate"] > .tour-words) { box-shadow: 0 2rem 4rem -1.5rem #0b0a2499; }
+/* The scene runs under these words, so they stand on a plate of their own, like the card beside them. */
+.story[data-depth="true"] .tour-split[data-look="plate"] > .tour-words { padding: var(--space-6); border-radius: var(--round-l); background: var(--story); }
 
 @media (max-width: 1000px) {
-  .tour-split { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+  .tour-split.tour-split { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
   .tour-words { gap: var(--space-3); }
   .tour-words > p:not(.story-lead, .tour-note) { font-size: var(--text-m); }
   .tour-picture { width: min(100%, 27rem, 33dvh); justify-self: center; }
+  .tour-split[data-look="puzzle"] > .tour-picture { width: min(100%, 32rem, max(33dvh, 100dvh - 30.5rem)); }
   .tour-puzzle > :not(.puzzle-board, .stage-window) { width: max-content; max-width: calc(100vw - 2 * var(--space-5)); }
   .tour-picture:has(> .panel, > [role="status"]) { width: 100%; }
+  .stage-window[data-shape="wide"] { width: min(100%, 28dvh); margin-inline: auto; }
   .story[data-depth="true"] .story-body:has(> .tour-starts, > .link-form)::before { inset: -4rem -9rem -3rem; }
   /* No room beside the words, so the arrows sit in the bottom corners, where thumbs are. */
   .story[data-controls="arrows"] .story-screen { padding: 4.5rem var(--space-5) 5.5rem; }
@@ -166,3 +181,5 @@
   .story:has(.tour-begin) .story-arrow { display: none; }
   .story-arrow { top: auto; bottom: calc(var(--space-4) + env(safe-area-inset-bottom)); translate: none; }
 }
+/* A short phone has room for the words and the card, but not for the clock as well. */
+@media (max-width: 1000px) and (max-height: 740px) { .stage-window[data-shape="wide"] { display: none; } }

@@ -58,6 +58,12 @@ function useWindow() {
   return { stage, place };
 }
 
+/** Room for a scene that is only there to be looked at. Without 3D there is nothing to leave room for. */
+export function SceneWindow({ shape }: { shape: "wide" }) {
+  const { place } = useWindow();
+  return useDepth().flat ? null : <div ref={place} className="stage-window" data-shape={shape} aria-hidden="true" />;
+}
+
 /** The famous game, playing itself. Drag it with the mouse to look round it. */
 export function GameWindow({ label }: { label: string }) {
   const { stage, place } = useWindow();

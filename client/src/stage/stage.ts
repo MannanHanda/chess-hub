@@ -2,7 +2,7 @@ import {
   BackSide, Color, Mesh, MeshBasicMaterial, NeutralToneMapping, PCFShadowMap, PlaneGeometry, PMREMGenerator, Scene, SphereGeometry, Vector2, WebGLRenderer, type Texture,
 } from "three";
 import { clamp } from "./motion.ts";
-import { GameView, HallView, PawnsView, PuzzleView, SeaView, StartView, type Area, type ColourOf, type Glance, type Script, type View } from "./views.ts";
+import { ClockView, GameView, HallView, PuzzleView, SeaView, StartView, type Area, type ColourOf, type Glance, type Script, type View } from "./views.ts";
 
 export type { PuzzleView } from "./views.ts";
 export type { GameView } from "./views.ts";
@@ -12,7 +12,7 @@ export type { Script } from "./views.ts";
 const plan = {
   hello: { tone: "violet", make: (colourOf: ColourOf, script: Script) => new GameView(colourOf, script) },
   games: { tone: "ink", make: (colourOf: ColourOf, script: Script) => new SeaView(colourOf, script) },
-  patterns: { tone: "lilac", make: (colourOf: ColourOf) => new PawnsView(colourOf) },
+  patterns: { tone: "lilac", make: (colourOf: ColourOf) => new ClockView(colourOf) },
   again: { tone: "plum", make: (colourOf: ColourOf) => new PuzzleView(colourOf) },
   play: { tone: "violet", make: (colourOf: ColourOf, script: Script) => new HallView(colourOf, script) },
   start: { tone: "ink", make: (colourOf: ColourOf, script: Script) => new StartView(colourOf, script) },
@@ -62,8 +62,7 @@ export class Stage {
   private readonly views = new Map<Slide, View>();
   private readonly areas = new Map<Slide, Area>();
   private readonly size = new Vector2(1, 1);
-  private readonly aim: Glance = { x: 0, y: 0, here: false };
-  private readonly glance: Glance = { x: 0, y: 0, here: false };
+  private readonly glance: Glance = { x: 0, y: 0, atX: 0, atY: 0, here: false };
   private readonly watcher: ResizeObserver;
   private now: Slide | null = null;
   private before: Slide | null = null;
@@ -96,7 +95,7 @@ export class Stage {
     this.frame = requestAnimationFrame(this.draw);
   }
 
-  /** The place on the slide the scene should fill. Without one it has the whole screen. */
+  /** The place on the slide the scene should fill. Without one it has the whole screen, and if the page has hidden its place it isn't seen. */
   setWindow(element: HTMLElement | null) { this.window = element; }
   view(id: "again"): PuzzleView;
   view(id: "hello"): GameView;
@@ -138,9 +137,9 @@ export class Stage {
 
   private readonly follow = ({ clientX, clientY, pointerType }: PointerEvent) => {
     if (pointerType !== "mouse") return;
-    this.aim.x = (clientX / this.size.x) * 2 - 1;
-    this.aim.y = 1 - (clientY / this.size.y) * 2;
-    this.aim.here = this.glance.here = true;
+    this.glance.atX = (clientX / this.size.x) * 2 - 1;
+    this.glance.atY = 1 - (clientY / this.size.y) * 2;
+    this.glance.here = true;
   };
   private fit() {
     this.size.set(Math.max(1, this.host.clientWidth), Math.max(1, this.host.clientHeight));
@@ -155,12 +154,13 @@ export class Stage {
     this.keepUp(passed);
     if (!this.now) return;
     const ease = 1 - Math.exp(-seconds * 5);
-    this.glance.x += (this.aim.x - this.glance.x) * ease;
-    this.glance.y += (this.aim.y - this.glance.y) * ease;
+    this.glance.x += (this.glance.atX - this.glance.x) * ease;
+    this.glance.y += (this.glance.atY - this.glance.y) * ease;
 
     const { x: width, y: height } = this.size;
     const place = this.window?.isConnected ? this.window.getBoundingClientRect() : null;
-    this.areas.set(this.now, place && place.width > 0 ? { left: place.left, top: place.top, width: place.width, height: place.height } : { left: 0, top: 0, width, height });
+    const hidden = place !== null && place.width === 0;
+    this.areas.set(this.now, place && !hidden ? { left: place.left, top: place.top, width: place.width, height: place.height } : { left: hidden ? width * 3 : 0, top: 0, width, height });
 
     if (this.rehearse) { // into a single dot in the corner, which the real scene then covers
       this.renderer.setScissorTest(true);

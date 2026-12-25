@@ -3,12 +3,6 @@ export const ease = {
   inOut: (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2),
   out: (t: number) => 1 - (1 - t) ** 3,
   in: (t: number) => t * t,
-  /** Falls, then bounces a little. */
-  land: (t: number) => {
-    if (t < 0.62) return (t / 0.62) ** 2;
-    if (t < 0.86) return 1 - 0.07 * (1 - ((t - 0.74) / 0.12) ** 2);
-    return 1 - 0.015 * (1 - ((t - 0.93) / 0.07) ** 2);
-  },
 };
 export const clamp = (value: number, low = 0, high = 1) => Math.min(high, Math.max(low, value));
 

@@ -24,13 +24,10 @@ export interface Marks {
   verdict?: { square: string; kind: "right" | "close" | "wrong" } | null;
 }
 
-export const finishes = () => ({
-  /** Mother-of-pearl: the colour shifts a little as it turns. */
-  pearl: new MeshPhysicalMaterial({ color: "#efeafc", roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.14, iridescence: 0.55, iridescenceIOR: 1.35 }),
-  ink: new MeshPhysicalMaterial({ color: "#1c1a40", roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.1 }),
-  gold: new MeshStandardMaterial({ color: "#eebc62", roughness: 0.28, metalness: 1, envMapIntensity: 2, emissive: "#6b430f", emissiveIntensity: 0.55 }),
-});
-export type Finishes = ReturnType<typeof finishes>;
+/** Mother-of-pearl: the colour shifts a little as it turns. */
+export const pearl = () => new MeshPhysicalMaterial({ color: "#efeafc", roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.14, iridescence: 0.55, iridescenceIOR: 1.35 });
+export const ink = () => new MeshPhysicalMaterial({ color: "#1c1a40", roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.1 });
+const gold = () => new MeshStandardMaterial({ color: "#b8935a", roughness: 0.5, metalness: 1, envMapIntensity: 1.3, emissive: "#6b430f", emissiveIntensity: 0.15 });
 
 export const spotOn = (square: string) => new Vector3((square.charCodeAt(0) - 97 - 3.5) * SQUARE, TILE_TOP, (4.5 - Number(square[1])) * SQUARE);
 const squareNames = Array.from({ length: 64 }, (_, index) => "abcdefgh"[index % 8]! + (Math.floor(index / 8) + 1));
@@ -81,7 +78,8 @@ export class Board {
   readonly group = new Group();
   readonly motion = new Motion();
   private readonly colours: BoardColours;
-  private readonly finish: Finishes;
+  /** What the pieces are made of. The trim is the same as the piece, unless the set is a gilded one. */
+  private readonly stuff: { white: Material; black: Material; trim: Material | null };
   private readonly standing = new Map<string, Man>();
   private readonly tiles: InstancedMesh;
   private readonly looks = new Map<string, Tile>();
@@ -90,19 +88,23 @@ export class Board {
   private readonly spots = new InstancedMesh(new PlaneGeometry(1, 1).rotateX(-Math.PI / 2), shade(), 32);
   private readonly spare = new Object3D();
 
-  constructor(colours: BoardColours, finish: Finishes, { labels = false } = {}) {
+  constructor(colours: BoardColours, { labels = false, gilded = false } = {}) {
     this.colours = colours;
-    this.finish = finish;
+    this.stuff = { white: pearl(), black: ink(), trim: gilded ? gold() : null };
     const wide = SQUARE * (8 + 2 * EDGE);
     const frame = new Mesh(new RoundedBoxGeometry(wide, 0.6, wide, 5, 0.16), new MeshPhysicalMaterial({ color: colours.edge, roughness: 0.32, clearcoat: 1, clearcoatRoughness: 0.12 }));
     frame.position.y = -0.3;
-    const inlay = new Mesh(new RoundedBoxGeometry(SQUARE * 8.1, 0.1, SQUARE * 8.1, 3, 0.04), finish.gold);
-    inlay.position.y = -0.03;
     this.tiles = new InstancedMesh(new RoundedBoxGeometry(SQUARE * 0.975, 0.24, SQUARE * 0.975, 3, 0.045), new MeshPhysicalMaterial({ roughness: 0.38, clearcoat: 0.7, clearcoatRoughness: 0.2 }), 64);
-    frame.receiveShadow = inlay.receiveShadow = this.tiles.receiveShadow = true;
+    frame.receiveShadow = this.tiles.receiveShadow = true;
     frame.castShadow = true;
     this.spots.frustumCulled = false;
-    this.group.add(frame, inlay, this.tiles, this.spots);
+    this.group.add(frame, this.tiles, this.spots);
+    if (this.stuff.trim) {
+      const inlay = new Mesh(new RoundedBoxGeometry(SQUARE * 8.1, 0.1, SQUARE * 8.1, 3, 0.04), this.stuff.trim);
+      inlay.position.y = -0.03;
+      inlay.receiveShadow = true;
+      this.group.add(inlay);
+    }
     if (labels) {
       const words = new Mesh(new PlaneGeometry(wide, wide).rotateX(-Math.PI / 2), new MeshBasicMaterial({ map: edgeWords(colours.light), transparent: true, depthWrite: false }));
       words.position.y = 0.004;
@@ -131,15 +133,15 @@ export class Board {
 
   private make(letter: string): Man {
     const { body, trim } = pieceShape(letter.toLowerCase() as Kind);
-    const white = letter === letter.toUpperCase();
+    const own = letter === letter.toUpperCase() ? this.stuff.white : this.stuff.black;
     const man = new Group();
     const add = (shape: typeof body, material: Material) => {
       const mesh = new Mesh(shape, material);
       mesh.castShadow = mesh.receiveShadow = true;
       man.add(mesh);
     };
-    add(body, white ? this.finish.pearl : this.finish.ink);
-    add(trim, this.finish.gold);
+    add(body, own);
+    add(trim, this.stuff.trim ?? own);
     man.scale.setScalar(PIECE);
     const upright = new Quaternion().setFromAxisAngle(up, turnOf(letter));
     man.quaternion.copy(upright);
@@ -158,22 +160,43 @@ export class Board {
       this.standing.set(square, man);
     }
   }
-  /** Every piece falls into place, the nearest rows first. */
-  drop(fen: string, { from = 11, wait = 0 } = {}) {
-    this.set(fen);
-    for (const [square, { body }] of this.standing) {
-      this.fall(square, body, from, wait + Math.random() * 0.18 + (square.charCodeAt(0) - 97) * 0.05 + Math.abs(Number(square[1]) - 1) * 0.07);
+  /** Goes to a position without playing the moves: what isn't needed fades from the board, and the rest appears where it belongs. */
+  reset(fen: string) {
+    const after = menOf(fen);
+    for (const [square, man] of this.standing) {
+      if (after.get(square) === man.letter) continue;
+      this.standing.delete(square);
+      this.leave(man, 0);
     }
+    for (const [square, letter] of after) if (!this.standing.has(square)) this.appear(square, letter, 0.35);
+    this.straighten();
   }
-  private fall(square: string, body: Group, from: number, wait: number) {
-    const home = spotOn(square);
-    body.position.copy(home).setY(home.y + from);
-    body.visible = false;
-    this.motion.run(0.85, (share) => { body.visible = true; body.position.y = home.y + from * (1 - ease.land(share)); }, { wait, name: body.uuid });
+  private appear(square: string, letter: string, wait: number) {
+    const man = this.make(letter);
+    man.body.position.copy(spotOn(square));
+    man.body.scale.setScalar(0);
+    this.standing.set(square, man);
+    this.motion.run(0.5, (share) => { man.body.scale.setScalar(PIECE * ease.out(share)); }, { wait, name: man.body.uuid });
+  }
+  /** A taken piece makes room: it shrinks away where it stood. */
+  private leave({ body }: Man, wait: number) {
+    this.motion.run(0.32, (share) => { body.scale.setScalar(PIECE * (1 - ease.inOut(share))); }, { wait, name: body.uuid, done: () => this.group.remove(body) });
+  }
+  /** Anything that was picked up or knocked over goes back to how it stood. */
+  private straighten() {
+    for (const [square, man] of this.standing) {
+      if (this.motion.busy(man.body.uuid)) continue;
+      const [start, end, turned] = [man.body.position.clone(), spotOn(square), man.body.quaternion.clone()];
+      if (start.distanceTo(end) < 0.01 && turned.angleTo(man.upright) < 0.01) continue;
+      this.motion.run(0.5, (share) => {
+        man.body.position.lerpVectors(start, end, ease.inOut(share));
+        man.body.quaternion.slerpQuaternions(turned, man.upright, ease.inOut(share));
+      }, { name: man.body.uuid });
+    }
   }
 
   /** Plays whatever leads from the position on the board to this one. */
-  place(fen: string, { slow = 1 } = {}) {
+  place(fen: string) {
     const { moved, gone, added } = changeBetween(this.men, menOf(fen));
     const lifted = moved.map(({ from, to }) => ({ from, to, man: this.standing.get(from)! }));
     const taken = gone.map((square) => ({ square, man: this.standing.get(square)! }));
@@ -186,48 +209,21 @@ export class Board {
       const jumps = man.letter.toLowerCase() === "n" || lifted.length > 1;
       const high = (jumps ? 2.6 : 0.5) + (taken.length > 0 ? 0.5 : 0);
       const turned = man.body.quaternion.clone();
-      this.motion.run(slow * Math.min(0.85, 0.38 + flat * 0.035), (share) => {
+      const lasts = Math.min(0.85, 0.38 + flat * 0.035);
+      this.motion.run(lasts, (share) => {
         const along = ease.inOut(share);
         man.body.position.lerpVectors(start, end, along).y += Math.sin(Math.PI * along) * high;
         man.body.quaternion.slerpQuaternions(turned, man.upright, along);
       }, { name: man.body.uuid });
       const hit = taken.find(({ square }) => square === to);
-      if (hit) this.knock(hit.man, new Vector3().subVectors(end, start).setY(0).normalize(), slow * 0.26);
+      if (hit) this.leave(hit.man, lasts * 0.4);
     }
-    for (const { square, man } of taken) if (!lifted.some(({ to }) => to === square)) this.knock(man, new Vector3(Math.random() - 0.5, 0, 1).normalize(), 0);
-    // Anything else that was picked up or knocked over goes back to how it stood.
-    for (const [square, man] of this.standing) {
-      if (lifted.some(({ to }) => to === square) || this.motion.busy(man.body.uuid)) continue;
-      const [start, end, turned] = [man.body.position.clone(), spotOn(square), man.body.quaternion.clone()];
-      if (start.distanceTo(end) < 0.01 && turned.angleTo(man.upright) < 0.01) continue;
-      this.motion.run(0.5, (share) => {
-        man.body.position.lerpVectors(start, end, ease.inOut(share));
-        man.body.quaternion.slerpQuaternions(turned, man.upright, ease.inOut(share));
-      }, { name: man.body.uuid });
-    }
-    for (const { square, letter } of added) {
-      const man = this.make(letter);
-      this.standing.set(square, man);
-      this.fall(square, man.body, 9, Math.random() * 0.3);
-    }
+    for (const { square, man } of taken) if (!lifted.some(({ to }) => to === square)) this.leave(man, 0);
+    this.straighten();
+    for (const { square, letter } of added) this.appear(square, letter, 0);
   }
 
-  /** A taken piece is thrown off the board, spinning, the way it was hit. */
-  private knock({ body }: Man, way: Vector3, wait: number) {
-    const start = body.position.clone();
-    const turned = body.quaternion.clone();
-    const spin = new Vector3(way.z, 0.3, -way.x).normalize();
-    const extra = new Quaternion();
-    const LASTS = 1.15;
-    this.motion.run(LASTS, (share) => {
-      const time = share * LASTS;
-      body.position.copy(start).addScaledVector(way, 8.5 * time).setY(start.y + 9 * time - 13 * time * time);
-      body.quaternion.copy(turned).premultiply(extra.setFromAxisAngle(spin, time * 7));
-      body.scale.setScalar(PIECE * (1 - ease.in(Math.max(0, share - 0.45) / 0.55)));
-    }, { wait, name: body.uuid, done: () => this.group.remove(body) });
-  }
-
-  /** The king tips over the edge of his own base, towards wherever there is room to lie down. */
+  /** The king is laid down over the edge of his own base, towards wherever there is room to lie down. */
   topple(square: string, wait = 0) {
     const man = this.manOn(square);
     if (!man) return;
@@ -239,7 +235,7 @@ export class Board {
     const rim = way.clone().multiplyScalar(0.7 * PIECE);
     const lean = new Quaternion();
     this.motion.run(1.25, (share) => {
-      const angle = 1.6 * ease.land(share ** 1.25);
+      const angle = 1.6 * ease.inOut(share);
       lean.setFromAxisAngle(axis, angle);
       man.quaternion.copy(turned).premultiply(lean);
       man.position.copy(start).add(rim).sub(rim.clone().applyQuaternion(lean));
@@ -301,7 +297,7 @@ export class Board {
     for (const { letter, body } of this.standing.values()) {
       const high = Math.max(0, body.position.y - TILE_TOP);
       this.spare.position.set(body.position.x, TILE_TOP + 0.012, body.position.z);
-      this.spare.scale.setScalar(high > 6 || nth >= 32 ? 0 : (letter.toLowerCase() === "p" ? 1.5 : 1.85) / (1 + high * 0.5)); // the higher it is, the smaller its spot
+      this.spare.scale.setScalar(high > 6 || nth >= 32 ? 0 : (letter.toLowerCase() === "p" ? 1.5 : 1.85) / (1 + high * 0.5) * (body.scale.x / PIECE)); // the higher it is, the smaller its spot
       this.spare.updateMatrix();
       this.spots.setMatrixAt(nth, this.spare.matrix);
       nth += 1;
