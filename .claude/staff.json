@@ -1,0 +1,14 @@
+{
+  "from": "Mothership: config/teams.yaml (uv run mothership staff install)",
+  "files": {
+    ".claude/agents/access-checker.md": "16a68fbbe94d8dac",
+    ".claude/agents/builder.md": "ffc0e8db90e93509",
+    ".claude/agents/checker.md": "661fec986671114b",
+    ".claude/agents/react-reviewer.md": "75d9c532647c4685",
+    ".claude/agents/reviewer.md": "908be8f7a09d89c5",
+    ".claude/agents/scout.md": "7c7764ef7f47f041",
+    ".claude/agents/security-officer.md": "b3bd44c6b40eec4d",
+    ".claude/agents/stats-checker.md": "ef85820db5c09d5c",
+    ".claude/skills/team/SKILL.md": "bbcb26b0fd9bac99"
+  }
+}
