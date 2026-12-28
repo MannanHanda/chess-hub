@@ -33,7 +33,7 @@ On the server's **Networking** page, check that its public IP address is **Stati
 
 ## 3. Point the address at it
 
-At Name.com, under DNS records, add an **A** record with an empty host and the server's public IP address. Check it from PowerShell. It should print that IP:
+At Name.com, under DNS records, add an **A** record with the server's public IP address. The host is the part in front of your domain: `chess` for `chess.oddgambit.dev`, or empty for the domain itself. Check it from PowerShell. It should print that IP:
 
 ```
 Resolve-DnsName ADDRESS

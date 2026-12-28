@@ -307,12 +307,12 @@ Build it backwards: the pieces first, the AI last. That way everything visible w
 
 **Goal:** ten real people use it.
 
-**Status, 24 December 2026:** everything that works without a host is built. Changes agreed with Mannan: Google sign-in comes first, because email links need a paid-for web address and an email service. Hosting waits for budget.
+**Status, 24 December 2026:** everything that works without a host is built. Changes agreed with Mannan: Google sign-in comes first, because email links need a paid-for web address and an email service. Hosting waits for budget. **28 December 2026:** the student pack paid for it, and the app is live at https://chess.oddgambit.dev.
 
 - [x] 7.1 Add sign-in with a well-maintained library (Better Auth, with Google). Don't write password handling by hand. *Mannan signed in with a real Google key on 24 December 2026 and kept all his games. Email links can come later.*
 - [x] 7.2 Check every request only returns the signed-in user's private data. Write tests where user A tries to read user B's data.
-- [ ] 7.3 Host the server somewhere with a permanent disk, because SQLite is a file. Compare two or three hosts' current prices first. *Chosen: a small Azure server on student credit. The scripts are in `deploy/` and the guide is `docs/DEPLOY.md`. Before going live, publish the code and link to it from the Open source page. Check the git history for anything private first.*
-- [ ] 7.4 Set up HTTPS, daily database backups and error logging. Restore one backup to prove it works. *Backups and the error log are done, and a real backup was restored with all 13,454 games. HTTPS and copying backups off the server are written, and wait for the server.*
+- [ ] 7.3 Host the server somewhere with a permanent disk, because SQLite is a file. Compare two or three hosts' current prices first. *Chosen: a small Azure server on student credit. The scripts are in `deploy/` and the guide is `docs/DEPLOY.md`. Before going live, publish the code and link to it from the Open source page. Check the git history for anything private first. Live since 28 December 2026 on a free B2ats v2 server in Belgium. The history check found no keys. Still to do: publish the code and link to it.*
+- [ ] 7.4 Set up HTTPS, daily database backups and error logging. Restore one backup to prove it works. *Backups and the error log are done, and a real backup was restored with all 13,454 games. HTTPS works on the live server. Still to do: copy backups off the server (step 8 of the guide).*
 - [x] 7.5 Add rate limits to every route, with a stricter one on chat.
 - [x] 7.6 Write a plain privacy page. Add "Download my data" and "Delete my account", and make both really work.
 - [x] 7.7 Add the "Not affiliated with Chess.com" line and the open source page.
